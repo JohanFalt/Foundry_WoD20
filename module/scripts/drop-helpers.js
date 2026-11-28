@@ -546,12 +546,24 @@ export default class DropHelper {
     }
 
 
+    /**
+     * True if the actor already has a Splat installed: an embedded Splat Item, or, for a PC
+     * installed before the Splat Item was kept, settings.splat set by a previous install
+     * (only DropSplatToActor writes it; RemoveSplatFromActor clears it).
+     */
+    static HasInstalledSplat(actor) {
+        if (actor.items.some(i => i.type === "Splat")) {
+            return true;
+        }
+
+        return (actor.type === "PC") && !!actor.system?.settings?.splat;
+    }
+
     static async DropSplatToActor(actor, droppedItem) {
-        const hasSplatItem = actor.items.some(i => i.type === "Splat");
         // TODO: Do you want to clear or merge (e.g goes from mortal to vampire)
 
         // remove all old splat items if any
-        if (hasSplatItem) {
+        if (this.HasInstalledSplat(actor)) {
             const performDelete = await new Promise((resolve) => {
                 Dialog.confirm({
                     title: game.i18n.localize("wod.labels.drop.warning"),
@@ -823,7 +835,8 @@ export default class DropHelper {
 
         ui.notifications.info(translation);
 
-        return false;
+        // Let OnDropItem embed the dropped Splat, so the next drop finds it and asks before replacing.
+        return true;
     }
 
     /**

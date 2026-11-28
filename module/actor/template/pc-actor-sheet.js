@@ -806,10 +806,10 @@ export default class PCActorSheet extends HandlebarsApplicationMixin(foundry.app
 		const droppedItem = await Item.implementation.fromDropData(data);
 
 		if (droppedItem.type === "Splat") {
-			// Check if actor already has a splat item
-			const hasSplatItem = this.actor.items.some(i => i.type === "Splat");
+			// Check if actor already has a splat installed
+			const hasSplatItem = DropHelper.HasInstalledSplat(this.actor);
 			
-			// Only require unlock if there's already a splat item (changing splat)
+			// Only require unlock if there's already a splat installed (changing splat)
 			if (this.locked && hasSplatItem) {
 				ui.notifications.warn(game.i18n.localize("wod.system.sheetlocked"));
 				return;

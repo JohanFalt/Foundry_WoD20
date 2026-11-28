@@ -132,6 +132,9 @@ test("dropping a Splat on an actor without one does not ask for confirmation", a
     confirmAnswer = true;
     confirmCalls = 0;
     const { actor, calls } = createActor([ownGear()]);
+    // No Splat installed yet: settings.splat is empty, as on a fresh PC. A set settings.splat
+    // without a Splat Item is an earlier install and asks first (drop-splat-flow.test.mjs).
+    actor.system.settings.splat = "";
 
     await DropHelper.DropSplatToActor(actor, createSplat());
 
