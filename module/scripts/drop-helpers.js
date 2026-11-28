@@ -1202,7 +1202,7 @@ export default class DropHelper {
 
             const item = await this.GetCompendiumItem(packid, feature.uuid);
 
-            if (item !== undefined) {
+            if (item !== false) {
                 const loadedData = foundry.utils.duplicate(item);
                 mergedData =this.PopulateFeature(loadedData, feature);
             }
@@ -1539,9 +1539,25 @@ export default class DropHelper {
     }
 
     static async GetCompendiumItem(compendiumid, uuid) {
+        // A missing or unreadable pack is treated as "not found", so the importers
+        // fall back to the world item and then to the copy stored in the Splat.
         const compendium = game.packs.get(compendiumid);
 
-        const items = await compendium.getDocuments();
+        if (!compendium) {
+            console.warn(`WoD | Installing Splat | Compendium ${compendiumid} not found.`);
+            return false;
+        }
+
+        let items;
+
+        try {
+            items = await compendium.getDocuments();
+        }
+        catch (err) {
+            console.warn(`WoD | Installing Splat | Could not read compendium ${compendiumid}: ${err?.message ?? err}`);
+            return false;
+        }
+
         const foundItems = items.filter((item) => (item?.uuid === uuid));
 
         if (foundItems.length == 1) {

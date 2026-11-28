@@ -4,8 +4,9 @@ import { installFoundryEnv } from "./helpers/foundry-env.mjs";
 
 installFoundryEnv();
 
-// Foundry's duplicate() is a JSON round trip, so it drops the methods on the test actor.
-// The default helper uses structuredClone, which refuses objects that have functions.
+// The default helper uses structuredClone, which refuses objects that have functions
+// (the test actor has methods). A JSON round trip is enough for these plain fixtures;
+// it is not a claim about how Foundry's own duplicate() is implemented.
 globalThis.foundry.utils.duplicate = value => JSON.parse(JSON.stringify(value));
 
 let confirmAnswer = true;
@@ -139,3 +140,65 @@ test("dropping a Splat on an actor without one does not ask for confirmation", a
     assert.equal(calls.updates.length, 1);
     assert.equal(calls.updates[0].system.settings.splat, "werewolf");
 });
+
+// ADV-001: a compendium that is missing or cannot be read must not stop the installation
+// after the old Splat and the empty Abilities have already been deleted.
+const SOURCE_UUID = "Compendium.world.review-source.Item.AbCdEfGh12345678";
+
+function splatWithCompendiumAbility() {
+    return createSplat({
+        abilities: [{
+            name: "Primal-Urge",
+            type: "Ability",
+            uuid: SOURCE_UUID,
+            system: {
+                id: "primalurge",
+                type: "wod.abilities.talent",
+                label: "wod.abilities.primalurge",
+                value: 0,
+                settings: {}
+            }
+        }]
+    });
+}
+
+function actorBeforeInterruptedImport() {
+    const created = createActor([
+        oldSplat(),
+        ownGear(),
+        { id: "ability-empty", type: "Ability", system: { value: 0 } }
+    ]);
+    created.actor.system.abilities = {};
+    created.actor.system.advantages = {};
+    return created;
+}
+
+for (const [variant, packs] of [
+    ["the pack is missing", { get: () => undefined }],
+    ["reading the pack fails", { get: () => ({ getDocuments: async () => { throw new Error("PACK_READ_FAILED"); } }) }]
+]) {
+    test(`replacing a Splat finishes when ${variant}`, async () => {
+        confirmAnswer = true;
+        confirmCalls = 0;
+        game.packs = packs;
+        game.items = [];
+        const { actor, calls } = actorBeforeInterruptedImport();
+        const warn = console.warn;
+        console.warn = () => {};
+
+        try {
+            await DropHelper.DropSplatToActor(actor, splatWithCompendiumAbility());
+        }
+        finally {
+            console.warn = warn;
+            delete game.packs;
+            delete game.items;
+        }
+
+        assert.deepEqual(calls.deleted.sort(), ["ability-empty", "splat-old"]);
+        assert.ok(calls.created.some(item => item.type === "Ability" && item.system.id === "primalurge"),
+            "the Ability falls back to the copy stored in the Splat");
+        assert.equal(calls.updates.length, 1);
+        assert.equal(calls.updates[0].system.settings.splat, "werewolf");
+    });
+}
