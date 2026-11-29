@@ -24,9 +24,14 @@ function buildViewModel(item, state, attackResult = null) {
 
     if (state === "damage") {
         const damageType = damage.type ?? "";
-        const extraSuccesses = attackResult != null ? (attackResult.extraSuccesses ?? 0) : 0;
-        const numberoftargets = attackResult != null ? (attackResult.numberoftargets ?? 1) : 1;
-        const modename = attackResult != null ? (attackResult.modename ?? "single") : "single";
+        const earnedSuccesses = Math.max(0, parseInt(attackResult?.extraSuccesses, 10) || 0);
+        const numberoftargets = attackResult?.numberoftargets ?? 1;
+        const modename = attackResult?.modename ?? "single";
+        // Spray spends one success on each additional hit before distributing damage dice.
+        const targetsHit = modename === "spray" && numberoftargets > 1
+            ? Math.min(numberoftargets, earnedSuccesses + 1)
+            : 1;
+        const maxExtraSuccesses = earnedSuccesses - (targetsHit - 1);
 
         return {
             attributeValue: 0,
@@ -54,7 +59,9 @@ function buildViewModel(item, state, attackResult = null) {
             modebonus: 0,
             modedifficulty: 0,
             basedifficulty: 6,
-            extraSuccesses,
+            targetsHit,
+            maxExtraSuccesses,
+            extraSuccesses: maxExtraSuccesses,
             system: item.system?.description ?? "",
             canRoll: true,
             close: false,
@@ -139,6 +146,7 @@ export class DialogWeaponV2 extends HandlebarsApplicationMixin(ApplicationV2) {
             setDifficulty: function (event, target) {
                 const index = parseInt(target.value);
                 if (Number.isNaN(index) || index < 0) return;
+                if (this.weaponState === "damage" && !this._readFormValues()) return;
                 this.object.difficulty = index + this.object.modedifficulty;
                 this.object.canRoll = this.object.difficulty > -1;
                 this._updateActiveButton(target, ".dialog-difficulty-button");
@@ -200,7 +208,7 @@ export class DialogWeaponV2 extends HandlebarsApplicationMixin(ApplicationV2) {
                 this.render();
             },
             roll: async function (event, target) {
-                this._readFormValues();
+                if (!this._readFormValues()) return;
 
                 if (this.object.close) {
                     this.close();
@@ -254,13 +262,23 @@ export class DialogWeaponV2 extends HandlebarsApplicationMixin(ApplicationV2) {
 
         if (this.element?.tagName === "FORM") {
             this.element.addEventListener("submit", (e) => e.preventDefault());
+            const bonusInput = this.element.querySelector('[name="extraSuccesses"]');
+            bonusInput?.addEventListener("input", () => {
+                if (bonusInput.validity.valid) this.object.extraSuccesses = bonusInput.valueAsNumber;
+            });
         }
     }
 
     _readFormValues() {
         const form = this.element;
 
-        if (!form) return;
+        if (!form) return true;
+
+        const bonusInput = form.querySelector('[name="extraSuccesses"]');
+        if (bonusInput) {
+            if (!bonusInput.reportValidity()) return false;
+            this.object.extraSuccesses = bonusInput.valueAsNumber;
+        }
 
         this.object.useSpeciality = !!form.querySelector('[name="specialty"]')?.checked;
         this.object.useWillpower = !!form.querySelector('[name="useWillpower"]')?.checked;
@@ -297,6 +315,7 @@ export class DialogWeaponV2 extends HandlebarsApplicationMixin(ApplicationV2) {
         }
 
         this.object.canRoll = this.object.difficulty > -1;
+        return true;
     }
 
     async _prepareContext() {
@@ -661,9 +680,7 @@ export class DialogWeaponV2 extends HandlebarsApplicationMixin(ApplicationV2) {
         weaponRoll.systemText = "";
 
         if ((o.numberoftargets > 1) && (o.modename === "spray")) {
-            let numberTargets = o.numberoftargets;
-            const maxnumberTargets = parseInt(o.extraSuccesses) + 1;
-            if (numberTargets > maxnumberTargets) numberTargets = maxnumberTargets;
+            const numberTargets = o.targetsHit;
             const targetlist = [];
             const baseDice =
                 parseInt(o.attributeValue) +
@@ -673,7 +690,7 @@ export class DialogWeaponV2 extends HandlebarsApplicationMixin(ApplicationV2) {
             for (let i = 0; i < numberTargets; i++) {
                 targetlist.push({ numDices: baseDice });
             }
-            let rolledSuccesses = maxnumberTargets - numberTargets;
+            let rolledSuccesses = o.extraSuccesses;
             let list = 0;
             while (rolledSuccesses > 0) {
                 targetlist[list].numDices += 1;
