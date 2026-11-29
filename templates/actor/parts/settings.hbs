@@ -138,6 +138,11 @@
 			{{/if}}
 
 			<div class="headlineGroup splatFont">{{localize 'wod.abilities.abilities'}}</div>
+			<label class="flex-row">
+				<input type="checkbox" name="system.settings.abilities.printedorder" data-dtype="Boolean"
+					{{isChecked actor.system.settings.abilities.printedorder}} {{#if locked}}disabled{{/if}} />
+				{{localize 'wod.labels.settings.printedabilityorder'}}
+			</label>
 
 			<div class="sheet-area flex-columns">
 				{{> "systems/worldofdarkness/templates/actor/parts/stats_abilities.hbs" showheadline=false useroll=false showvalues=false showvisibleicon=true showfavorite=false}}

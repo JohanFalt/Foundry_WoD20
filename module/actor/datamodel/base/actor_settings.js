@@ -56,7 +56,8 @@ export default class settings extends foundry.abstract.DataModel {
                 defaultmaxvalue: new fields.NumberField({required: true, nullable: false, integer: true, initial: 5})
             }),
             abilities: new fields.SchemaField({
-                defaultmaxvalue: new fields.NumberField({required: true, nullable: false, integer: true, initial: 5})
+                defaultmaxvalue: new fields.NumberField({required: true, nullable: false, integer: true, initial: 5}),
+                printedorder: new fields.BooleanField({initial: false})
             }),
             powers: new fields.SchemaField({
                 defaultmaxvalue: new fields.NumberField({required: true, nullable: false, integer: true, initial: 5})

@@ -1504,6 +1504,7 @@
 				"dicehint": "This settings able you to override the sheet's dice color.",
 				"secondaryabilities": "Compétences Secondaires",
 				"attributesmaxrating": "Max rating on Attributes",
+				"printedabilityorder": "Utiliser l’ordre de la fiche imprimée",
 				"abilitiesmaxrating": "Valeur maximale pour les compétences",
 				"hasdisciplines": "A des disciplines et des rituels",
 				"hasgifts": "A des dons et des rites",

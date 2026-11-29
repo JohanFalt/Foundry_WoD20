@@ -1504,6 +1504,7 @@
 				"dicehint": "Essas configurações permitem que você substitua a cor dos dados da ficha.",
 				"secondaryabilities": "Habilidades Secundárias",
 				"attributesmaxrating": "Classificação máxima em atributos",
+				"printedabilityorder": "Usar a ordem da ficha impressa",
 				"abilitiesmaxrating": "Classificação máxima para habilidades",
 				"hasdisciplines": "Possui disciplinas e rituais",
 				"hasgifts": "Possui dons e ritos",
