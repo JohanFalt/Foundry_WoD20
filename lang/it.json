@@ -1588,7 +1588,8 @@
 				"initbonus": "Bonus Iniziativa",
 				"initbonushint": "This bonus adds the number to the initiative score.",
 				"movebonus": "Bonus Movimento",
-				"movebonushint": "Bonus riguardante il movimento del personaggio.",
+				"movebonushint": "I bonus fissi si sommano alla velocità scelta dopo aver applicato i moltiplicatori.",
+				"flatmovement": "Bonus fisso al movimento",
 				"multiplier": "Moltiplicatore di Movimento",
 				"abilities": {
 					"athletics": "Athletics bonus"

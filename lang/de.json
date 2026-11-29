@@ -1588,7 +1588,8 @@
 				"initbonus": "Initiativebonus",
 				"initbonushint": "Dieser Bonus addiert die Zahl zu den Initiativpunkten.",
 				"movebonus": "Bewegungsbonus",
-				"movebonushint": "Dieser Bonus fügt der Bewegung des Charakters Boni hinzu.",
+				"movebonushint": "Feste Boni werden nach den Multiplikatoren zur gewählten Bewegungsgeschwindigkeit addiert.",
+				"flatmovement": "Fester Bewegungsbonus",
 				"multiplier": "Bewegungsmultiplikator",
 				"abilities": {
 					"athletics": "Sportlichkeits Bonus"

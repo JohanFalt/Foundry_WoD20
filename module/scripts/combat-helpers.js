@@ -66,14 +66,8 @@ export default class CombatHelper {
 			}
 		}
 
-		if (await BonusHelper.CheckMovementBuff(actor, "walk") == true) {
-			movement.walk = movement.walk * (await BonusHelper.GetMovementBuff(actor, "walk"));
-		}
-		if (await BonusHelper.CheckMovementBuff(actor, "jog") == true) {
-			movement.jog = movement.jog * (await BonusHelper.GetMovementBuff(actor, "jog"));
-		}
-		if (await BonusHelper.CheckMovementBuff(actor, "run") == true) {
-			movement.run = movement.run * (await BonusHelper.GetMovementBuff(actor, "run"));
+		for (const gait of ["walk", "jog", "run"]) {
+			movement[gait] = BonusHelper.applyMovementBuffs(actor, gait, movement[gait]);
 		}
 
 		return movement;
@@ -125,14 +119,8 @@ export default class CombatHelper {
 			}
 		}
 
-		if (await BonusHelper.CheckMovementBuff(actor, "walk") == true) {
-			movement.walk.value = movement.walk.value * (await BonusHelper.GetMovementBuff(actor, "walk"));
-		}
-		if (await BonusHelper.CheckMovementBuff(actor, "jog") == true) {
-			movement.jog.value = movement.jog.value * (await BonusHelper.GetMovementBuff(actor, "jog"));
-		}
-		if (await BonusHelper.CheckMovementBuff(actor, "run") == true) {
-			movement.run.value = movement.run.value * (await BonusHelper.GetMovementBuff(actor, "run"));
+		for (const gait of ["walk", "jog", "run"]) {
+			movement[gait].value = BonusHelper.applyMovementBuffs(actor, gait, movement[gait].value);
 		}
 
 		return movement;

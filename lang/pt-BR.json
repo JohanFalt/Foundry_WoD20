@@ -1588,7 +1588,8 @@
 				"initbonus": "Bônus de Iniciativa",
 				"initbonushint": "Este bônus adiciona o número à pontuação da iniciativa.",
 				"movebonus": "Bônus de Movimento",
-				"movebonushint": "Este bônus adiciona bônus ao movimento do personagem.",
+				"movebonushint": "Os bônus fixos são somados à velocidade escolhida depois de aplicar os multiplicadores.",
+				"flatmovement": "Bônus fixo de movimento",
 				"multiplier": "Multiplicador de Movimento",
 				"abilities": {
 					"athletics": "Bônus de Atletismo"

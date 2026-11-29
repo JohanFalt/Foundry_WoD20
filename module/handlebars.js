@@ -4,6 +4,13 @@ import Functions from "./functions.js";
 import { getCorpusDamageStates, getCorpusPermanent } from "./scripts/health.js";
 import { getBioViewer, isBioFieldVisible } from "./scripts/bio-visibility.js";
 
+function displayBonusValue(bonus) {
+	if (bonus?.type !== "movement_buff") return bonus?.value;
+	const value = parseFloat(bonus.value) || 0;
+	if (bonus.movementmode !== "add") return `×${value}`;
+	return value < 0 ? String(value) : `+${value}`;
+}
+
 function getMeaningfulBonuses(bonuslist) {
 	return BonusHelper.asBonuslist(bonuslist).filter(bonus => bonus?.type);
 }
@@ -13,6 +20,7 @@ function getMeaningfulBonuses(bonuslist) {
  * This function registers over 50 Handlebars helpers for various template operations.
  */
 export const registerHandlebarsHelpers = function () {
+	Handlebars.registerHelper("displayBonusValue", displayBonusValue);
 		
 	Handlebars.registerHelper("add", function (num1, num2) {
 		return parseInt(num1) + parseInt(num2);
@@ -547,7 +555,7 @@ export const registerHandlebarsHelpers = function () {
 			if (meaningfulBonuses.length > 0) {
 				detailshtml += "<table><tr><td>"+game.i18n.localize("wod.labels.type")+"</td><td>"+game.i18n.localize("wod.effects.area")+"</td><td>"+game.i18n.localize("wod.labels.modifier")+"</td><tr>";
 				for (const bonus of meaningfulBonuses) {
-					detailshtml += "<tr><td>" + game.i18n.localize(CONFIG.worldofdarkness.bonus[bonus.type]) + "</td><td>" + game.i18n.localize(getAbility(actor, game.i18n.localize(getAttributes(bonus.settingtype)))) + "</td><td>" + bonus.value + "</td></tr>";
+					detailshtml += "<tr><td>" + game.i18n.localize(CONFIG.worldofdarkness.bonus[bonus.type]) + "</td><td>" + game.i18n.localize(getAbility(actor, game.i18n.localize(getAttributes(bonus.settingtype)))) + "</td><td>" + displayBonusValue(bonus) + "</td></tr>";
 				}
 				detailshtml += "</table>";
 			}			
@@ -616,7 +624,7 @@ export const registerHandlebarsHelpers = function () {
 					detailshtml += `<div class="item-row-area description-itemlist">
 										<div class="width-namebox tooltipText">${game.i18n.localize(CONFIG.worldofdarkness.bonus[bonus.type])}</div>
 										<div class="width-namebox tooltipText">${game.i18n.localize(getAbility(actor, game.i18n.localize(getAttributes(bonus.settingtype))))}</div>
-										<div class="width-valuebox tooltipText">${bonus.value}</div>
+										<div class="width-valuebox tooltipText">${displayBonusValue(bonus)}</div>
 									</div>`;
 				}
 			}			

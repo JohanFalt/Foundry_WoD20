@@ -172,10 +172,16 @@
 					{{#if (eqAny item.system.type "soak_buff" "health_buff" "attribute_auto_buff" "attribute_fixed_value" "movement_buff")}}
 
 						{{#if (eq item.system.type "movement_buff")}}
-							<div class="infobox headline splatFont">{{localize "wod.labels.bonus.multiplier"}}</div>
+							<div class="infobox bioInformationArea floating-label-group">
+								<select class="sheet-infoValues editable" name="system.movementmode" aria-label="{{localize 'wod.labels.modifier'}}">
+									<option value="multiply">× {{localize "wod.labels.bonus.multiplier"}}</option>
+									<option value="add" {{#if (eq item.system.movementmode "add")}}selected{{/if}}>+ {{localize "wod.labels.bonus.flatmovement"}}</option>
+								</select>
+								<span class="floating-label">{{localize "wod.labels.modifier"}}</span>
+							</div>
 							<div class="infobox bioInformationArea floating-label-group">
 								<input class="sheet-infoValues smallbox editable" name="system.value" type="text" value="{{item.system.value}}" data-dtype="Number" autocomplete="off" required pattern="[0-9]*\.?[0-9]*" inputmode="decimal" />
-								<span class="floating-label">{{localize "wod.labels.bonus.multiplier"}}</span>
+								<span class="floating-label">{{localize "wod.dialog.bonus.bonusvalue"}}</span>
 							</div>
 						{{else if (eq item.system.type "attribute_fixed_value")}}
 							<div class="infobox headline splatFont">{{localize "wod.labels.bonus.fixedvalue"}}</div>

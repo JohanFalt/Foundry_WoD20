@@ -1631,7 +1631,8 @@
 				"initbonus": "Initiative bonus",
 				"initbonushint": "This bonus adds the number to the initiative score.",
 				"movebonus": "Movement bonus",
-				"movebonushint": "This bonus adds bonuses to the character's movement.",
+				"movebonushint": "Flat bonuses are added to the selected movement rate after multipliers.",
+				"flatmovement": "Flat movement bonus",
 				"multiplier": "Movement multiplier",
 				"abilities": {
 					"athletics": "Athletics bonus"

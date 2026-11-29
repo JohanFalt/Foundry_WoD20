@@ -1,0 +1,131 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { installFoundryEnv } from "./helpers/foundry-env.mjs";
+import { createPcActor, createBonus } from "./helpers/fake-actor.mjs";
+
+installFoundryEnv();
+const { default: CombatHelper } = await import("../module/scripts/combat-helpers.js");
+const { default: BonusHelper } = await import("../module/scripts/bonus-helpers.js");
+const { Bonus, DialogBonus } = await import("../module/dialogs/dialog-bonus.js");
+
+function movementBonus(gait, value, mode, isactive = true) {
+    const item = createBonus({ type: "movement_buff", settingtype: gait, value, isactive });
+    if (mode !== undefined) item.system.movementmode = mode;
+    return item;
+}
+
+function powerWith(...bonuses) {
+    return { _id: "power", type: "Power", system: { type: "wod.types.disciplinepower", bonuslist: bonuses.map(b => b.system) } };
+}
+
+function actorWith(type, ...items) {
+    const actor = createPcActor({ type, items });
+    actor.system.movement = Object.fromEntries(["walk", "jog", "run", "hjump", "vjump", "fly"].map(key => [key, { value: 0 }]));
+    return actor;
+}
+
+async function rates(actor) {
+    if (actor.type === "PC") {
+        const movement = await CombatHelper.CalculateMovementv2(actor);
+        return [movement.walk.value, movement.jog.value, movement.run.value];
+    }
+    const movement = await CombatHelper.CalculateMovement(actor);
+    return [movement.walk, movement.jog, movement.run];
+}
+
+for (const type of ["PC", "Vampire"]) {
+    test(`${type}: a flat two increases a walk of seven to nine`, async () => {
+        const actor = actorWith(type, movementBonus("walk", 2, "add"));
+        assert.deepEqual(await rates(actor), [9, 14, 26]);
+        assert.deepEqual(await rates(actor), [9, 14, 26]);
+    });
+
+    test(`${type}: flat bonuses apply after legacy multipliers regardless of item order`, async () => {
+        const multiplier = movementBonus("walk", 2);
+        const flat = powerWith(movementBonus("walk", 2, "add"));
+        for (const items of [[multiplier, flat], [flat, multiplier]]) {
+            assert.deepEqual(await rates(actorWith(type, ...items)), [16, 14, 26]);
+        }
+    });
+
+    test(`${type}: multiple multipliers retain their historical sum and flat bonuses stack per gait`, async () => {
+        const actor = actorWith(type, movementBonus("walk", 2), movementBonus("jog", 0),
+            movementBonus("run", 1.5, "add"), powerWith(
+                movementBonus("walk", 1.5, "multiply"), movementBonus("walk", 2, "add"),
+                movementBonus("walk", 3, "add"), movementBonus("jog", 2, "add"),
+                movementBonus("run", 100, "add", false)));
+        assert.deepEqual(await rates(actor), [29.5, 2, 27.5]);
+    });
+}
+
+test("a flat bonus is added after the Lupus form on the PC and legacy Werewolf sheets", async () => {
+    const legacy = actorWith("Werewolf", movementBonus("walk", 2, "add"));
+    legacy.system.shapes = { glabro: {}, crinos: {}, hispo: {}, lupus: { isactive: true } };
+    const pc = actorWith("PC", movementBonus("walk", 2, "add"), {
+        type: "Trait", system: { type: "wod.types.shapeform", label: "wod.shapes.lupus", isvisible: true, isactive: true }
+    });
+    pc.system.settings.splat = "werewolf";
+    assert.deepEqual(await rates(legacy), [16, 28, 52]);
+    assert.deepEqual(await rates(pc), [16, 28, 52]);
+});
+
+test("the same flat run bonus works across PC Splats without affecting walking or jogging", async () => {
+    for (const splat of ["mortal", "vampire", "werewolf", "mage", "wraith", "changeling"]) {
+        const pc = actorWith("PC", movementBonus("run", 3, "add"));
+        pc.system.settings.splat = splat;
+        assert.deepEqual(await rates(pc), [7, 14, 29], splat);
+    }
+});
+
+test("dropping a flat Bonus onto a Discipline preserves its mode and fractional value in the effects list", async () => {
+    globalThis.Item = class { constructor(data) { Object.assign(this, data); } };
+    const power = powerWith();
+    power.id = power._id;
+    Object.defineProperty(power, "update", { value: async update => { power.system = update.system; } });
+    const bonus = movementBonus("run", 2.5, "add");
+    bonus.id = bonus._id;
+    const result = await BonusHelper.applyDroppedBonus(power, bonus);
+    assert.equal(result.success, true);
+    assert.equal(power.system.bonuslist[0].movementmode, "add");
+    const actor = actorWith("PC", power);
+    assert.deepEqual(await rates(actor), [7, 14, 28.5]);
+    const [effect] = BonusHelper.GetAllAttributeBonus(actor, [], "movement_buff");
+    assert.equal(effect.system.movementmode, "add");
+    assert.equal(effect.system.value, 2.5);
+});
+
+test("an embedded bonus changes mode only on Save and reopens with the saved mode", async () => {
+    const power = powerWith(movementBonus("walk", 2));
+    const updates = [];
+    const actor = { update: async update => updates.push(update) };
+    power.update = async update => { power.system.bonuslist = update["system.bonuslist"]; };
+    const dialog = Object.assign(Object.create(DialogBonus.prototype), { object: new Bonus(actor, power, 0), render() {} });
+    await dialog._onsheetChange({ preventDefault() {}, currentTarget: { dataset: { source: "movementmode" }, value: "add" } });
+    assert.equal(dialog.object.bonus.movementmode, "add");
+    assert.equal(power.system.bonuslist[0].movementmode, undefined);
+
+    const form = { querySelector: selector => ({ value: selector.includes("bonus_name") ? "Celerity" : "2" }) };
+    await dialog._saveForm({ preventDefault() {}, currentTarget: { form } });
+    assert.equal(new Bonus(actor, power, 0).bonus.movementmode, "add");
+    assert.deepEqual(updates, [{ "system.settings.isupdated": false }]);
+    assert.deepEqual(await rates(actorWith("PC", power)), [9, 14, 26]);
+});
+
+test("the original multiplier helpers distinguish an explicit zero, a flat-only bonus and no bonus", async () => {
+    const actor = actorWith("PC", movementBonus("walk", 0), movementBonus("run", 2, "add"));
+    for (const [gait, active, multiplier] of [["walk", true, 0], ["run", true, 1], ["jog", false, 0]]) {
+        assert.equal(await BonusHelper.CheckMovementBuff(actor, gait), active);
+        assert.equal(await BonusHelper.GetMovementBuff(actor, gait), multiplier);
+    }
+});
+
+test("effect values display the movement operator and preserve other bonus values", async () => {
+    const helpers = new Map();
+    globalThis.Handlebars = { registerHelper: (name, fn) => helpers.set(name, fn) };
+    const { registerHandlebarsHelpers } = await import("../module/handlebars.js");
+    registerHandlebarsHelpers();
+    const display = helpers.get("displayBonusValue");
+    assert.equal(display(movementBonus("walk", 2).system), "×2");
+    assert.equal(display(movementBonus("run", 2.5, "add").system), "+2.5");
+    assert.equal(display({ type: "initiative_buff", value: 2 }), 2);
+});

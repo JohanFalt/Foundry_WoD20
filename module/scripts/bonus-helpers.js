@@ -72,13 +72,15 @@ export default class BonusHelper {
             ? (parseFloat(src.value) || 0)
             : (parseInt(src.value) || 0);
 
-        return {
+        const entry = {
             name: bonusItem.name ?? "",
             settingtype,
             type: src.type ?? "",
             value,
             isactive: src.isactive ?? defaultIsActive
         };
+        if (src.type === "movement_buff") entry.movementmode = src.movementmode ?? "multiply";
+        return entry;
     }
 
     /**
@@ -961,36 +963,33 @@ export default class BonusHelper {
         return false;
     }
 
-    /**
-     * Checks if an actor has an active movement buff bonus for a specific movement type
-     * @param {Object} actor - The actor to check
-     * @param {string} movementtype - The movement type to check
-     * @returns {boolean} True if the actor has an active movement buff bonus, otherwise false
-     */
-    static async CheckMovementBuff(actor, movementtype) {
-        if (movementtype === "") {
-            return false;
+    // Existing movement multipliers are summed, including an explicit zero.
+    // A missing multiplier leaves the base speed intact for additive-only bonuses.
+    static #movementModifiers(actor, gait) {
+        if (!gait) return;
+        let modifiers;
+        for (const item of actor.items) {
+            const listed = this.asBonuslist(item.system?.bonuslist);
+            const bonuses = item.type === "Bonus" ? [item.system, ...listed] : listed;
+            for (const bonus of bonuses) {
+                if (bonus?.type !== "movement_buff" || !bonus.isactive || bonus.settingtype !== gait) continue;
+                modifiers ??= { multiplier: null, addition: 0 };
+                const value = parseFloat(bonus.value) || 0;
+                if (bonus.movementmode === "add") modifiers.addition += value;
+                else modifiers.multiplier = (modifiers.multiplier ?? 0) + value;
+            }
         }
+        return modifiers;
+    }
 
-        for (const i of actor.items) {
-			if ((i.type == "Bonus") && (i.system.isactive) && (i.system.type == "movement_buff") && (i.system.settingtype == movementtype)) {
-				return true;
-			}
+    static applyMovementBuffs(actor, gait, speed) {
+        const modifiers = BonusHelper.#movementModifiers(actor, gait);
+        if (!modifiers) return speed;
+        return speed * (modifiers.multiplier ?? 1) + modifiers.addition;
+    }
 
-            if (!Array.isArray(i.system.bonuslist)) {
-                continue;
-            } 
-
-            if (i.system.bonuslist.length > 0) {
-				for (let x = 0; x <= i.system.bonuslist.length - 1; x++) {
-                    if ((i.system.bonuslist[x].type == "movement_buff") && (i.system.bonuslist[x].isactive) && (i.system.bonuslist[x].settingtype == movementtype)) {
-                        return true;
-                    }
-				}
-			}
-		}
-
-        return false;
+    static async CheckMovementBuff(actor, gait) {
+        return BonusHelper.#movementModifiers(actor, gait) !== undefined;
     }
 
     /**
@@ -1530,38 +1529,10 @@ export default class BonusHelper {
         return bonus; 
     }
 
-    /**
-     * Gets the total value of all active movement buff bonuses for a specific movement type
-     * @param {Object} actor - The actor to check
-     * @param {string} movementtype - The movement type to get bonus for
-     * @returns {number} Total value of all active movement buff bonuses
-     */
-    static async GetMovementBuff(actor, movementtype) {
-        if (movementtype === "") {
-            return 0;
-        }
-
-        let bonus = 0;
-
-        for (const i of actor.items) {
-			if ((i.type == "Bonus") && (i.system.isactive) && (i.system.type == "movement_buff") && (i.system.settingtype == movementtype)) {
-				bonus += parseFloat(i.system.value) || 0;
-			}
-
-            if (!Array.isArray(i.system.bonuslist)) {
-                continue;
-            } 
-
-            if (i.system.bonuslist.length > 0) {
-				for (let x = 0; x <= i.system.bonuslist.length - 1; x++) {
-                    if ((i.system.bonuslist[x].type == "movement_buff") && (i.system.bonuslist[x].isactive) && (i.system.bonuslist[x].settingtype == movementtype)) {
-                        bonus += parseFloat(i.system.bonuslist[x].value) || 0;
-                    }
-				}
-			}
-		}
-
-        return bonus; 
+    /** Multiplier for callers of the original movement API. */
+    static async GetMovementBuff(actor, gait) {
+        const modifiers = BonusHelper.#movementModifiers(actor, gait);
+        return modifiers ? (modifiers.multiplier ?? 1) : 0;
     }
 
     /**
@@ -1614,6 +1585,7 @@ export default class BonusHelper {
                         }
                     };
 
+                    if (type === "movement_buff") itemData.system.movementmode = bonusEntry.movementmode ?? "multiply";
                     const item = new Item(itemData);
                     item.origin = i.name;
                     bonuslist.push(item);

@@ -5,7 +5,7 @@ export class Bonus {
         this.actor = actor;
         this.item = item;
         this.bonusId = id;
-        this.bonus = item.system.bonuslist[id];
+        this.bonus = foundry.utils.duplicate(item.system.bonuslist[id]);
 
         if ((this.bonus.type == "soak_buff") && ((this.bonus.settingtype == "") || (this.bonus.settingtype == undefined))) {
             this.bonus.settingtype = "all";
@@ -129,15 +129,8 @@ export class DialogBonus extends FormApplication {
 		const dataset = element.dataset;
 
 		const source = dataset.source;
-        let id = dataset.formid;
         const dtype = dataset.dtype;
-
-        if (id == undefined) {
-            id = source;
-        }
-
-        var e = document.getElementById(id);
-		var value = e.value;
+        let value = element.value;
 
         if ((dtype == "Number") && (value == "")) {
             value = 0;
@@ -227,14 +220,15 @@ export class DialogBonus extends FormApplication {
              return;
         }
 
-        let nameInput = document.getElementById("bonus_name");
+        const form = event.currentTarget.form;
+        const nameInput = form.querySelector('[data-formid="bonus_name"]');
 		let name = nameInput.value;
 
         if (name != this.object.bonus.name) {
             this.object.bonus.name = name;
         }
 
-        let valueInput = document.getElementById("bonus_value");
+        const valueInput = form.querySelector('[data-formid="bonus_value"]');
 
         if (valueInput != null) {
             let value = valueInput.value;
@@ -252,7 +246,7 @@ export class DialogBonus extends FormApplication {
             }
         }		
 
-        const itemData = foundry.utils.duplicate(this.object.item);
+        const bonuslist = foundry.utils.duplicate(this.object.item.system.bonuslist);
 
         // Use parseFloat for movement_buff, parseInt for others
         const bonusValue = (this.object.bonus.type === "movement_buff")
@@ -270,17 +264,15 @@ export class DialogBonus extends FormApplication {
             type: this.object.bonus.type,
             value: bonusValue,
             isactive: this.object.bonus.isactive
+        };
+        if (bonus.type === "movement_buff") bonus.movementmode = this.object.bonus.movementmode ?? "multiply";
+
+        bonuslist[this.object.bonusId] = bonus;
+        await this.object.item.update({ "system.bonuslist": bonuslist });
+
+        if (this.object.actor) {
+            await this.object.actor.update({ "system.settings.isupdated": false });
         }
-
-        itemData.system.bonuslist[this.object.bonusId] = bonus
-        await this.object.item.update(itemData);
-
-        const actorData = foundry.utils.duplicate(this.object.actor);
-
-        if (actorData != null) {
-            actorData.system.settings.isupdated = false;
-            await this.object.actor.update(actorData);
-        }        
 
         ui.notifications.info(game.i18n.localize("wod.labels.bonus.savesuccess"));
 
