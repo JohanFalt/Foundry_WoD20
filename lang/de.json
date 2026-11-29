@@ -2150,6 +2150,7 @@
 			},
 			"general": {
 				"selectattribute": "Wähle das zu verwendende Attribut",
+				"ignoreonespenalty": "Einsen heben bei diesem Wurf keine Erfolge auf",
 				"numberdiceshint": "Um mehr als 10 Würfel auf einmal würfeln zu können, trage die Anzahl in das Feld oben ein."
 			},
 			"bonus": {

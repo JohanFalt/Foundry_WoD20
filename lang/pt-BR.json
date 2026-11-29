@@ -2150,6 +2150,7 @@
 			},
 			"general": {
 				"selectattribute": "Seleciona qual atributo irá utilizar",
+				"ignoreonespenalty": "Resultados 1 não anulam sucessos nesta rolagem",
 				"numberdiceshint": "Para poder rolar mais de 10 dados de uma vez, preencha o número na caixa acima."
 			},
 			"bonus": {

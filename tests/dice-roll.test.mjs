@@ -87,6 +87,32 @@ test("with handle ones on, ones with no successes are a botch", async () => {
     assert.equal(card.multipleresult[0].rollResult, "botch");
 });
 
+test("ignoring ones for one roll preserves its successes and every face on the chat card", async () => {
+    const faces = [3, 5, 10, 1, 5, 8, 8, 6, 7, 1];
+    for (const penalty of [1, 2, 3]) {
+        const config = { usehandleOnes: true, handleOnes: penalty };
+        const result = await roll({
+            faces, config, configure: diceRoll => { diceRoll.ignoreOnesPenalty = true; }
+        });
+        assert.equal(result.success, 5);
+        assert.deepEqual(result.card.multipleresult[0].dices.map(die => die.value), faces);
+        assert.equal((await roll({ faces, config })).success, Math.max(0, 5 - 2 * penalty));
+    }
+});
+
+test("ignoring subtraction still allows botches and respects other exemptions", async () => {
+    for (const [origin, faces, expected] of [
+        ["general", [1, 2], "botch"], ["general", [2, 3], "fail"],
+        ["soak", [1, 2], "fail"], ["damage", [1, 2], "fail"]
+    ]) {
+        const { card } = await roll({
+            faces, config: { usehandleOnes: true, handleOnes: 1 },
+            configure: diceRoll => { diceRoll.origin = origin; diceRoll.ignoreOnesPenalty = true; }
+        });
+        assert.equal(card.multipleresult[0].rollResult, expected);
+    }
+});
+
 test("a favored ability does not lose a success to a one", async () => {
     const actor = createPcActor();
     actor.system.attributes.strength.isfavorited = true;

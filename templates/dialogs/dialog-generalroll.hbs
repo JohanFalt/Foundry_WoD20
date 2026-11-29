@@ -1,3 +1,11 @@
+{{#*inline "onesPenaltyOption"}}
+    {{#if actorData}}
+        <label class="dialog-inline-option">
+            <input type="checkbox" name="ignoreOnesPenalty" data-dtype="Boolean" {{isChecked object.ignoreOnesPenalty}} />
+            <span>{{localize "wod.dialog.general.ignoreonespenalty"}}</span>
+        </label>
+    {{/if}}
+{{/inline}}
 <form class="{{cssClass}} {{object.sheettype}}{{#if (or (eq object.type "attribute") (eq object.type "ability") (eq object.type "noability"))}} compact-roll{{/if}}" autocomplete="off">
 
     {{#if (eq object.type "dice")}}
@@ -19,6 +27,7 @@
             <div class="clearareaBox infobox dialog-checkbox">
                 <div class="pullLeft"><input name="specialty" type="checkbox" {{isChecked object.useSpeciality}} /></div>
             </div>
+            {{> onesPenaltyOption}}
         </div>
 
         <div class="dialog-area">
@@ -72,6 +81,7 @@
                             <span>{{localize "wod.labels.usewillpower"}}</span>
                         </label>
                     {{/if}}
+                    {{> onesPenaltyOption}}
 
                     {{#if (and (ne actorData.health.damage.woundpenalty 0) (eq object.ignorepain false))}}
                         <label class="dialog-inline-option">
@@ -180,6 +190,7 @@
                             <span>{{localize "wod.labels.usewillpower"}}</span>
                         </label>
                     {{/if}}
+                    {{> onesPenaltyOption}}
 
                     {{#if (and (ne actorData.health.damage.woundpenalty 0) (eq object.ignorepain false))}}
                         <label class="dialog-inline-option">
@@ -255,6 +266,7 @@
                             <span>{{localize "wod.labels.usewillpower"}}</span>
                         </label>
                     {{/if}}
+                    {{> onesPenaltyOption}}
 
                     <label class="dialog-inline-option dialog-inline-bonus">
                         <span>{{localize "wod.labels.bonus.headline"}}</span>

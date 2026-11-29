@@ -2150,6 +2150,7 @@
 			},
 			"general": {
 				"selectattribute": "Choisir l'Attribut à utiliser",
+				"ignoreonespenalty": "Les 1 n’annulent pas de réussites sur ce jet",
 				"numberdiceshint": "To be able to roll more than 10 dices as once, fill in the number in the box above."
 			},
 			"bonus": {

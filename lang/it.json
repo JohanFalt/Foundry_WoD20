@@ -2150,6 +2150,7 @@
 			},
 			"general": {
 				"selectattribute": "Seleziona l'attributo da usare",
+				"ignoreonespenalty": "Gli 1 non annullano i successi in questo tiro",
 				"numberdiceshint": "To be able to roll more than 10 dices as once, fill in the number in the box above."
 			},
 			"bonus": {
