@@ -180,7 +180,7 @@
 								<span class="floating-label">{{localize "wod.labels.modifier"}}</span>
 							</div>
 							<div class="infobox bioInformationArea floating-label-group">
-								<input class="sheet-infoValues smallbox editable" name="system.value" type="text" value="{{item.system.value}}" data-dtype="Number" autocomplete="off" required pattern="[0-9]*\.?[0-9]*" inputmode="decimal" />
+								<input class="sheet-infoValues smallbox editable" name="system.value" type="text" value="{{item.system.value}}" data-dtype="Number" autocomplete="off" required pattern="-?[0-9]*[.,]?[0-9]*" inputmode="text" />
 								<span class="floating-label">{{localize "wod.dialog.bonus.bonusvalue"}}</span>
 							</div>
 						{{else if (eq item.system.type "attribute_fixed_value")}}

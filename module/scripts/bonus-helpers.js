@@ -985,7 +985,8 @@ export default class BonusHelper {
     static applyMovementBuffs(actor, gait, speed) {
         const modifiers = BonusHelper.#movementModifiers(actor, gait);
         if (!modifiers) return speed;
-        return speed * (modifiers.multiplier ?? 1) + modifiers.addition;
+        // A negative flat bonus or multiplier can slow a gait to a standstill, not below it.
+        return Math.max(0, speed * (modifiers.multiplier ?? 1) + modifiers.addition);
     }
 
     static async CheckMovementBuff(actor, gait) {

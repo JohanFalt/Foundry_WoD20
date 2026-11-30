@@ -129,3 +129,75 @@ test("effect values display the movement operator and preserve other bonus value
     assert.equal(display(movementBonus("run", 2.5, "add").system), "+2.5");
     assert.equal(display({ type: "initiative_buff", value: 2 }), 2);
 });
+
+async function loadItemSheet() {
+    globalThis.foundry.appv1 ??= { sheets: { ItemSheet: class {} } };
+    globalThis.foundry.utils.mergeObject ??= (a, b) => ({ ...a, ...b });
+    return (await import("../module/items/template/item-sheet.js")).default;
+}
+
+function typed(value) {
+    return { currentTarget: { value } };
+}
+
+test("both movement editors keep a leading minus instead of silently flipping the sign", async () => {
+    const ItemSheet = await loadItemSheet();
+    const bonusItem = movementBonus("walk", 0, "add");
+    bonusItem.type = "Bonus";
+    const sheet = Object.assign(Object.create(ItemSheet.prototype), { item: bonusItem });
+    const dialog = Object.assign(Object.create(DialogBonus.prototype), { object: { bonus: { type: "movement_buff" } } });
+    const cases = [["-2", "-2"], ["x0.5", "0.5"], ["-1,5", "-1.5"], ["2-", "2"], ["--2", "-2"], ["1.2.3", "1.23"]];
+    for (const editor of [sheet, dialog]) {
+        for (const [input, expected] of cases) {
+            const event = typed(input);
+            editor._onMovementBuffInput(event);
+            assert.equal(event.currentTarget.value, expected, `${editor === sheet ? "item" : "power"}: ${input}`);
+        }
+    }
+    const lone = typed("-");
+    sheet._onMovementBuffChange(lone);
+    assert.equal(lone.currentTarget.value, "0");
+});
+
+test("a Bonus item saved with -2 in Add mode reopens with -2 and slows a walk of seven to five", async () => {
+    const ItemSheet = await loadItemSheet();
+    const bonusItem = movementBonus("walk", 0, "add");
+    bonusItem.type = "Bonus";
+    const sheet = Object.assign(Object.create(ItemSheet.prototype), { item: bonusItem });
+    const event = typed("-2");
+    sheet._onMovementBuffInput(event);
+    sheet._onMovementBuffChange(event);
+    bonusItem.system.value = Number(event.currentTarget.value); // form field is data-dtype="Number"
+    const reopened = BonusHelper.asBonuslist([bonusItem.system])[0] ?? bonusItem.system;
+    assert.equal(parseFloat(reopened.value), -2);
+    for (const type of ["PC", "Vampire"]) {
+        assert.deepEqual(await rates(actorWith(type, bonusItem)), [5, 14, 26], type);
+    }
+});
+
+test("a power bonus saved with -2 in Add mode reopens with -2 and slows a walk of seven to five", async () => {
+    const power = powerWith(movementBonus("walk", 2));
+    power.update = async update => { power.system.bonuslist = update["system.bonuslist"]; };
+    const actor = { update: async () => {} };
+    const dialog = Object.assign(Object.create(DialogBonus.prototype), { object: new Bonus(actor, power, 0), render() {} });
+    await dialog._onsheetChange({ preventDefault() {}, currentTarget: { dataset: { source: "movementmode" }, value: "add" } });
+    const field = { value: "-2", dataset: { source: "value", dtype: "Number" } };
+    dialog._onMovementBuffInput({ currentTarget: field });
+    await dialog._onsheetChange({ preventDefault() {}, currentTarget: field });
+    const form = { querySelector: selector => selector.includes("bonus_name") ? { value: "Slow" } : field };
+    await dialog._saveForm({ preventDefault() {}, currentTarget: { form } });
+
+    const reopened = new Bonus(actor, power, 0).bonus;
+    assert.equal(reopened.value, -2);
+    assert.equal(reopened.movementmode, "add");
+    for (const type of ["PC", "Vampire"]) {
+        assert.deepEqual(await rates(actorWith(type, power)), [5, 14, 26], type);
+    }
+});
+
+test("negative movement bonuses stop at zero instead of producing a negative speed", async () => {
+    for (const type of ["PC", "Vampire"]) {
+        const slowed = actorWith(type, movementBonus("walk", -10, "add"), movementBonus("run", -2));
+        assert.deepEqual(await rates(slowed), [0, 14, 0], type);
+    }
+});

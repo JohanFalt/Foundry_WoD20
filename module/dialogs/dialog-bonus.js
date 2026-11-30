@@ -1,4 +1,5 @@
 import SelectHelper from "../scripts/select-helpers.js"
+import { cleanMovementInput } from "../scripts/movement-input.js";
 
 export class Bonus {
     constructor(actor, item, id) {
@@ -106,20 +107,7 @@ export class DialogBonus extends FormApplication {
         const element = event.currentTarget;
         let value = element.value;
 
-        // Remove all characters except digits, dots, and commas
-        value = value.replace(/[^0-9.,]/g, '');
-
-        // Convert comma to dot
-        value = value.replace(/,/g, '.');
-
-        // Ensure only one decimal point exists
-        const parts = value.split('.');
-        if (parts.length > 2) {
-            value = parts[0] + '.' + parts.slice(1).join('');
-        }
-
-        // Update the input field value
-        element.value = value;
+        element.value = cleanMovementInput(value);
     }
 
     async _onsheetChange(event) {
