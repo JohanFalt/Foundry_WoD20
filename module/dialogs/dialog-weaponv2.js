@@ -6,6 +6,20 @@ import { DiceRoller } from "../scripts/roll-dice.js";
 import { DiceRollContainer } from "../scripts/roll-dice.js";
 
 /**
+ * Strict parse of the attack roll bonus field: only plain ASCII digits within 0..max are accepted.
+ * Anything else (empty, fraction, sign, typographic minus, "½", "2²", out of range) returns null.
+ * @param {unknown} raw
+ * @param {number} max
+ * @returns {number|null}
+ */
+export function parseAttackBonus(raw, max) {
+    const text = String(raw ?? "").trim();
+    if (!/^[0-9]+$/.test(text)) return null;
+    const value = Number(text);
+    return value <= max ? value : null;
+}
+
+/**
  * Build view model from item and state. Defensive reads for item.system.attack, item.system.damage, item.system.mode.
  * When state is "damage" and attackResult is provided, extraSuccesses/numberoftargets/modename come from that
  * temporary object (no data written to item).
@@ -24,14 +38,11 @@ function buildViewModel(item, state, attackResult = null) {
 
     if (state === "damage") {
         const damageType = damage.type ?? "";
-        const earnedSuccesses = Math.max(0, parseInt(attackResult?.extraSuccesses, 10) || 0);
-        const numberoftargets = attackResult?.numberoftargets ?? 1;
-        const modename = attackResult?.modename ?? "single";
-        // Spray spends one success on each additional hit before distributing damage dice.
-        const targetsHit = modename === "spray" && numberoftargets > 1
-            ? Math.min(numberoftargets, earnedSuccesses + 1)
-            : 1;
-        const maxExtraSuccesses = earnedSuccesses - (targetsHit - 1);
+        const extraSuccesses = attackResult != null ? (attackResult.extraSuccesses ?? 0) : 0;
+        const numberoftargets = attackResult != null ? (attackResult.numberoftargets ?? 1) : 1;
+        const modename = attackResult != null ? (attackResult.modename ?? "single") : "single";
+        // Only single-target attacks may lower the attack roll bonus; spray keeps the 7.4.0 rules.
+        const maxExtraSuccesses = modename !== "spray" ? Math.max(0, parseInt(extraSuccesses, 10) || 0) : 0;
 
         return {
             attributeValue: 0,
@@ -59,9 +70,8 @@ function buildViewModel(item, state, attackResult = null) {
             modebonus: 0,
             modedifficulty: 0,
             basedifficulty: 6,
-            targetsHit,
             maxExtraSuccesses,
-            extraSuccesses: maxExtraSuccesses,
+            extraSuccesses,
             system: item.system?.description ?? "",
             canRoll: true,
             close: false,
@@ -146,7 +156,7 @@ export class DialogWeaponV2 extends HandlebarsApplicationMixin(ApplicationV2) {
             setDifficulty: function (event, target) {
                 const index = parseInt(target.value);
                 if (Number.isNaN(index) || index < 0) return;
-                if (this.weaponState === "damage" && !this._readFormValues()) return;
+                if (this.weaponState === "damage" && !this._readAttackBonus()) return;
                 this.object.difficulty = index + this.object.modedifficulty;
                 this.object.canRoll = this.object.difficulty > -1;
                 this._updateActiveButton(target, ".dialog-difficulty-button");
@@ -262,11 +272,28 @@ export class DialogWeaponV2 extends HandlebarsApplicationMixin(ApplicationV2) {
 
         if (this.element?.tagName === "FORM") {
             this.element.addEventListener("submit", (e) => e.preventDefault());
-            const bonusInput = this.element.querySelector('[name="extraSuccesses"]');
-            bonusInput?.addEventListener("input", () => {
-                if (bonusInput.validity.valid) this.object.extraSuccesses = bonusInput.valueAsNumber;
-            });
         }
+    }
+
+    /**
+     * Reads the editable attack roll bonus (single-target damage only).
+     * The typed text is never rewritten: an invalid entry blocks the action and is reported on the field.
+     * @returns {boolean} false when the field holds an invalid entry
+     */
+    _readAttackBonus() {
+        if (!(this.object.maxExtraSuccesses > 0)) return true;
+        const input = this.element?.querySelector?.('[name="extraSuccesses"]');
+        if (!input) return true;
+        const value = parseAttackBonus(input.value, this.object.maxExtraSuccesses);
+        input.setCustomValidity?.(value === null
+            ? `0-${this.object.maxExtraSuccesses}`
+            : "");
+        if (value === null) {
+            input.reportValidity?.();
+            return false;
+        }
+        this.object.extraSuccesses = value;
+        return true;
     }
 
     _readFormValues() {
@@ -274,11 +301,7 @@ export class DialogWeaponV2 extends HandlebarsApplicationMixin(ApplicationV2) {
 
         if (!form) return true;
 
-        const bonusInput = form.querySelector('[name="extraSuccesses"]');
-        if (bonusInput) {
-            if (!bonusInput.reportValidity()) return false;
-            this.object.extraSuccesses = bonusInput.valueAsNumber;
-        }
+        if (!this._readAttackBonus()) return false;
 
         this.object.useSpeciality = !!form.querySelector('[name="specialty"]')?.checked;
         this.object.useWillpower = !!form.querySelector('[name="useWillpower"]')?.checked;
@@ -680,7 +703,9 @@ export class DialogWeaponV2 extends HandlebarsApplicationMixin(ApplicationV2) {
         weaponRoll.systemText = "";
 
         if ((o.numberoftargets > 1) && (o.modename === "spray")) {
-            const numberTargets = o.targetsHit;
+            let numberTargets = o.numberoftargets;
+            const maxnumberTargets = parseInt(o.extraSuccesses) + 1;
+            if (numberTargets > maxnumberTargets) numberTargets = maxnumberTargets;
             const targetlist = [];
             const baseDice =
                 parseInt(o.attributeValue) +
@@ -690,7 +715,7 @@ export class DialogWeaponV2 extends HandlebarsApplicationMixin(ApplicationV2) {
             for (let i = 0; i < numberTargets; i++) {
                 targetlist.push({ numDices: baseDice });
             }
-            let rolledSuccesses = o.extraSuccesses;
+            let rolledSuccesses = maxnumberTargets - numberTargets;
             let list = 0;
             while (rolledSuccesses > 0) {
                 targetlist[list].numDices += 1;

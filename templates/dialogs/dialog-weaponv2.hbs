@@ -35,8 +35,8 @@
             {{#if (gt object.maxExtraSuccesses 0)}}
                 <label class="infobox headline splatFont">
                     {{localize "wod.dialog.weapon.attackrollbonus"}}
-                    <input class="editable dialog-valueBox" type="number" name="extraSuccesses"
-                           min="0" max="{{object.maxExtraSuccesses}}" step="1" value="{{object.extraSuccesses}}" required />
+                    <input class="editable dialog-valueBox" type="text" inputmode="numeric" name="extraSuccesses"
+                           value="{{object.extraSuccesses}}" />
                 </label>
             {{else}}
                 <div class="infobox headline splatFont">{{localize "wod.dialog.weapon.attackrollbonus"}} {{object.extraSuccesses}}</div>
