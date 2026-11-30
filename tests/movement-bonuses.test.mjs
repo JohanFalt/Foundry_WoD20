@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { installFoundryEnv } from "./helpers/foundry-env.mjs";
 import { createPcActor, createBonus } from "./helpers/fake-actor.mjs";
 
-installFoundryEnv();
+const env = installFoundryEnv();
 const { default: CombatHelper } = await import("../module/scripts/combat-helpers.js");
 const { default: BonusHelper } = await import("../module/scripts/bonus-helpers.js");
 const { Bonus, DialogBonus } = await import("../module/dialogs/dialog-bonus.js");
@@ -140,25 +140,71 @@ function typed(value) {
     return { currentTarget: { value } };
 }
 
-test("both movement editors keep a leading minus instead of silently flipping the sign", async () => {
+const ACCEPTED = [
+    ["multiply", "2", 2], ["multiply", "0.5", 0.5], ["multiply", "0,5", 0.5], ["multiply", "x0.5", 0.5],
+    ["multiply", "×2", 2], ["multiply", "X 1.5", 1.5], ["multiply", "*2", 2], ["multiply", "", 0],
+    ["multiply", "2.", 2], ["multiply", "1,000", 1],
+    ["add", "-2", -2], ["add", "−2", -2], ["add", "–2", -2], ["add", "—2", -2], ["add", "－２", -2],
+    ["add", "+2", 2], ["add", "＋2", 2], ["add", " -2 ", -2], ["add", " −2", -2], ["add", "２,５", 2.5]
+];
+const REJECTED = [
+    ["multiply", "½"], ["add", "½"], ["multiply", "1⁄2"], ["add", "2-"], ["add", "--2"], ["add", "-"],
+    ["multiply", "1.2.3"], ["multiply", "1,000.5"], ["multiply", "abc"], ["multiply", "2x"],
+    ["add", "x0.5"], ["multiply", "+2"]
+];
+
+async function movementEditors(mode) {
     const ItemSheet = await loadItemSheet();
-    const bonusItem = movementBonus("walk", 0, "add");
+    const bonusItem = movementBonus("walk", 3, mode);
     bonusItem.type = "Bonus";
     const sheet = Object.assign(Object.create(ItemSheet.prototype), { item: bonusItem });
-    const dialog = Object.assign(Object.create(DialogBonus.prototype), { object: { bonus: { type: "movement_buff" } } });
-    const cases = [["-2", "-2"], ["x0.5", "0.5"], ["-1,5", "-1.5"], ["2-", "2"], ["--2", "-2"], ["1.2.3", "1.23"],
-        ["\u22122", "-2"], ["\u20132", "-2"], ["\u20142", "-2"], ["\u20102", "-2"], ["\uFF0D2", "-2"],
-        ["\uFF12,\uFF15", "2.5"], ["0,5", "0.5"], ["\u00A0\u22122", "-2"]];
-    for (const editor of [sheet, dialog]) {
-        for (const [input, expected] of cases) {
+    const dialog = Object.assign(Object.create(DialogBonus.prototype), {
+        object: { bonus: { type: "movement_buff", movementmode: mode, value: 3 } }, render() {}
+    });
+    return {
+        async item(input) {
             const event = typed(input);
-            editor._onMovementBuffInput(event);
-            assert.equal(event.currentTarget.value, expected, `${editor === sheet ? "item" : "power"}: ${input}`);
+            sheet._onMovementBuffInput(event);
+            sheet._onMovementBuffChange(event);
+            return { field: event.currentTarget.value, saved: bonusItem.system.value };
+        },
+        async power(input) {
+            const field = { value: input, dataset: { source: "value", dtype: "Number" } };
+            dialog._onMovementBuffInput({ currentTarget: field });
+            await dialog._onsheetChange({ preventDefault() {}, currentTarget: field });
+            return { field: field.value, saved: dialog.object.bonus.value };
+        }
+    };
+}
+
+test("both movement editors accept a whole number, including pasted signs, and nothing else changes it", async () => {
+    for (const [mode, input, expected] of ACCEPTED) {
+        const editors = await movementEditors(mode);
+        const before = env.warnings.length;
+        assert.equal(Number((await editors.item(input)).field), expected, `item ${mode} ${JSON.stringify(input)}`);
+        assert.equal((await editors.power(input)).saved, expected, `power ${mode} ${JSON.stringify(input)}`);
+        assert.equal(env.warnings.length, before, `no warning for ${JSON.stringify(input)}`);
+    }
+});
+
+test("both movement editors reject input that is not a whole number and keep the previous value", async () => {
+    for (const [mode, input] of REJECTED) {
+        const editors = await movementEditors(mode);
+        for (const editor of ["item", "power"]) {
+            const before = env.warnings.length;
+            const result = await editors[editor](input);
+            assert.equal(result.field, "3", `${editor} ${mode} ${JSON.stringify(input)} field`);
+            assert.equal(result.saved, 3, `${editor} ${mode} ${JSON.stringify(input)} saved`);
+            assert.equal(env.warnings.length, before + 1, `${editor} ${mode} ${JSON.stringify(input)} warns`);
         }
     }
-    const lone = typed("-");
-    sheet._onMovementBuffChange(lone);
-    assert.equal(lone.currentTarget.value, "0");
+});
+
+test("a pasted one-half no longer turns a walk of seven into eighty-four", async () => {
+    const editors = await movementEditors("multiply");
+    const { saved } = await editors.power("½");
+    const actor = actorWith("PC", movementBonus("walk", saved));
+    assert.deepEqual(await rates(actor), [21, 14, 26]);
 });
 
 for (const typedMinus of ["-2", "\u22122"]) test(`a Bonus item saved with ${typedMinus} in Add mode reopens with -2 and slows a walk of seven to five`, async () => {

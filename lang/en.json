@@ -1633,6 +1633,7 @@
 				"movebonus": "Movement bonus",
 				"movebonushint": "Flat bonuses are added to the selected movement rate after multipliers.",
 				"flatmovement": "Flat movement bonus",
+				"invalidmovementvalue": "\"{value}\" is not a valid movement value. Use a number such as 2, -2 or 0.5; the previous value was kept.",
 				"multiplier": "Movement multiplier",
 				"abilities": {
 					"athletics": "Athletics bonus"

@@ -1590,6 +1590,7 @@
 				"movebonus": "Bônus de Movimento",
 				"movebonushint": "Os bônus fixos são somados à velocidade escolhida depois de aplicar os multiplicadores.",
 				"flatmovement": "Bônus fixo de movimento",
+				"invalidmovementvalue": "\"{value}\" não é um valor de movimento válido. Use um número como 2, -2 ou 0.5; o valor anterior foi mantido.",
 				"multiplier": "Multiplicador de Movimento",
 				"abilities": {
 					"athletics": "Bônus de Atletismo"

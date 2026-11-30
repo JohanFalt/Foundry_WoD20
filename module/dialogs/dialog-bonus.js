@@ -1,5 +1,5 @@
 import SelectHelper from "../scripts/select-helpers.js"
-import { cleanMovementInput } from "../scripts/movement-input.js";
+import { normalizeMovementInput, parseMovementInput } from "../scripts/movement-input.js";
 
 export class Bonus {
     constructor(actor, item, id) {
@@ -107,7 +107,7 @@ export class DialogBonus extends FormApplication {
         const element = event.currentTarget;
         let value = element.value;
 
-        element.value = cleanMovementInput(value);
+        element.value = normalizeMovementInput(value);
     }
 
     async _onsheetChange(event) {
@@ -120,7 +120,16 @@ export class DialogBonus extends FormApplication {
         const dtype = dataset.dtype;
         let value = element.value;
 
-        if ((dtype == "Number") && (value == "")) {
+        if (this.object.bonus.type === "movement_buff" && source === "value") {
+            value = parseMovementInput(value, this.object.bonus.movementmode);
+            if (value === null) {
+                // Reject instead of trimming the input into a different number; the previous value stays.
+                ui.notifications.warn(game.i18n.format(game.i18n.localize("wod.labels.bonus.invalidmovementvalue"), { value: element.value }));
+                element.value = String(this.object.bonus.value ?? 0);
+                return;
+            }
+        }
+        else if ((dtype == "Number") && (value == "")) {
             value = 0;
         }
         else if (dtype == "Number") {
@@ -223,8 +232,8 @@ export class DialogBonus extends FormApplication {
 
             // Use parseFloat for movement_buff to support decimal multipliers
             if (this.object.bonus.type === "movement_buff") {
-                const parsedValue = parseFloat(value) || 0;
-                if (parsedValue != parseFloat(this.object.bonus.value) || 0) {
+                const parsedValue = parseMovementInput(value, this.object.bonus.movementmode);
+                if (parsedValue !== null && parsedValue != (parseFloat(this.object.bonus.value) || 0)) {
                     this.object.bonus.value = parsedValue;
                 }
             } else {
