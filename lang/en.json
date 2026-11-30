@@ -182,6 +182,8 @@
 			"willpowerBonusDice": "Willpower Bonus Dice",
 			"willpowerBonusDicehint": "Instead of granting automatic one success on rolls, when using Willpower, instead you add three (3) bonus dice. Botch is still prevented.",
 			"usepenaltydamage": "Use health penalties in damage rolls",
+			"usepenaltydamagemelee": "Apply wound penalties to damage with melee and natural weapons",
+			"usepenaltydamageranged": "Apply wound penalties to damage with ranged weapons",
 			"existingshapes": "Existing shapes",
 			"orderhint": "Drag the items into the order you want them presented on the sheet.",
 			"splatitem": "Template Item",

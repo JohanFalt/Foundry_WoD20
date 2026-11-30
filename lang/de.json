@@ -176,6 +176,8 @@
 			"willpowerBonusDice": "Willpower Bonus Dice",
 			"willpowerBonusDicehint": "Instead of granting automatic one success on rolls, when using Willpower, instead you add three (3) bonus dice. Botch is still prevented.",
 			"usepenaltydamage": "Gesundheitsabzüge bei Schadenswürfen verwenden",
+			"usepenaltydamagemelee": "Wundabzüge auf Schadenswürfe mit Nahkampfwaffen und natürlichen Waffen anwenden",
+			"usepenaltydamageranged": "Wundabzüge auf Schadenswürfe mit Fernkampfwaffen anwenden",
 			"existingshapes": "Existing shapes",
 			"orderhint": "Drag the items into the order you want them presented on the sheet.",
 			"splatitem": "Template Item",

@@ -1,3 +1,21 @@
+const damagePenaltySettings = {
+	usePenaltyDamageMelee: "wod.settings.usepenaltydamagemelee",
+	usePenaltyDamageRanged: "wod.settings.usepenaltydamageranged"
+};
+
+async function migrateDamagePenaltySettings() {
+	if (!game.user.isActiveGM) return;
+	const world = game.settings.storage.get("world");
+	if (world.getItem("worldofdarkness.usePenaltyDamage") === null) return;
+
+	const previous = game.settings.get("worldofdarkness", "usePenaltyDamage");
+	for (const key of Object.keys(damagePenaltySettings)) {
+		if (world.getItem(`worldofdarkness.${key}`) === null) {
+			await game.settings.set("worldofdarkness", key, previous);
+		}
+	}
+}
+
 export const systemSettings = function() {
 
     // type: Number,
@@ -123,6 +141,19 @@ export const systemSettings = function() {
 		default: false,
 		type: Boolean,
 	});
+
+	// Players can roll in an upgraded world before its first GM has joined.
+	const previousDamagePenalty = game.settings.get("worldofdarkness", "usePenaltyDamage");
+	for (const [key, name] of Object.entries(damagePenaltySettings)) {
+		game.settings.register("worldofdarkness", key, {
+			name,
+			scope: "world",
+			config: false,
+			default: previousDamagePenalty,
+			type: Boolean
+		});
+	}
+	Hooks.once("ready", migrateDamagePenaltySettings);
 
     game.settings.register("worldofdarkness", "useOnesSoak", {
 		name: game.i18n.localize('wod.settings.useOnesSoak'),
@@ -898,7 +929,7 @@ export class Dices extends FormApplication {
                 // Exclude settings the user cannot change
                 if ((s.key == "theRollofOne") || 
                         (s.key == "useOnesDamage") || 
-                        (s.key == "usePenaltyDamage") || 
+                        Object.hasOwn(damagePenaltySettings, s.key) ||
                         (s.key == "useOnesSoak") || 
                         (s.key == "lowestDifficulty") || 
                         (s.key == "specialityAddSuccess") || 
