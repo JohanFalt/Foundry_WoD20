@@ -146,7 +146,9 @@ test("both movement editors keep a leading minus instead of silently flipping th
     bonusItem.type = "Bonus";
     const sheet = Object.assign(Object.create(ItemSheet.prototype), { item: bonusItem });
     const dialog = Object.assign(Object.create(DialogBonus.prototype), { object: { bonus: { type: "movement_buff" } } });
-    const cases = [["-2", "-2"], ["x0.5", "0.5"], ["-1,5", "-1.5"], ["2-", "2"], ["--2", "-2"], ["1.2.3", "1.23"]];
+    const cases = [["-2", "-2"], ["x0.5", "0.5"], ["-1,5", "-1.5"], ["2-", "2"], ["--2", "-2"], ["1.2.3", "1.23"],
+        ["\u22122", "-2"], ["\u20132", "-2"], ["\u20142", "-2"], ["\u20102", "-2"], ["\uFF0D2", "-2"],
+        ["\uFF12,\uFF15", "2.5"], ["0,5", "0.5"], ["\u00A0\u22122", "-2"]];
     for (const editor of [sheet, dialog]) {
         for (const [input, expected] of cases) {
             const event = typed(input);
@@ -159,12 +161,12 @@ test("both movement editors keep a leading minus instead of silently flipping th
     assert.equal(lone.currentTarget.value, "0");
 });
 
-test("a Bonus item saved with -2 in Add mode reopens with -2 and slows a walk of seven to five", async () => {
+for (const typedMinus of ["-2", "\u22122"]) test(`a Bonus item saved with ${typedMinus} in Add mode reopens with -2 and slows a walk of seven to five`, async () => {
     const ItemSheet = await loadItemSheet();
     const bonusItem = movementBonus("walk", 0, "add");
     bonusItem.type = "Bonus";
     const sheet = Object.assign(Object.create(ItemSheet.prototype), { item: bonusItem });
-    const event = typed("-2");
+    const event = typed(typedMinus);
     sheet._onMovementBuffInput(event);
     sheet._onMovementBuffChange(event);
     bonusItem.system.value = Number(event.currentTarget.value); // form field is data-dtype="Number"
@@ -175,13 +177,13 @@ test("a Bonus item saved with -2 in Add mode reopens with -2 and slows a walk of
     }
 });
 
-test("a power bonus saved with -2 in Add mode reopens with -2 and slows a walk of seven to five", async () => {
+for (const typedMinus of ["-2", "\u22122"]) test(`a power bonus saved with ${typedMinus} in Add mode reopens with -2 and slows a walk of seven to five`, async () => {
     const power = powerWith(movementBonus("walk", 2));
     power.update = async update => { power.system.bonuslist = update["system.bonuslist"]; };
     const actor = { update: async () => {} };
     const dialog = Object.assign(Object.create(DialogBonus.prototype), { object: new Bonus(actor, power, 0), render() {} });
     await dialog._onsheetChange({ preventDefault() {}, currentTarget: { dataset: { source: "movementmode" }, value: "add" } });
-    const field = { value: "-2", dataset: { source: "value", dtype: "Number" } };
+    const field = { value: typedMinus, dataset: { source: "value", dtype: "Number" } };
     dialog._onMovementBuffInput({ currentTarget: field });
     await dialog._onsheetChange({ preventDefault() {}, currentTarget: field });
     const form = { querySelector: selector => selector.includes("bonus_name") ? { value: "Slow" } : field };
