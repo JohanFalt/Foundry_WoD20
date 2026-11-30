@@ -145,12 +145,17 @@ const ACCEPTED = [
     ["multiply", "×2", 2], ["multiply", "X 1.5", 1.5], ["multiply", "*2", 2], ["multiply", "", 0],
     ["multiply", "2.", 2], ["multiply", "1,000", 1],
     ["add", "-2", -2], ["add", "−2", -2], ["add", "–2", -2], ["add", "—2", -2], ["add", "－２", -2],
-    ["add", "+2", 2], ["add", "＋2", 2], ["add", " -2 ", -2], ["add", " −2", -2], ["add", "２,５", 2.5]
+    ["add", "+2", 2], ["add", "＋2", 2], ["add", " -2 ", -2], ["add", " −2", -2], ["add", "２,５", 2.5],
+    // Full-width forms are on the explicit list of rewrites.
+    ["multiply", "ｘ０．５", 0.5], ["multiply", "＊2", 2], ["add", "﹣2", -2]
 ];
 const REJECTED = [
     ["multiply", "½"], ["add", "½"], ["multiply", "1⁄2"], ["add", "2-"], ["add", "--2"], ["add", "-"],
     ["multiply", "1.2.3"], ["multiply", "1,000.5"], ["multiply", "abc"], ["multiply", "2x"],
-    ["add", "x0.5"], ["multiply", "+2"]
+    ["add", "x0.5"], ["multiply", "+2"],
+    // Superscripts, subscripts and other compatibility digits must not fold into ASCII digits.
+    ["multiply", "2²"], ["add", "2²"], ["multiply", "2₂"], ["multiply", "¹2"], ["multiply", "2⁰"],
+    ["multiply", "①"], ["multiply", "Ⅻ"], ["multiply", "\u{1D7D0}"], ["multiply", "٢"], ["multiply", "¼"]
 ];
 
 async function movementEditors(mode) {
@@ -200,11 +205,13 @@ test("both movement editors reject input that is not a whole number and keep the
     }
 });
 
-test("a pasted one-half no longer turns a walk of seven into eighty-four", async () => {
+for (const [pasted, wrong] of [["½", 84], ["2²", 154]]) test(`a pasted ${pasted} keeps the previous multiplier instead of a walk of ${wrong}`, async () => {
     const editors = await movementEditors("multiply");
-    const { saved } = await editors.power("½");
-    const actor = actorWith("PC", movementBonus("walk", saved));
-    assert.deepEqual(await rates(actor), [21, 14, 26]);
+    for (const editor of ["item", "power"]) {
+        const { field } = await editors[editor](pasted);
+        const actor = actorWith("PC", movementBonus("walk", Number(field)));
+        assert.deepEqual(await rates(actor), [21, 14, 26], editor);
+    }
 });
 
 for (const typedMinus of ["-2", "\u22122"]) test(`a Bonus item saved with ${typedMinus} in Add mode reopens with -2 and slows a walk of seven to five`, async () => {
