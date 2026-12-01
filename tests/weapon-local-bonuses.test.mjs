@@ -375,3 +375,84 @@ test("moving or Ctrl-copying a weapon to another actor keeps its own default tic
         assert.deepEqual(deleted, copy ? [] : ["A"]);
     }
 });
+
+// --- Specialty is counted from the chosen base difficulty, whatever the order of clicks ---
+
+const clickDifficulty = (dialog, value) =>
+    DialogWeaponV2.DEFAULT_OPTIONS.actions.setDifficulty.call(dialog, {}, { value: String(value), classList: { add() {} } });
+const clickMode = (dialog, value) =>
+    DialogWeaponV2.DEFAULT_OPTIONS.actions.setMode.call(dialog, {}, { value, classList: { add() {} } });
+
+/** Dialog on weapon A (engraving -1 on) with the form wired, and a specialty that lowers difficulty by 1. */
+function specialtyDialog() {
+    const { actor, cards } = setup();
+    CONFIG.worldofdarkness.usespecialityReduceDiff = true;
+    CONFIG.worldofdarkness.specialityReduceDiff = 1;
+    actor.items.find(item => item._id === "A").system.mode = { hasburst: true };
+    const dialog = open(actor, "A");
+    const fields = { bonus: { value: "4" }, specialty: { checked: false } };
+    dialog.element = { querySelectorAll: () => [], querySelector: selector => {
+        const name = selector.match(/name="([^"]+)"/)?.[1];
+        return name in fields ? fields[name] : null;
+    } };
+    const setSpecialty = checked => { fields.specialty.checked = checked; dialog._onAttackFieldChange(); };
+    const setMode = mode => { clickMode(dialog, mode); fields.bonus.value = String(dialog.object.bonus); };
+    return { dialog, cards, setSpecialty, setMode };
+}
+
+async function previewAndRoll(dialog, cards) {
+    const shown = (await dialog._prepareContext()).preview;
+    const rolled = await roll(dialog, cards);
+    CONFIG.worldofdarkness.usespecialityReduceDiff = false;
+    return [shown.difficulty, rolled.difficulty];
+}
+
+test("specialty, then difficulty 7: difficulty 5 in the preview and the chat (7 - 1 specialty - 1 engraving)", async () => {
+    const { dialog, cards, setSpecialty } = specialtyDialog();
+    setSpecialty(true);
+    clickDifficulty(dialog, 7);
+    assert.deepEqual(await previewAndRoll(dialog, cards), [5, 5]);
+});
+
+test("difficulty 7, then specialty: the same 5", async () => {
+    const { dialog, cards, setSpecialty } = specialtyDialog();
+    clickDifficulty(dialog, 7);
+    setSpecialty(true);
+    assert.deepEqual(await previewAndRoll(dialog, cards), [5, 5]);
+});
+
+test("burst in either order with the specialty and difficulty 7: 6 (7 + 1 burst - 1 - 1)", async () => {
+    for (const order of [["specialty", "burst", "7"], ["burst", "7", "specialty"], ["7", "specialty", "burst"]]) {
+        const { dialog, cards, setSpecialty, setMode } = specialtyDialog();
+        let expected = 6;
+        for (const step of order) {
+            if (step === "specialty") setSpecialty(true);
+            else if (step === "burst") setMode("burst");
+            else clickDifficulty(dialog, 7);
+        }
+        // setMode resets the base to the weapon's difficulty, as in 7.4.0: 6 + 1 burst - 1 - 1 = 5.
+        if (order.at(-1) === "burst") expected = 5;
+        assert.deepEqual(await previewAndRoll(dialog, cards), [expected, expected], order.join(" > "));
+    }
+});
+
+test("unticking the specialty gives the difficulty back, also after a difficulty click", async () => {
+    const { dialog, cards, setSpecialty } = specialtyDialog();
+    setSpecialty(true);
+    clickDifficulty(dialog, 7);
+    setSpecialty(false);
+    assert.deepEqual(await previewAndRoll(dialog, cards), [6, 6]);
+    assert.equal(dialog.object.difficulty, 7);
+});
+
+test("the damage roll counts the specialty from its chosen difficulty too", async () => {
+    const { actor, cards } = setup();
+    CONFIG.worldofdarkness.usespecialityReduceDiff = true;
+    CONFIG.worldofdarkness.specialityReduceDiff = 1;
+    const dialog = new DialogWeaponV2(actor, structuredClone(actor.items.find(item => item._id === "A")), "damage");
+    const fields = { bonus: { value: "4" }, specialty: { checked: true } };
+    dialog.element = { querySelectorAll: () => [], querySelector: selector => fields[selector.match(/name="([^"]+)"/)?.[1]] ?? null };
+    clickDifficulty(dialog, 7);
+    assert.deepEqual(await roll(dialog, cards).then(r => r.difficulty), 6);
+    CONFIG.worldofdarkness.usespecialityReduceDiff = false;
+});

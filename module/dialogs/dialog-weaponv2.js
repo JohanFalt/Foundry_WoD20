@@ -99,7 +99,6 @@ function buildViewModel(item, state, attackResult = null) {
         dodgebonus: 0,
         difficulty,
         accuracy: parseInt(attack.accuracy) || 0,
-        usedReducedDiff: false,
         hasburst: isRanged ? !!mode.hasburst : false,
         hasfullauto: isRanged ? !!mode.hasfullauto : false,
         hasspray: isRanged ? !!mode.hasspray : false,
@@ -227,7 +226,7 @@ export class DialogWeaponV2 extends HandlebarsApplicationMixin(ApplicationV2) {
                     return;
                 }
 
-                this.object.canRoll = this.object.difficulty > -1;
+                this.object.canRoll = this._targetDifficulty() > -1;
 
                 if (!this.object.canRoll) {
                     ui.notifications.warn(game.i18n.localize("wod.dialog.missingdifficulty"));
@@ -338,25 +337,22 @@ export class DialogWeaponV2 extends HandlebarsApplicationMixin(ApplicationV2) {
             this.object.dodgebonus = 0;
         }
 
-        if (
-            this.object.useSpeciality &&
-            CONFIG.worldofdarkness.usespecialityReduceDiff &&
-            !this.object.usedReducedDiff
-        ) {
-            this.object.difficulty -= parseInt(CONFIG.worldofdarkness.specialityReduceDiff);
-            this.object.usedReducedDiff = true;
-        } 
-        else if (
-            !this.object.useSpeciality &&
-            CONFIG.worldofdarkness.usespecialityReduceDiff &&
-            this.object.usedReducedDiff
-        ) {
-            this.object.difficulty += parseInt(CONFIG.worldofdarkness.specialityReduceDiff);
-            this.object.usedReducedDiff = false;
-        }
-
-        this.object.canRoll = this.object.difficulty > -1;
+        // object.difficulty stays the chosen base (difficulty button + fire mode);
+        // the specialty is applied in _targetDifficulty, so the order of clicks does not matter.
+        this.object.canRoll = this._targetDifficulty() > -1;
         return true;
+    }
+
+    /**
+     * Difficulty of the roll before weapon and category bonuses: the chosen base,
+     * lowered by the specialty when the world setting says so.
+     */
+    _targetDifficulty() {
+        const o = this.object;
+        const reduce = (o.useSpeciality && CONFIG.worldofdarkness.usespecialityReduceDiff)
+            ? (parseInt(CONFIG.worldofdarkness.specialityReduceDiff) || 0)
+            : 0;
+        return o.difficulty - reduce;
     }
 
     async _prepareContext() {
@@ -577,7 +573,7 @@ export class DialogWeaponV2 extends HandlebarsApplicationMixin(ApplicationV2) {
 
     /**
      * Attack dice and difficulty from the dialog values (attribute, ability, Bonus field, fire mode,
-     * chosen difficulty incl. specialty), the actor's category bonuses and the weapon's own bonuses
+     * difficulty button, specialty), the actor's category bonuses and the weapon's own bonuses
      * ticked for this attack.
      */
     async _attackPool() {
@@ -586,7 +582,7 @@ export class DialogWeaponV2 extends HandlebarsApplicationMixin(ApplicationV2) {
                     ? 0
                     : parseInt(this.actor.system?.health?.damage?.woundpenalty) || 0;
         let numDices = parseInt(o.attributeValue) + parseInt(o.abilityValue) + parseInt(o.bonus);
-        let difficulty = o.difficulty;
+        let difficulty = this._targetDifficulty();
         let diffMod = null;
         let diceMod = null;
 
@@ -796,7 +792,7 @@ export class DialogWeaponV2 extends HandlebarsApplicationMixin(ApplicationV2) {
                 .replace("[1]", String(numberTargets));
             weaponRoll.extraInfo.push(spraytext);
             weaponRoll.targetlist = targetlist;
-            weaponRoll.difficulty = parseInt(o.difficulty) || 6;
+            weaponRoll.difficulty = parseInt(this._targetDifficulty()) || 6;
             weaponRoll.bonus = parseInt(o.bonus) + parseInt(o.dodgebonus);
             await DiceRoller(weaponRoll);
         } 
@@ -808,7 +804,7 @@ export class DialogWeaponV2 extends HandlebarsApplicationMixin(ApplicationV2) {
                 parseInt(o.extraSuccesses) +
                 (parseInt(o.dodgebonus) || 0);
             weaponRoll.numDices = numDices;
-            weaponRoll.difficulty = parseInt(o.difficulty) || 6;
+            weaponRoll.difficulty = parseInt(this._targetDifficulty()) || 6;
             weaponRoll.bonus = parseInt(o.bonus) + parseInt(o.dodgebonus);
             await DiceRoller(weaponRoll);
         }
