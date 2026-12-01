@@ -546,12 +546,24 @@ export default class DropHelper {
     }
 
 
+    /**
+     * True if the actor already has a Splat installed: an embedded Splat Item, or, for a PC
+     * installed before the Splat Item was kept, settings.splat set by a previous install
+     * (only DropSplatToActor writes it; RemoveSplatFromActor clears it).
+     */
+    static HasInstalledSplat(actor) {
+        if (actor.items.some(i => i.type === "Splat")) {
+            return true;
+        }
+
+        return (actor.type === "PC") && !!actor.system?.settings?.splat;
+    }
+
     static async DropSplatToActor(actor, droppedItem) {
-        const hasSplatItem = actor.items.some(i => i.type === "Splat");
         // TODO: Do you want to clear or merge (e.g goes from mortal to vampire)
 
         // remove all old splat items if any
-        if (hasSplatItem) {
+        if (this.HasInstalledSplat(actor)) {
             const performDelete = await new Promise((resolve) => {
                 Dialog.confirm({
                     title: game.i18n.localize("wod.labels.drop.warning"),
@@ -565,11 +577,10 @@ export default class DropHelper {
                 return false;
             }
 
-            const itemsToDelete = actor.items.filter(i => i.type === droppedItem.type);
-            idsToDelete = itemsToDelete.map(i => i.id);
+            const splatIdsToDelete = actor.items.filter(i => i.type === droppedItem.type).map(i => i.id);
 
-            if (idsToDelete.length > 0) {
-                await this.actor.deleteEmbeddedDocuments("Item", idsToDelete);
+            if (splatIdsToDelete.length > 0) {
+                await actor.deleteEmbeddedDocuments("Item", splatIdsToDelete);
             }
         }
 
@@ -824,7 +835,8 @@ export default class DropHelper {
 
         ui.notifications.info(translation);
 
-        return false;
+        // Let OnDropItem embed the dropped Splat, so the next drop finds it and asks before replacing.
+        return true;
     }
 
     /**
@@ -1203,7 +1215,7 @@ export default class DropHelper {
 
             const item = await this.GetCompendiumItem(packid, feature.uuid);
 
-            if (item !== undefined) {
+            if (item !== false) {
                 const loadedData = foundry.utils.duplicate(item);
                 mergedData =this.PopulateFeature(loadedData, feature);
             }
@@ -1540,9 +1552,25 @@ export default class DropHelper {
     }
 
     static async GetCompendiumItem(compendiumid, uuid) {
+        // A missing or unreadable pack is treated as "not found", so the importers
+        // fall back to the world item and then to the copy stored in the Splat.
         const compendium = game.packs.get(compendiumid);
 
-        const items = await compendium.getDocuments();
+        if (!compendium) {
+            console.warn(`WoD | Installing Splat | Compendium ${compendiumid} not found.`);
+            return false;
+        }
+
+        let items;
+
+        try {
+            items = await compendium.getDocuments();
+        }
+        catch (err) {
+            console.warn(`WoD | Installing Splat | Could not read compendium ${compendiumid}: ${err?.message ?? err}`);
+            return false;
+        }
+
         const foundItems = items.filter((item) => (item?.uuid === uuid));
 
         if (foundItems.length == 1) {
