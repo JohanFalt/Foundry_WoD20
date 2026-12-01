@@ -1654,7 +1654,12 @@
 				"frenzydiffhint": "This bonus changes the difficulty of any frenzy roll.",
 				"frenzydiffchat": "Frenzy difficulty modifier:",
 				"frenzybonuschat": "Frenzy dice bonus:",
-				"bonusvalue": "Bonus value"
+				"bonusvalue": "Bonus value",
+				"thisweapon": "This weapon",
+				"weapondefault": "In the attack dialog",
+				"weapondefaulthint": "This bonus counts only when attacking with this weapon. Choose whether it starts ticked in the attack dialog; the player can change the tick for a single attack.",
+				"defaulton": "Ticked by default",
+				"defaultoff": "Unticked by default"
 			},
 			"ability": {
 				"worldname": "Item name in world",
@@ -1999,7 +2004,9 @@
 				"bonusadded": "Bonus '{1}' added to '{2}'.",
 				"bonusincomplete": "Configure the bonus type and settings on the source bonus item before dropping it.",
 				"bonusnounsupported": "This item does not support embedded bonuses.",
-				"bonusself": "Cannot drop a bonus item onto itself."
+				"bonusself": "Cannot drop a bonus item onto itself.",
+				"bonusweapontype": "A weapon accepts only attack dice and attack difficulty bonuses.",
+				"bonusweaponmismatch": "This bonus is set for a different weapon type."
 			},
 			"yes": "yes",
 			"no": "no",
@@ -2175,7 +2182,11 @@
 				"dodgemodifier": "Dodge modifier",
 				"generalmodifier": "General modifier",
 				"secondaryabilityinfo": "Pick what secodary ability to use for this weapon if no ability have been selected.",
-				"noattackordamage": "Your weapon has neither an attack roll nor a damage roll."
+				"noattackordamage": "Your weapon has neither an attack roll nor a damage roll.",
+				"weaponbonuses": "Weapon bonuses",
+				"weaponbonuseshint": "Ticks apply to this attack only.",
+				"weaponbonusdice": "dice",
+				"weaponbonusdifficulty": "difficulty"
 			},
 			"soak": {
 				"missingdamage": "You need to select a damage type",

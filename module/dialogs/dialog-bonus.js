@@ -58,6 +58,17 @@ export class DialogBonus extends FormApplication {
 
         data.listData = SelectHelper.SetupItem(this.object.item);
 
+        // A weapon carries only its own attack bonuses (see BonusHelper.EditBonus).
+        const weaponLocal = this.object.weaponLocal;
+        const bonusType = this.object.bonus.type ?? "";
+        if (weaponLocal && Array.isArray(data.listData.BonusLista)
+            && ((bonusType === "") || weaponLocal.types.includes(bonusType))) {
+            data.listData.BonusLista = data.listData.BonusLista.filter(option =>
+                (option.value === "") || weaponLocal.types.includes(option.value));
+        }
+        // Older entries with a weapon category keep their category buttons and keep counting for the whole category.
+        data.object.isWeaponLocal = !!weaponLocal && (this.object.bonus.settingtype === weaponLocal.setting);
+
         return data;
     }
 
@@ -160,6 +171,9 @@ export class DialogBonus extends FormApplication {
             if (this.object.bonus.type == "soak_buff") {
                 this.object.bonus.settingtype = "all";
             }
+            if (this.object.weaponLocal) {
+                this.object.bonus.settingtype = this.object.weaponLocal.setting;
+            }
         }
         if ((this.object.bonus.name == "") && (source == "type")) {
             let name = "wod.labels.new.bonus";
@@ -197,6 +211,9 @@ export class DialogBonus extends FormApplication {
             {
                 value = 0;
             }
+        }
+        else if (dtype == "Boolean") {
+            value = (value === "true");
         }
         
         this.object.bonus[source] = value;

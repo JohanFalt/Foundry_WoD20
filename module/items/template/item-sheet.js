@@ -457,6 +457,12 @@ export default class WoDItemSheet extends foundry.appv1.sheets.ItemSheet {
 				isactive: this.item.system.isactive
 			}
 
+			// A weapon's own bonus starts off; the GM sets it on by default in the bonus editor.
+			if (BonusHelper.isWeaponItem(this.item)) {
+				bonus.settingtype = BonusHelper.WEAPON_LOCAL_SETTING;
+				bonus.isactive = false;
+			}
+
 			if (!Array.isArray(itemData.system.bonuslist)) {
 				itemData.system.bonuslist = [];
 			}

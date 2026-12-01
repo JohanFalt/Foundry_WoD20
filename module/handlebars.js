@@ -1673,6 +1673,11 @@ export const registerHandlebarsHelpers = function () {
 	function getAttributes(attribute) {
 		let list;
 
+		// A weapon's own attack bonus (BonusHelper.WEAPON_LOCAL_SETTING).
+		if (attribute === "weapon_local") {
+			return "wod.labels.bonus.thisweapon";
+		}
+
 		if (CONFIG.worldofdarkness.attributeSettings == "5th") {
 			list = CONFIG.worldofdarkness.attributes;
 		}

@@ -117,7 +117,9 @@ function buildViewModel(item, state, attackResult = null) {
         close: false,
         sheettype: "",
         useSpeciality: false,
-        useWillpower: false
+        useWillpower: false,
+        // The weapon's own attack bonuses as they were when the dialog opened; a tick applies to this attack only.
+        localBonuses: BonusHelper.getWeaponLocalBonuses(item)
     };
 
     return obj;
@@ -273,6 +275,16 @@ export class DialogWeaponV2 extends HandlebarsApplicationMixin(ApplicationV2) {
         if (this.element?.tagName === "FORM") {
             this.element.addEventListener("submit", (e) => e.preventDefault());
         }
+
+        // Keep the ticks in the view model, so a re-render (e.g. a fire mode change) does not undo them.
+        this.element?.querySelectorAll?.('[data-localbonus]').forEach((box) => {
+            box.addEventListener("change", () => this._setLocalBonus(box));
+        });
+    }
+
+    _setLocalBonus(box) {
+        const bonus = this.object.localBonuses?.[parseInt(box.dataset.localbonus)];
+        if (bonus) bonus.checked = !!box.checked;
     }
 
     /**
@@ -304,6 +316,11 @@ export class DialogWeaponV2 extends HandlebarsApplicationMixin(ApplicationV2) {
         if (!this._readAttackBonus()) return false;
 
         this.object.useSpeciality = !!form.querySelector('[name="specialty"]')?.checked;
+
+        (this.object.localBonuses ?? []).forEach((bonus, index) => {
+            const box = form.querySelector(`[name="localbonus-${index}"]`);
+            if (box) bonus.checked = !!box.checked;
+        });
         this.object.useWillpower = !!form.querySelector('[name="useWillpower"]')?.checked;
         
         try {
@@ -559,13 +576,25 @@ export class DialogWeaponV2 extends HandlebarsApplicationMixin(ApplicationV2) {
         let numDices = parseInt(o.attributeValue) + parseInt(o.abilityValue) + parseInt(o.bonus);
         let difficulty = o.difficulty;
 
-        if (await BonusHelper.CheckAttackDiff(this.actor, o.weaponType)) {
-            const mod = await BonusHelper.GetAttackDiff(this.actor, o.weaponType);
+        // Category bonuses from the actor plus the weapon's own bonuses ticked for this attack.
+        // The chat shows only the sum, as before, so bonus names stay with the roller.
+        const local = (o.localBonuses ?? []).filter(bonus => bonus.checked);
+        const localDiff = local.filter(bonus => bonus.type === "attack_diff");
+        const localBuff = local.filter(bonus => bonus.type === "attack_buff");
+
+        if ((await BonusHelper.CheckAttackDiff(this.actor, o.weaponType)) || (localDiff.length > 0)) {
+            let mod = localDiff.reduce((sum, bonus) => sum + bonus.value, 0);
+            if (await BonusHelper.CheckAttackDiff(this.actor, o.weaponType)) {
+                mod += await BonusHelper.GetAttackDiff(this.actor, o.weaponType);
+            }
             difficulty += mod;
             weaponRoll.extraInfo.push(game.i18n.localize("wod.dialog.weapon.attackdiffchat") + ` ${mod}`);
         }
-        if (await BonusHelper.CheckAttackBuff(this.actor, o.weaponType)) {
-            const mod = await BonusHelper.GetAttackBuff(this.actor, o.weaponType);
+        if ((await BonusHelper.CheckAttackBuff(this.actor, o.weaponType)) || (localBuff.length > 0)) {
+            let mod = localBuff.reduce((sum, bonus) => sum + bonus.value, 0);
+            if (await BonusHelper.CheckAttackBuff(this.actor, o.weaponType)) {
+                mod += await BonusHelper.GetAttackBuff(this.actor, o.weaponType);
+            }
             numDices += mod;
             weaponRoll.extraInfo.push(game.i18n.localize("wod.dialog.weapon.attackbonuschat") + ` ${mod}`);
         }

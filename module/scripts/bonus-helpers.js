@@ -20,6 +20,53 @@ export default class BonusHelper {
         "wod.types.power"
     ];
 
+    /** Item types whose own bonuses apply only when attacking with that item. */
+    static WEAPON_ITEM_TYPES = ["Melee Weapon", "Ranged Weapon"];
+
+    /** Bonus types a weapon can carry for its own attacks. */
+    static WEAPON_BONUS_TYPES = ["attack_buff", "attack_diff"];
+
+    /**
+     * settingtype of a bonus that belongs to the weapon carrying it. It never equals a
+     * "TYPES.Item.*" category, so the category totals (GetAttackBuff, GetAttackDiff) skip it.
+     */
+    static WEAPON_LOCAL_SETTING = "weapon_local";
+
+    static isWeaponItem(item) {
+        return this.WEAPON_ITEM_TYPES.includes(item?.type);
+    }
+
+    /**
+     * Whether a bonuslist entry is a weapon's own attack bonus, as opposed to an older
+     * entry with a weapon category, which keeps counting for every weapon of that category.
+     * @param {object} entry
+     * @returns {boolean}
+     */
+    static isWeaponLocalBonus(entry) {
+        return entry?.settingtype === this.WEAPON_LOCAL_SETTING && this.WEAPON_BONUS_TYPES.includes(entry?.type);
+    }
+
+    /**
+     * The weapon's own attack bonuses as shown in the attack dialog. Read once when the dialog
+     * opens; the roll uses these values, not the bonuslist index.
+     * @param {Item|object} item
+     * @returns {{name: string, type: string, value: number, checked: boolean}[]}
+     */
+    static getWeaponLocalBonuses(item) {
+        if (!this.isWeaponItem(item)) {
+            return [];
+        }
+
+        return this.asBonuslist(item.system?.bonuslist)
+            .filter(entry => this.isWeaponLocalBonus(entry))
+            .map(entry => ({
+                name: entry.name ?? "",
+                type: entry.type,
+                value: parseInt(entry.value) || 0,
+                checked: entry.isactive === true
+            }));
+    }
+
     /**
      * Normalize embedded bonuslist data to a safe array.
      * @param {*} bonuslist
@@ -45,6 +92,10 @@ export default class BonusHelper {
 
         if (itemType === "Power") {
             return this.POWER_TYPES_WITH_BONUSES.includes(systemType);
+        }
+
+        if (this.isWeaponItem(item)) {
+            return true;
         }
 
         if (["Rote", "Fetish", "Item", "Trait", "Feature"].includes(itemType)) {
@@ -115,6 +166,16 @@ export default class BonusHelper {
             bonusItem,
             targetItem.system.isactive ?? false
         );
+
+        if (this.isWeaponItem(targetItem)) {
+            if (!this.WEAPON_BONUS_TYPES.includes(entry.type)) {
+                return { success: false, reason: "weapontype" };
+            }
+            if ((entry.settingtype !== "") && (entry.settingtype !== `TYPES.Item.${targetItem.type}`)) {
+                return { success: false, reason: "weaponmismatch" };
+            }
+            entry.settingtype = this.WEAPON_LOCAL_SETTING;
+        }
         itemData.system.bonuslist.push(entry);
 
         await targetItem.update(itemData);
@@ -149,6 +210,8 @@ export default class BonusHelper {
                 unsupported: "wod.labels.drop.bonusnounsupported",
                 incomplete: "wod.labels.drop.bonusincomplete",
                 self: "wod.labels.drop.bonusself",
+                weapontype: "wod.labels.drop.bonusweapontype",
+                weaponmismatch: "wod.labels.drop.bonusweaponmismatch",
                 notbonus: "wod.labels.drop.bonusnounsupported"
             };
             const key = reasonKeys[result.reason] ?? "wod.labels.drop.bonusnounsupported";
@@ -1564,6 +1627,10 @@ export default class BonusHelper {
             }
 
             for (const bonusEntry of bonuslistArray) {
+                // A weapon's own bonus is listed on the weapon and in its attack dialog, not with the actor's effects.
+                if (this.isWeaponLocalBonus(bonusEntry)) {
+                    continue;
+                }
                 if (bonusEntry?.type === type) {
                     // Use parseFloat for movement_buff to support decimal multipliers
                     const value = (type === "movement_buff") 
@@ -1606,6 +1673,10 @@ export default class BonusHelper {
      */
     static async EditBonus(actor, item, id) {
 		const bonus = new BonusDialog.Bonus(actor, item, id);
+        // Passed in rather than imported by the dialog, which would make an import cycle.
+        bonus.weaponLocal = this.isWeaponItem(item)
+            ? { setting: this.WEAPON_LOCAL_SETTING, types: this.WEAPON_BONUS_TYPES }
+            : null;
 		let bonusUse = new BonusDialog.DialogBonus(actor, bonus);
 		bonusUse.render(true);
 
