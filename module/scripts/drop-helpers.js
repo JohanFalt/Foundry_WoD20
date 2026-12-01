@@ -1080,6 +1080,8 @@ export default class DropHelper {
         const bonuslist = BonusHelper.asBonuslist(itemData.system.bonuslist);
         if (bonuslist.length > 0) {
             for (let i = 0; i <= bonuslist.length - 1; i++) {
+                // A weapon's own bonus keeps its "ticked by default" setting; it is configuration, not state.
+                if (BonusHelper.isWeaponLocalBonus(bonuslist[i])) continue;
                 bonuslist[i].isactive = false;
             }
         }

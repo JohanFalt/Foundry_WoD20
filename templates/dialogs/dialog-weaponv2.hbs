@@ -202,6 +202,16 @@
 
     {{/if}}
 
+    {{#if preview}}
+        <div class="dialog-area">
+            <div class="clearareaBox infobox centerText" data-preview="attack" style="white-space: normal;">
+                {{localize "wod.dialog.weapon.preview"}}: <span data-preview-dice>{{preview.dice}}</span> {{localize "wod.dialog.weapon.weaponbonusdice"}}, {{localize "wod.labels.difficulty"}} <span data-preview-difficulty>{{preview.difficulty}}</span>{{#if (ne preview.woundPenalty 0)}} ({{localize "wod.dialog.weapon.previewwounds"}} {{preview.woundPenalty}}){{/if}}
+                {{#if (gt preview.willpowerDice 0)}}<div>{{localize "wod.dialog.weapon.previewwillpowerdice"}}</div>{{/if}}
+                {{#if preview.willpowerSuccess}}<div>{{localize "wod.dialog.weapon.previewwillpowersuccess"}}</div>{{/if}}
+            </div>
+        </div>
+    {{/if}}
+
     <div class="centerText dialog-action-buttons">
         <button type="button" id="actionButton" class="button fullSplatColor pointer actionbutton dialog-two-button" data-action="roll">{{localize "wod.dice.roll"}}</button>
         <button type="button" id="closeButton" class="button fullSplatColor pointer closebutton dialog-two-button" data-action="close">{{localize "wod.dialog.close"}}</button>

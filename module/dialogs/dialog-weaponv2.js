@@ -276,15 +276,16 @@ export class DialogWeaponV2 extends HandlebarsApplicationMixin(ApplicationV2) {
             this.element.addEventListener("submit", (e) => e.preventDefault());
         }
 
-        // Keep the ticks in the view model, so a re-render (e.g. a fire mode change) does not undo them.
-        this.element?.querySelectorAll?.('[data-localbonus]').forEach((box) => {
-            box.addEventListener("change", () => this._setLocalBonus(box));
-        });
+        // Keep ticks and typed values in the view model and refresh the dice/difficulty preview.
+        if (this.weaponState === "attack") {
+            this.element?.querySelectorAll?.('[data-localbonus], [name="bonus"], [name="specialty"], [name="useWillpower"]')
+                .forEach((field) => field.addEventListener("change", () => this._onAttackFieldChange()));
+        }
     }
 
-    _setLocalBonus(box) {
-        const bonus = this.object.localBonuses?.[parseInt(box.dataset.localbonus)];
-        if (bonus) bonus.checked = !!box.checked;
+    _onAttackFieldChange() {
+        if (!this._readFormValues()) return;
+        this.render();
     }
 
     /**
@@ -550,14 +551,72 @@ export class DialogWeaponV2 extends HandlebarsApplicationMixin(ApplicationV2) {
 
         this.object = data.object;
 
+        if (this.weaponState === "attack") {
+            data.preview = await this._attackPreview();
+        }
+
         return data;
+    }
+
+    /**
+     * Dice pool and difficulty of the attack as the roll will use them, so the dialog can show
+     * them before the roll. Uses the same calculation as _rollAttack; the wound penalty is what
+     * DiceRoller adds to the pool. Willpower bonus dice depend on Willpower being spent at the
+     * roll, so they are reported separately.
+     */
+    async _attackPreview() {
+        const pool = await this._attackPool();
+        return {
+            dice: Math.max(0, pool.numDices + pool.woundPenalty),
+            difficulty: Math.max(pool.difficulty, CONFIG.worldofdarkness.lowestDifficulty ?? 2),
+            woundPenalty: pool.woundPenalty,
+            willpowerDice: (this.object.useWillpower && CONFIG.worldofdarkness.willpowerBonusDice) ? 3 : 0,
+            willpowerSuccess: !!this.object.useWillpower && !CONFIG.worldofdarkness.willpowerBonusDice
+        };
+    }
+
+    /**
+     * Attack dice and difficulty from the dialog values (attribute, ability, Bonus field, fire mode,
+     * chosen difficulty incl. specialty), the actor's category bonuses and the weapon's own bonuses
+     * ticked for this attack.
+     */
+    async _attackPool() {
+        const o = this.object;
+        const woundPenalty = CombatHelper.ignoresPain(this.actor)
+                    ? 0
+                    : parseInt(this.actor.system?.health?.damage?.woundpenalty) || 0;
+        let numDices = parseInt(o.attributeValue) + parseInt(o.abilityValue) + parseInt(o.bonus);
+        let difficulty = o.difficulty;
+        let diffMod = null;
+        let diceMod = null;
+
+        // Category bonuses from the actor plus the weapon's own bonuses ticked for this attack.
+        const local = (o.localBonuses ?? []).filter(bonus => bonus.checked);
+        const localDiff = local.filter(bonus => bonus.type === "attack_diff");
+        const localBuff = local.filter(bonus => bonus.type === "attack_buff");
+
+        if ((await BonusHelper.CheckAttackDiff(this.actor, o.weaponType)) || (localDiff.length > 0)) {
+            diffMod = localDiff.reduce((sum, bonus) => sum + bonus.value, 0);
+            if (await BonusHelper.CheckAttackDiff(this.actor, o.weaponType)) {
+                diffMod += await BonusHelper.GetAttackDiff(this.actor, o.weaponType);
+            }
+            difficulty += diffMod;
+        }
+        if ((await BonusHelper.CheckAttackBuff(this.actor, o.weaponType)) || (localBuff.length > 0)) {
+            diceMod = localBuff.reduce((sum, bonus) => sum + bonus.value, 0);
+            if (await BonusHelper.CheckAttackBuff(this.actor, o.weaponType)) {
+                diceMod += await BonusHelper.GetAttackBuff(this.actor, o.weaponType);
+            }
+            numDices += diceMod;
+        }
+
+        return { numDices, difficulty, woundPenalty, diffMod, diceMod };
     }
 
     async _rollAttack() {
         const o = this.object;
-        let woundPenaltyVal = CombatHelper.ignoresPain(this.actor)
-                    ? 0
-                    : parseInt(this.actor.system?.health?.damage?.woundpenalty) || 0;
+        const pool = await this._attackPool();
+        const woundPenaltyVal = pool.woundPenalty;
         const weaponRoll = new DiceRollContainer(this.actor);
         weaponRoll.attribute = o.dice1;
         weaponRoll.ability = o.dice2;
@@ -573,30 +632,15 @@ export class DialogWeaponV2 extends HandlebarsApplicationMixin(ApplicationV2) {
         if (o.modename === "spray")
             weaponRoll.extraInfo.push(game.i18n.localize("wod.dialog.weapon.usingspray"));
 
-        let numDices = parseInt(o.attributeValue) + parseInt(o.abilityValue) + parseInt(o.bonus);
-        let difficulty = o.difficulty;
+        const numDices = pool.numDices;
+        const difficulty = pool.difficulty;
 
-        // Category bonuses from the actor plus the weapon's own bonuses ticked for this attack.
-        // The chat shows only the sum, as before, so bonus names stay with the roller.
-        const local = (o.localBonuses ?? []).filter(bonus => bonus.checked);
-        const localDiff = local.filter(bonus => bonus.type === "attack_diff");
-        const localBuff = local.filter(bonus => bonus.type === "attack_buff");
-
-        if ((await BonusHelper.CheckAttackDiff(this.actor, o.weaponType)) || (localDiff.length > 0)) {
-            let mod = localDiff.reduce((sum, bonus) => sum + bonus.value, 0);
-            if (await BonusHelper.CheckAttackDiff(this.actor, o.weaponType)) {
-                mod += await BonusHelper.GetAttackDiff(this.actor, o.weaponType);
-            }
-            difficulty += mod;
-            weaponRoll.extraInfo.push(game.i18n.localize("wod.dialog.weapon.attackdiffchat") + ` ${mod}`);
+        // The chat shows only the summed modifiers, as before, so bonus names stay with the roller.
+        if (pool.diffMod !== null) {
+            weaponRoll.extraInfo.push(game.i18n.localize("wod.dialog.weapon.attackdiffchat") + ` ${pool.diffMod}`);
         }
-        if ((await BonusHelper.CheckAttackBuff(this.actor, o.weaponType)) || (localBuff.length > 0)) {
-            let mod = localBuff.reduce((sum, bonus) => sum + bonus.value, 0);
-            if (await BonusHelper.CheckAttackBuff(this.actor, o.weaponType)) {
-                mod += await BonusHelper.GetAttackBuff(this.actor, o.weaponType);
-            }
-            numDices += mod;
-            weaponRoll.extraInfo.push(game.i18n.localize("wod.dialog.weapon.attackbonuschat") + ` ${mod}`);
+        if (pool.diceMod !== null) {
+            weaponRoll.extraInfo.push(game.i18n.localize("wod.dialog.weapon.attackbonuschat") + ` ${pool.diceMod}`);
         }
 
         weaponRoll.numDices = numDices;

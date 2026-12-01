@@ -232,3 +232,146 @@ test("bonus editor on a weapon: only attack types, type change makes the bonus t
     edit(1);
     assert.equal((await dialog.getData()).object.isWeaponLocal, false);
 });
+
+// --- Pool preview, editor scope and transfer (follow-up fixes) ---
+
+/** Simulates the dialog's form: Bonus field, specialty, Willpower and the weapon's own ticks. */
+function form(dialog, fields) {
+    dialog.element = { querySelector: selector => {
+        const name = selector.match(/name="([^"]+)"/)?.[1];
+        return name in fields ? fields[name] : null;
+    } };
+}
+
+async function preview(dialog) {
+    assert.equal(dialog._readFormValues(), true);
+    return (await dialog._prepareContext()).preview;
+}
+
+test("preview: scope ticked and wound penalty -1 shows 5 dice at difficulty 5, the same as the roll", async () => {
+    const { actor, cards } = setup();
+    actor.system.health.damage.woundpenalty = -1;
+    const dialog = open(actor, "A");
+    form(dialog, { bonus: { value: "4" }, "localbonus-0": { checked: true }, "localbonus-1": { checked: true } });
+    const shown = await preview(dialog);
+    assert.deepEqual([shown.dice, shown.difficulty, shown.woundPenalty], [5, 5, -1]);
+    const rolled = await roll(dialog, cards);
+    assert.deepEqual([rolled.dice, rolled.difficulty], [shown.dice, shown.difficulty]);
+});
+
+test("preview: manual Bonus, specialty, wounds and both weapon bonuses match the chat", async () => {
+    const { actor, cards } = setup();
+    CONFIG.worldofdarkness.usespecialityReduceDiff = true;
+    CONFIG.worldofdarkness.specialityReduceDiff = 1;
+    actor.system.health.damage.woundpenalty = -2;
+    const dialog = open(actor, "A");
+    // Bonus typed as 5 (instead of Accuracy 4), specialty ticked, scope +2 ticked, engraving -1 left on.
+    form(dialog, { bonus: { value: "5" }, specialty: { checked: true },
+        "localbonus-0": { checked: true }, "localbonus-1": { checked: true } });
+    const shown = await preview(dialog);
+    assert.deepEqual([shown.dice, shown.difficulty], [5, 4]);
+    // Reading the form again (as Roll does) must not lower the difficulty twice.
+    const rolled = await roll(dialog, cards);
+    assert.deepEqual([rolled.dice, rolled.difficulty], [5, 4]);
+    CONFIG.worldofdarkness.usespecialityReduceDiff = false;
+});
+
+test("preview: an ignored wound penalty is not shown, as in the roll", async () => {
+    const { actor, cards } = setup();
+    actor.system.health.damage.woundpenalty = -2;
+    actor.system.conditions.isignoringpain = true;
+    const dialog = open(actor, "A");
+    const shown = (await dialog._prepareContext()).preview;
+    assert.deepEqual([shown.dice, shown.difficulty, shown.woundPenalty], [4, 5, 0]);
+    assert.deepEqual(await roll(dialog, cards).then(r => [r.dice, r.difficulty]), [4, 5]);
+});
+
+test("preview follows a fire mode change and a difficulty button, and matches the roll", async () => {
+    const { actor, cards } = setup();
+    actor.items.find(item => item._id === "A").system.mode = { hasburst: true };
+    const dialog = open(actor, "A");
+    tick(dialog, "Scope");
+    DialogWeaponV2.DEFAULT_OPTIONS.actions.setMode.call(dialog, {}, { value: "burst" });
+    let shown = (await dialog._prepareContext()).preview;
+    assert.deepEqual([shown.dice, shown.difficulty], [9, 6]);
+    DialogWeaponV2.DEFAULT_OPTIONS.actions.setDifficulty.call(dialog, {}, { value: "7" });
+    shown = (await dialog._prepareContext()).preview;
+    // Button 7 + burst 1, engraving -1.
+    assert.deepEqual([shown.dice, shown.difficulty], [9, 7]);
+    assert.deepEqual(await roll(dialog, cards).then(r => [r.dice, r.difficulty]), [9, 7]);
+});
+
+test("preview names Willpower separately: +3 dice only if it is spent, otherwise +1 success", async () => {
+    const { actor } = setup();
+    const dialog = open(actor, "A");
+    form(dialog, { bonus: { value: "4" }, useWillpower: { checked: true } });
+    CONFIG.worldofdarkness.willpowerBonusDice = true;
+    let shown = await preview(dialog);
+    assert.deepEqual([shown.dice, shown.willpowerDice, shown.willpowerSuccess], [4, 3, false]);
+    CONFIG.worldofdarkness.willpowerBonusDice = false;
+    shown = await preview(dialog);
+    assert.deepEqual([shown.dice, shown.willpowerDice, shown.willpowerSuccess], [4, 0, true]);
+});
+
+test("preview is shown for attacks only", async () => {
+    const { actor } = setup();
+    const dialog = new DialogWeaponV2(actor, structuredClone(actor.items.find(item => item._id === "A")), "damage");
+    assert.equal((await dialog._prepareContext()).preview, undefined);
+});
+
+test("bonus editor: changing the type of an older entry on a weapon keeps its scope", async () => {
+    const { DialogBonus } = await import("../module/dialogs/dialog-bonus.js");
+    let dialog;
+    DialogBonus.prototype.render = function () { dialog = this; };
+    const rifle = { _id: "A", type: "Ranged Weapon", system: { bonuslist: [
+        { name: "Old", settingtype: "TYPES.Item.Ranged Weapon", type: "attack_buff", value: 1, isactive: true },
+        { name: "Vest", settingtype: "all", type: "soak_buff", value: 1, isactive: true },
+        { name: "Soak", settingtype: "bashing", type: "soak_buff", value: 1, isactive: true },
+        { name: "Str", settingtype: "strength", type: "attribute_buff", value: 1, isactive: true },
+        { name: "Scope", settingtype: LOCAL, type: "attack_buff", value: 2, isactive: false }
+    ] } };
+    const event = (dataset, value) => ({ preventDefault() {}, currentTarget: { dataset, value } });
+    const retype = async (index, type) => {
+        BonusHelper.EditBonus(null, rifle, index);
+        await dialog._onsheetChange(event({ source: "type" }, type));
+        return dialog.object.bonus.settingtype;
+    };
+
+    assert.equal(await retype(0, "attack_diff"), "TYPES.Item.Ranged Weapon");
+    assert.equal(await retype(1, "soak_diff"), "all");
+    assert.equal(await retype(2, "soak_buff"), "all"); // 7.4.0 default for a new soak buff, not weapon_local
+    assert.equal(await retype(3, "ability_buff"), "strength");
+    assert.equal(await retype(4, "attack_diff"), LOCAL);
+
+    // Older entries keep the full type list; the weapon's own entries offer attack types only.
+    BonusHelper.EditBonus(null, rifle, 0);
+    assert.ok((await dialog.getData()).listData.BonusLista.some(option => option.value === "soak_buff"));
+    BonusHelper.EditBonus(null, rifle, 4);
+    assert.deepEqual((await dialog.getData()).listData.BonusLista.map(option => option.value), ["", "attack_buff", "attack_diff"]);
+});
+
+test("moving or Ctrl-copying a weapon to another actor keeps its own default ticks; the rest resets as before", async () => {
+    const { default: DropHelper } = await import("../module/scripts/drop-helpers.js");
+    for (const copy of [false, true]) {
+        const rifle = weapon("A", "Ranged Weapon", [scope, engraving,
+            { name: "Old", type: "attack_buff", settingtype: "TYPES.Item.Ranged Weapon", value: 1, isactive: true }]);
+        rifle.system.isactive = true;
+        rifle.system.isequipped = true;
+        const source = actorDocument(createPcActor({ _id: "src", items: [rifle] }));
+        const deleted = [];
+        source.deleteEmbeddedDocuments = async (_type, ids) => { deleted.push(...ids); };
+        const target = actorDocument(createPcActor({ _id: "dst", items: [] }));
+        const created = [];
+        target.createEmbeddedDocuments = async (_type, data) => { created.push(...data); return data; };
+        installFoundryEnv({ actors: [source, target] });
+        game.user = { id: "player" };
+        game.actors.get = id => [source, target].find(actor => actor._id === id);
+
+        assert.equal(await DropHelper.DropToActor(source, { dataset: { itemid: "A" } }, "dst", { copy }), true);
+        const moved = created[0];
+        assert.deepEqual(moved.system.bonuslist.map(entry => [entry.name, entry.isactive]),
+            [["Scope", false], ["Engraving", true], ["Old", false]], copy ? "copy" : "move");
+        assert.deepEqual([moved.system.isactive, moved.system.isequipped], [false, false]);
+        assert.deepEqual(deleted, copy ? [] : ["A"]);
+    }
+});

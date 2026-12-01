@@ -2186,7 +2186,11 @@
 				"weaponbonuses": "Weapon bonuses",
 				"weaponbonuseshint": "Ticks apply to this attack only.",
 				"weaponbonusdice": "dice",
-				"weaponbonusdifficulty": "difficulty"
+				"weaponbonusdifficulty": "difficulty",
+				"preview": "To roll",
+				"previewwounds": "wound penalty",
+				"previewwillpowerdice": "+3 dice if Willpower is spent at the roll",
+				"previewwillpowersuccess": "+1 success if Willpower is spent at the roll"
 			},
 			"soak": {
 				"missingdamage": "You need to select a damage type",

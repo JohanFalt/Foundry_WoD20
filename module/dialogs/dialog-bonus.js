@@ -58,11 +58,11 @@ export class DialogBonus extends FormApplication {
 
         data.listData = SelectHelper.SetupItem(this.object.item);
 
-        // A weapon carries only its own attack bonuses (see BonusHelper.EditBonus).
+        // A weapon's own entries offer only attack bonuses (see BonusHelper.EditBonus).
+        // Older entries keep the full list, as in 7.4.0.
         const weaponLocal = this.object.weaponLocal;
-        const bonusType = this.object.bonus.type ?? "";
         if (weaponLocal && Array.isArray(data.listData.BonusLista)
-            && ((bonusType === "") || weaponLocal.types.includes(bonusType))) {
+            && (this.object.bonus.settingtype === weaponLocal.setting)) {
             data.listData.BonusLista = data.listData.BonusLista.filter(option =>
                 (option.value === "") || weaponLocal.types.includes(option.value));
         }
@@ -162,6 +162,10 @@ export class DialogBonus extends FormApplication {
             }
         }
         
+        // Only an entry that already belongs to this weapon stays local; an old category entry keeps its scope.
+        const wasWeaponLocal = !!this.object.weaponLocal
+            && this.object.bonus.settingtype === this.object.weaponLocal.setting;
+
         this.object.bonus[source] = value;
 
         if (source == "type") {
@@ -171,7 +175,7 @@ export class DialogBonus extends FormApplication {
             if (this.object.bonus.type == "soak_buff") {
                 this.object.bonus.settingtype = "all";
             }
-            if (this.object.weaponLocal) {
+            if (wasWeaponLocal) {
                 this.object.bonus.settingtype = this.object.weaponLocal.setting;
             }
         }
