@@ -1,11 +1,12 @@
 import SelectHelper from "../scripts/select-helpers.js"
+import { normalizeMovementInput, parseMovementInput } from "../scripts/movement-input.js";
 
 export class Bonus {
     constructor(actor, item, id) {
         this.actor = actor;
         this.item = item;
         this.bonusId = id;
-        this.bonus = item.system.bonuslist[id];
+        this.bonus = foundry.utils.duplicate(item.system.bonuslist[id]);
 
         if ((this.bonus.type == "soak_buff") && ((this.bonus.settingtype == "") || (this.bonus.settingtype == undefined))) {
             this.bonus.settingtype = "all";
@@ -106,20 +107,7 @@ export class DialogBonus extends FormApplication {
         const element = event.currentTarget;
         let value = element.value;
 
-        // Remove all characters except digits, dots, and commas
-        value = value.replace(/[^0-9.,]/g, '');
-
-        // Convert comma to dot
-        value = value.replace(/,/g, '.');
-
-        // Ensure only one decimal point exists
-        const parts = value.split('.');
-        if (parts.length > 2) {
-            value = parts[0] + '.' + parts.slice(1).join('');
-        }
-
-        // Update the input field value
-        element.value = value;
+        element.value = normalizeMovementInput(value);
     }
 
     async _onsheetChange(event) {
@@ -129,17 +117,19 @@ export class DialogBonus extends FormApplication {
 		const dataset = element.dataset;
 
 		const source = dataset.source;
-        let id = dataset.formid;
         const dtype = dataset.dtype;
+        let value = element.value;
 
-        if (id == undefined) {
-            id = source;
+        if (this.object.bonus.type === "movement_buff" && source === "value") {
+            value = parseMovementInput(value, this.object.bonus.movementmode);
+            if (value === null) {
+                // Reject instead of trimming the input into a different number; the previous value stays.
+                ui.notifications.warn(game.i18n.format(game.i18n.localize("wod.labels.bonus.invalidmovementvalue"), { value: element.value }));
+                element.value = String(this.object.bonus.value ?? 0);
+                return;
+            }
         }
-
-        var e = document.getElementById(id);
-		var value = e.value;
-
-        if ((dtype == "Number") && (value == "")) {
+        else if ((dtype == "Number") && (value == "")) {
             value = 0;
         }
         else if (dtype == "Number") {
@@ -227,22 +217,23 @@ export class DialogBonus extends FormApplication {
              return;
         }
 
-        let nameInput = document.getElementById("bonus_name");
+        const form = event.currentTarget.form;
+        const nameInput = form.querySelector('[data-formid="bonus_name"]');
 		let name = nameInput.value;
 
         if (name != this.object.bonus.name) {
             this.object.bonus.name = name;
         }
 
-        let valueInput = document.getElementById("bonus_value");
+        const valueInput = form.querySelector('[data-formid="bonus_value"]');
 
         if (valueInput != null) {
             let value = valueInput.value;
 
             // Use parseFloat for movement_buff to support decimal multipliers
             if (this.object.bonus.type === "movement_buff") {
-                const parsedValue = parseFloat(value) || 0;
-                if (parsedValue != parseFloat(this.object.bonus.value) || 0) {
+                const parsedValue = parseMovementInput(value, this.object.bonus.movementmode);
+                if (parsedValue !== null && parsedValue != (parseFloat(this.object.bonus.value) || 0)) {
                     this.object.bonus.value = parsedValue;
                 }
             } else {
@@ -252,7 +243,7 @@ export class DialogBonus extends FormApplication {
             }
         }		
 
-        const itemData = foundry.utils.duplicate(this.object.item);
+        const bonuslist = foundry.utils.duplicate(this.object.item.system.bonuslist);
 
         // Use parseFloat for movement_buff, parseInt for others
         const bonusValue = (this.object.bonus.type === "movement_buff")
@@ -270,17 +261,15 @@ export class DialogBonus extends FormApplication {
             type: this.object.bonus.type,
             value: bonusValue,
             isactive: this.object.bonus.isactive
+        };
+        if (bonus.type === "movement_buff") bonus.movementmode = this.object.bonus.movementmode ?? "multiply";
+
+        bonuslist[this.object.bonusId] = bonus;
+        await this.object.item.update({ "system.bonuslist": bonuslist });
+
+        if (this.object.actor) {
+            await this.object.actor.update({ "system.settings.isupdated": false });
         }
-
-        itemData.system.bonuslist[this.object.bonusId] = bonus
-        await this.object.item.update(itemData);
-
-        const actorData = foundry.utils.duplicate(this.object.actor);
-
-        if (actorData != null) {
-            actorData.system.settings.isupdated = false;
-            await this.object.actor.update(actorData);
-        }        
 
         ui.notifications.info(game.i18n.localize("wod.labels.bonus.savesuccess"));
 

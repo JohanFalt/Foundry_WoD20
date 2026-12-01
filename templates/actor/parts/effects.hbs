@@ -16,7 +16,7 @@
                 <div class="width-namebox">{{#if (ne bonus.origin "")}}{{bonus.origin}}{{else}}{{bonus.name}}{{/if}}</div>
                 <div class="width-abilitybox">{{getBonusName bonus.system.type}}</div>
                 <div class="width-mediumbox">{{shorten (localize (getAbility (localize (getAttributes bonus.system.settingtype)) ../actor)) 15}}</div>        
-                <div class="width-valuebox">{{bonus.system.value}}</div>
+                <div class="width-valuebox">{{displayBonusValue bonus.system}}</div>
                 <div class="width-valuebox">  
                     {{#if bonus.system.isactive}}
                         <i class="{{#if (or (ne bonus.origin '') bonus.system.isremovable)}}item-active pointer{{/if}} fa-solid fa-toggle-on" data-itemid="{{bonus._id}}" data-type="isactive" data-action="itemActive"></i>

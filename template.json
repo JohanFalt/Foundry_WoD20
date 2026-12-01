@@ -1707,7 +1707,8 @@
 				"base",
 				"feature"
 			],
-			"settingtype": ""
+			"settingtype": "",
+			"movementmode": "multiply"
 		},
 		"Trait": {
 			"templates": [

@@ -2,6 +2,7 @@ import ActionHelper from "../../scripts/action-helpers.js";
 import BonusHelper from "../../scripts/bonus-helpers.js"
 import SelectHelper from "../../scripts/select-helpers.js"
 import { calculateTotals } from "../../scripts/totals.js";
+import { normalizeMovementInput, parseMovementInput } from "../../scripts/movement-input.js";
 
 export default class WoDItemSheet extends foundry.appv1.sheets.ItemSheet {
 	
@@ -328,20 +329,7 @@ export default class WoDItemSheet extends foundry.appv1.sheets.ItemSheet {
 		const element = event.currentTarget;
 		let value = element.value;
 
-		// Remove all characters except digits, dots, and commas
-		value = value.replace(/[^0-9.,]/g, '');
-
-		// Convert comma to dot
-		value = value.replace(/,/g, '.');
-
-		// Ensure only one decimal point exists
-		const parts = value.split('.');
-		if (parts.length > 2) {
-			value = parts[0] + '.' + parts.slice(1).join('');
-		}
-
-		// Update the input field value
-		element.value = value;
+		element.value = normalizeMovementInput(value);
 	}
 
 	_onMovementBuffChange(event) {
@@ -353,20 +341,14 @@ export default class WoDItemSheet extends foundry.appv1.sheets.ItemSheet {
 		const element = event.currentTarget;
 		let value = element.value;
 
-		// If empty, set to 0
-		if (value === "" || value === null || value === undefined) {
-			element.value = "0";
+		const parsedValue = parseMovementInput(value, this.item.system.movementmode);
+		if (parsedValue === null) {
+			// Reject instead of trimming the input into a different number; the saved value stays.
+			ui.notifications.warn(game.i18n.format(game.i18n.localize("wod.labels.bonus.invalidmovementvalue"), { value }));
+			element.value = String(this.item.system.value ?? 0);
 			return;
 		}
-
-		// Parse and validate the value
-		const parsedValue = parseFloat(value);
-		if (isNaN(parsedValue)) {
-			element.value = "0";
-		} else {
-			// Format the value to remove unnecessary trailing zeros (but keep at least one decimal place if it was a decimal)
-			element.value = parsedValue.toString();
-		}
+		element.value = String(parsedValue);
 	}
 
 	async _setBonus(event) {
