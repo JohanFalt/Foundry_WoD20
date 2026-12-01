@@ -778,7 +778,7 @@ export default class DropHelper {
 
         actorData.system.settings.attributes.defaultmaxvalue = droppedItem.system.settings.attributes.defaultmaxvalue;
         actorData.system.settings.abilities.defaultmaxvalue = droppedItem.system.settings.abilities.defaultmaxvalue;   
-        actorData.system.settings.abilities.defaultmaxvalue = droppedItem.system.settings.powers.defaultmaxvalue;
+        actorData.system.settings.powers.defaultmaxvalue = droppedItem.system.settings.powers.defaultmaxvalue;
 
         // Clear health
         actorData.system.settings.usechimerical = droppedItem.system.settings.usechimerical;
