@@ -28,6 +28,14 @@ export default class CombatHelper {
 		return ignoresPain;
 	}
 
+	static weaponDamageWoundPenalty(actor, itemType) {
+		// Natural weapons are Melee Weapon items with system.isnatural set.
+		if (itemType !== "Melee Weapon" && itemType !== "Ranged Weapon") return 0;
+		const key = itemType === "Ranged Weapon" ? "usePenaltyDamageRanged" : "usePenaltyDamageMelee";
+		if (!game.settings.get("worldofdarkness", key) || this.ignoresPain(actor)) return 0;
+		return parseInt(actor.system.health?.damage?.woundpenalty) || 0;
+	}
+
 	static async CalculateMovement(actor) {
 		let movement = {};
 

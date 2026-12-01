@@ -176,6 +176,8 @@
 			"willpowerBonusDice": "Willpower Bonus Dice",
 			"willpowerBonusDicehint": "Instead of granting automatic one success on rolls, when using Willpower, instead you add three (3) bonus dice. Botch is still prevented.",
 			"usepenaltydamage": "Use health penalties in damage rolls",
+			"usepenaltydamagemelee": "Applicare le penalità da ferita ai tiri per i danni delle armi da mischia e delle armi naturali",
+			"usepenaltydamageranged": "Applicare le penalità da ferita ai tiri per i danni delle armi a distanza",
 			"existingshapes": "Existing shapes",
 			"orderhint": "Drag the items into the order you want them presented on the sheet.",
 			"splatitem": "Template Item",

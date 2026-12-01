@@ -106,6 +106,7 @@ export class Damage {
 
         this.name = item["name"];
         this.weaponType = "Damage";
+        this.itemType = item.type;
 
         this.dice1 = item.system.damage["attribute"];
         this.dice2 = "";        
@@ -576,13 +577,7 @@ export class DialogWeapon extends FormApplication {
 
             weaponRoll.damageCode = `(${this.object.damageCode})`;
 
-            if (CONFIG.worldofdarkness.usePenaltyDamage) {
-                if (CombatHelper.ignoresPain(this.actor)) {
-                    woundPenaltyVal = 0;			}				
-                else {
-                    woundPenaltyVal = parseInt(this.actor.system.health.damage.woundpenalty);
-                }
-            }
+            woundPenaltyVal = CombatHelper.weaponDamageWoundPenalty(this.actor, this.object.itemType);
 
             // if several targets number of dices will be different
             if (this.object.numberoftargets == 1) {
@@ -653,9 +648,6 @@ export class DialogWeapon extends FormApplication {
             weaponRoll.specialityText = specialityText;
         }        
         else {
-            if (!CONFIG.worldofdarkness.usePenaltyDamage) {
-                weaponRoll.woundpenalty = 0;
-            }
             weaponRoll.speciality = false;
             weaponRoll.systemText = "";
         }

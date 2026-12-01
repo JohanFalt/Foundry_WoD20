@@ -176,6 +176,8 @@
 			"willpowerBonusDice": "Dados de bônus de Força de Vontade",
 			"willpowerBonusDicehint": "Instead of granting automatic one success on rolls, when using Willpower, instead you add three (3) bonus dice. Botch is still prevented.",
 			"usepenaltydamage": "Usar penalidades a Vitalidade para rolagens de dano",
+			"usepenaltydamagemelee": "Aplicar penalidades por ferimentos às rolagens de dano com armas corpo a corpo e armas naturais",
+			"usepenaltydamageranged": "Aplicar penalidades por ferimentos às rolagens de dano com armas de ataque à distância",
 			"existingshapes": "Formas existentes",
 			"orderhint": "Drag the items into the order you want them presented on the sheet.",
 			"splatitem": "Item de modelo",
