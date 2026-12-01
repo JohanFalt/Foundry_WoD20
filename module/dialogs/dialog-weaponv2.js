@@ -6,6 +6,20 @@ import { DiceRoller } from "../scripts/roll-dice.js";
 import { DiceRollContainer } from "../scripts/roll-dice.js";
 
 /**
+ * Strict parse of the attack roll bonus field: only plain ASCII digits within 0..max are accepted.
+ * Anything else (empty, fraction, sign, typographic minus, "½", "2²", out of range) returns null.
+ * @param {unknown} raw
+ * @param {number} max
+ * @returns {number|null}
+ */
+export function parseAttackBonus(raw, max) {
+    const text = String(raw ?? "").trim();
+    if (!/^[0-9]+$/.test(text)) return null;
+    const value = Number(text);
+    return value <= max ? value : null;
+}
+
+/**
  * Build view model from item and state. Defensive reads for item.system.attack, item.system.damage, item.system.mode.
  * When state is "damage" and attackResult is provided, extraSuccesses/numberoftargets/modename come from that
  * temporary object (no data written to item).
@@ -27,6 +41,8 @@ function buildViewModel(item, state, attackResult = null) {
         const extraSuccesses = attackResult != null ? (attackResult.extraSuccesses ?? 0) : 0;
         const numberoftargets = attackResult != null ? (attackResult.numberoftargets ?? 1) : 1;
         const modename = attackResult != null ? (attackResult.modename ?? "single") : "single";
+        // Only single-target attacks may lower the attack roll bonus; spray keeps the 7.4.0 rules.
+        const maxExtraSuccesses = modename !== "spray" ? Math.max(0, parseInt(extraSuccesses, 10) || 0) : 0;
 
         return {
             attributeValue: 0,
@@ -54,6 +70,7 @@ function buildViewModel(item, state, attackResult = null) {
             modebonus: 0,
             modedifficulty: 0,
             basedifficulty: 6,
+            maxExtraSuccesses,
             extraSuccesses,
             system: item.system?.description ?? "",
             canRoll: true,
@@ -139,6 +156,7 @@ export class DialogWeaponV2 extends HandlebarsApplicationMixin(ApplicationV2) {
             setDifficulty: function (event, target) {
                 const index = parseInt(target.value);
                 if (Number.isNaN(index) || index < 0) return;
+                if (this.weaponState === "damage" && !this._readAttackBonus()) return;
                 this.object.difficulty = index + this.object.modedifficulty;
                 this.object.canRoll = this.object.difficulty > -1;
                 this._updateActiveButton(target, ".dialog-difficulty-button");
@@ -200,7 +218,7 @@ export class DialogWeaponV2 extends HandlebarsApplicationMixin(ApplicationV2) {
                 this.render();
             },
             roll: async function (event, target) {
-                this._readFormValues();
+                if (!this._readFormValues()) return;
 
                 if (this.object.close) {
                     this.close();
@@ -257,10 +275,33 @@ export class DialogWeaponV2 extends HandlebarsApplicationMixin(ApplicationV2) {
         }
     }
 
+    /**
+     * Reads the editable attack roll bonus (single-target damage only).
+     * The typed text is never rewritten: an invalid entry blocks the action and is reported on the field.
+     * @returns {boolean} false when the field holds an invalid entry
+     */
+    _readAttackBonus() {
+        if (!(this.object.maxExtraSuccesses > 0)) return true;
+        const input = this.element?.querySelector?.('[name="extraSuccesses"]');
+        if (!input) return true;
+        const value = parseAttackBonus(input.value, this.object.maxExtraSuccesses);
+        input.setCustomValidity?.(value === null
+            ? `0-${this.object.maxExtraSuccesses}`
+            : "");
+        if (value === null) {
+            input.reportValidity?.();
+            return false;
+        }
+        this.object.extraSuccesses = value;
+        return true;
+    }
+
     _readFormValues() {
         const form = this.element;
 
-        if (!form) return;
+        if (!form) return true;
+
+        if (!this._readAttackBonus()) return false;
 
         this.object.useSpeciality = !!form.querySelector('[name="specialty"]')?.checked;
         this.object.useWillpower = !!form.querySelector('[name="useWillpower"]')?.checked;
@@ -297,6 +338,7 @@ export class DialogWeaponV2 extends HandlebarsApplicationMixin(ApplicationV2) {
         }
 
         this.object.canRoll = this.object.difficulty > -1;
+        return true;
     }
 
     async _prepareContext() {

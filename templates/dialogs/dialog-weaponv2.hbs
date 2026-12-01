@@ -32,7 +32,15 @@
         </div>
 
         <div class="dialog-area">
-            <div class="infobox headline splatFont">{{localize "wod.dialog.weapon.attackrollbonus"}} {{object.extraSuccesses}}</div>
+            {{#if (gt object.maxExtraSuccesses 0)}}
+                <label class="infobox headline splatFont">
+                    {{localize "wod.dialog.weapon.attackrollbonus"}}
+                    <input class="editable dialog-valueBox" type="text" inputmode="numeric" name="extraSuccesses"
+                           value="{{object.extraSuccesses}}" />
+                </label>
+            {{else}}
+                <div class="infobox headline splatFont">{{localize "wod.dialog.weapon.attackrollbonus"}} {{object.extraSuccesses}}</div>
+            {{/if}}
             <div>
                 <div class="infobox headline splatFont">{{localize "wod.dialog.weapon.dodgemodifier"}}</div>
                 <div class="infobox dialog-valueBox">
