@@ -250,6 +250,64 @@ export default class CombatHelper {
 	}
 
 	/**
+	 * Whether bashing damage left after soak is halved for this actor
+	 * (V20 p. 285: vampires halve bashing damage after soaking, rounding down).
+	 *
+	 * Only vampires count: a legacy Vampire sheet, or a PC whose installed Splat is
+	 * vampire. Ghouls are mortals even when an older creation path gives them the
+	 * vampire sheet layout (variantsheet), so that field is not used here.
+	 * Kindred of the East (variant "kindredeast") keeps the current behaviour.
+	 * Chimerical damage is not halved.
+	 *
+	 * @param {object} actor
+	 * @param {string} damageType - "bashing" | "lethal" | "aggravated"
+	 * @param {string} [soakType] - "normal" | "chimerical"
+	 * @returns {boolean}
+	 */
+	static HalvesBashingAfterSoak(actor, damageType, soakType = "normal") {
+		if (damageType !== "bashing" || soakType === "chimerical") {
+			return false;
+		}
+
+		const settings = actor?.system?.settings ?? {};
+
+		if (settings.variant === "kindredeast") {
+			return false;
+		}
+
+		if (actor?.type === CONFIG.worldofdarkness.sheettype.vampire) {
+			return true;
+		}
+
+		return (actor?.type === "PC") && (settings.splat === CONFIG.worldofdarkness.splat.vampire);
+	}
+
+	/**
+	 * Damage that reaches the health track after a soak roll.
+	 * Order: subtract soak successes, halve (round down) when halveBashing is set,
+	 * then limit to what the health track can still take.
+	 *
+	 * @param {number} incoming - Damage before soak
+	 * @param {number} successes - Soak successes
+	 * @param {number|null|undefined} maxApplicable - Health track capacity; null/undefined means no limit
+	 * @param {boolean} [halveBashing]
+	 * @returns {number}
+	 */
+	static GetDamageAfterSoak(incoming, successes, maxApplicable, halveBashing = false) {
+		let damage = Math.max(0, (parseInt(incoming) || 0) - (parseInt(successes) || 0));
+
+		if (halveBashing) {
+			damage = Math.floor(damage / 2);
+		}
+
+		if (maxApplicable != null) {
+			damage = Math.min(damage, Math.max(0, parseInt(maxApplicable) || 0));
+		}
+
+		return damage;
+	}
+
+	/**
 	 * Apply damage per V20/W20 Applying Damage.
 	 * 1. Fill empty health levels with the incoming type.
 	 * 2. Excess bashing upgrades existing bashing wounds to lethal.
