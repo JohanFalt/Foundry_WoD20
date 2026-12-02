@@ -466,8 +466,13 @@ test("a field change updates the preview line in place, without a re-render that
         "[data-preview-dice]": { textContent: "4" },
         "[data-preview-difficulty]": { textContent: "5" },
         "[data-preview-willpowerdice]": { hidden: true },
-        "[data-preview-willpowersuccess]": { hidden: true }
+        "[data-preview-willpowersuccess]": { hidden: true },
+        "[data-preview-wounds]": { hidden: true },
+        "[data-preview-woundpenalty]": { textContent: "0" },
+        "[data-pool-bonus]": { hidden: false },
+        "[data-pool-bonus-value]": { textContent: "4" }
     };
+    actor.system.health.damage.woundpenalty = -1;
     const fields = { bonus: { value: "5" }, "localbonus-0": { checked: true }, "localbonus-1": { checked: true }, useWillpower: { checked: true } };
     dialog.element = { querySelectorAll: () => [], querySelector: selector =>
         nodes[selector] ?? fields[selector.match(/name="([^"]+)"/)?.[1]] ?? null };
@@ -475,6 +480,9 @@ test("a field change updates the preview line in place, without a re-render that
     await dialog._onAttackFieldChange();
     CONFIG.worldofdarkness.willpowerBonusDice = false;
     assert.equal(renders, 0);
-    assert.deepEqual([nodes["[data-preview-dice]"].textContent, nodes["[data-preview-difficulty]"].textContent], ["7", "5"]);
+    assert.equal(nodes["[data-preview-difficulty]"].textContent, "5");
     assert.deepEqual([nodes["[data-preview-willpowerdice]"].hidden, nodes["[data-preview-willpowersuccess]"].hidden], [false, true]);
+    assert.deepEqual([nodes["[data-preview-wounds]"].hidden, nodes["[data-preview-woundpenalty]"].textContent], [false, "-1"]);
+    assert.deepEqual([nodes["[data-pool-bonus]"].hidden, nodes["[data-pool-bonus-value]"].textContent], [false, "5"]);
+    assert.equal(nodes["[data-preview-dice]"].textContent, "6");
 });

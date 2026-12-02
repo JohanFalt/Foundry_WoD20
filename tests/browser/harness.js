@@ -96,6 +96,29 @@ window.harness = {
         this.dialog = new DialogWeaponV2(actor, structuredClone(rifle), "attack");
         await this.dialog.render(true);
     },
+    setWoundPenalty(value) {
+        actor.system.health.damage.woundpenalty = value;
+    },
+    /** Visible text of the dialog, and of a full render of the same state, whitespace-normalised. */
+    async compareWithFullRender() {
+        const norm = text => text.replace(/\s+/g, " ").trim();
+        if (!this.dialog.element) return { live: "", fresh: "", equal: true, closed: true };
+        const live = norm(this.dialog.element.innerText);
+        const context = await this.dialog._prepareContext({});
+        const probe = document.createElement("div");
+        probe.style.cssText = "position:absolute;left:-10000px;top:0;";
+        probe.innerHTML = template(context);
+        document.body.append(probe);
+        const fresh = norm(probe.innerText);
+        probe.remove();
+        return { live, fresh, equal: live === fresh };
+    },
+    headline() {
+        // The box after the "Dice pool" headline; found by its label so the check works on older templates too.
+        const box = [...document.querySelectorAll(".infobox")]
+            .find(node => node.previousElementSibling?.innerText.includes("wod.dialog.dicepool"));
+        return box?.innerText.replace(/\s+/g, " ").trim() ?? null;
+    },
     preview() {
         const dice = document.querySelector("[data-preview-dice]")?.textContent;
         const difficulty = document.querySelector("[data-preview-difficulty]")?.textContent;

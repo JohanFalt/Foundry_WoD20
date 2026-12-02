@@ -76,9 +76,7 @@
                     + {{localize object.abilityName}} ({{object.abilityValue}})
                 {{/if}}
 
-                {{#if (gt object.bonus 0)}}
-                    + {{object.bonus}}
-                {{/if}}
+                <span data-pool-bonus {{#unless (gt object.bonus 0)}}hidden{{/unless}}>+ <span data-pool-bonus-value>{{object.bonus}}</span></span>
             </div>
 
             {{#if object.hasSpeciality}}
@@ -205,7 +203,7 @@
     {{#if preview}}
         <div class="dialog-area">
             <div class="clearareaBox infobox centerText" data-preview="attack" style="white-space: normal;">
-                {{localize "wod.dialog.weapon.preview"}}: <span data-preview-dice>{{preview.dice}}</span> {{localize "wod.dialog.weapon.weaponbonusdice"}}, {{localize "wod.labels.difficulty"}} <span data-preview-difficulty>{{preview.difficulty}}</span>{{#if (ne preview.woundPenalty 0)}} ({{localize "wod.dialog.weapon.previewwounds"}} {{preview.woundPenalty}}){{/if}}
+                {{localize "wod.dialog.weapon.preview"}}: <span data-preview-dice>{{preview.dice}}</span> {{localize "wod.dialog.weapon.weaponbonusdice"}}, {{localize "wod.labels.difficulty"}} <span data-preview-difficulty>{{preview.difficulty}}</span><span data-preview-wounds {{#if (eq preview.woundPenalty 0)}}hidden{{/if}}> ({{localize "wod.dialog.weapon.previewwounds"}} <span data-preview-woundpenalty>{{preview.woundPenalty}}</span>)</span>
                 <div data-preview-willpowerdice {{#unless (gt preview.willpowerDice 0)}}hidden{{/unless}}>{{localize "wod.dialog.weapon.previewwillpowerdice"}}</div>
                 <div data-preview-willpowersuccess {{#unless preview.willpowerSuccess}}hidden{{/unless}}>{{localize "wod.dialog.weapon.previewwillpowersuccess"}}</div>
             </div>

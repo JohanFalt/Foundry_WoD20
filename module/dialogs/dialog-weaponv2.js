@@ -300,6 +300,13 @@ export class DialogWeaponV2 extends HandlebarsApplicationMixin(ApplicationV2) {
         set("[data-preview-difficulty]", node => { node.textContent = String(preview.difficulty); });
         set("[data-preview-willpowerdice]", node => { node.hidden = !(preview.willpowerDice > 0); });
         set("[data-preview-willpowersuccess]", node => { node.hidden = !preview.willpowerSuccess; });
+        // The wound penalty is read again from the actor, so a change by the GM shows at the next field change.
+        set("[data-preview-wounds]", node => { node.hidden = preview.woundPenalty === 0; });
+        set("[data-preview-woundpenalty]", node => { node.textContent = String(preview.woundPenalty); });
+        // Dice pool headline: the Bonus field, shown only when above 0 as before.
+        const bonus = parseInt(this.object.bonus) || 0;
+        set("[data-pool-bonus]", node => { node.hidden = !(bonus > 0); });
+        set("[data-pool-bonus-value]", node => { node.textContent = String(bonus); });
     }
 
     /**

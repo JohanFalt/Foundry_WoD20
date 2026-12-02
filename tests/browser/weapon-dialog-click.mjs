@@ -59,8 +59,11 @@ async function scenario(name, steps, check) {
         weaponState: window.harness.dialog.weaponState,
         modename: window.harness.dialog.object.modename,
         scopeTicked: window.harness.dialog.object.localBonuses?.[0]?.checked ?? null,
-        renders: window.harness.renders
+        renders: window.harness.renders,
+        headline: window.harness.headline(),
+        previewText: document.querySelector("[data-preview]")?.innerText.replace(/\s+/g, " ").trim()
     }));
+    state.dom = await page.evaluate(() => window.harness.compareWithFullRender());
     const failure = errors.length ? `page error: ${errors.join("; ")}` : check(state);
     results.push({ name, ok: !failure, failure, state });
     await page.close();
@@ -85,7 +88,8 @@ await scenario("control: Bonus 4 -> 5, Tab, Roll rolls 5 dice",
 
 await scenario("Bonus 4 -> 5, no Tab, one click on the scope ticks it; preview 7/5",
     async page => { await typeFive(page); await click(page, '[data-localbonus="0"]'); },
-    s => (s.scopeTicked === true && s.preview === "7/5" && s.rolls === 0) ? null
+    s => (s.scopeTicked === true && s.preview === "7/5" && s.rolls === 0)
+        ? (s.dom.equal ? null : `differs from a full render:\n  live:  ${s.dom.live}\n  fresh: ${s.dom.fresh}`)
         : `expected scope ticked and 7/5, got ticked=${s.scopeTicked} preview=${s.preview}`);
 
 await scenario("Bonus 4 -> 5, no Tab, one click on Burst selects burst",
@@ -99,7 +103,36 @@ await scenario("ticking Willpower shows its line without a re-render; preview un
         await page.evaluate(() => { window.harness.rendersBefore = window.harness.renders; });
         await click(page, '[name="useWillpower"]');
     },
-    s => (s.preview === "4/5" && s.renders === 1) ? null : `expected 4/5 and no re-render, got ${s.preview}, renders=${s.renders}`);
+    s => (s.preview === "4/5" && s.renders === 1)
+        ? (s.dom.equal ? null : `differs from a full render:\n  live:  ${s.dom.live}\n  fresh: ${s.dom.fresh}`)
+        : `expected 4/5 and no re-render, got ${s.preview}, renders=${s.renders}`);
+
+// The in-place update must leave the same visible text as a full render of the same state.
+const sameAsFullRender = (s, extra) => s.dom.equal ? extra(s) : `differs from a full render:\n  live:  ${s.dom.live}\n  fresh: ${s.dom.fresh}`;
+
+await scenario("Bonus 4 -> 5 and Tab: headline shows + 5, preview 5; same text as a full render",
+    async page => { await typeFive(page); await page.keyboard.press("Tab"); await page.waitForTimeout(100); },
+    s => sameAsFullRender(s, s => (/\+ 5$/.test(s.headline) && s.preview === "5/5") ? null : `headline=${s.headline} preview=${s.preview}`));
+
+await scenario("Bonus 4 -> 0 and Tab: the headline hides the zero Bonus; same text as a full render",
+    async page => {
+        await page.click('[name="bonus"]'); await page.keyboard.press("Control+A"); await page.keyboard.press("0");
+        await page.keyboard.press("Tab"); await page.waitForTimeout(100);
+    },
+    s => sameAsFullRender(s, s => (!/\+ ?0/.test(s.headline) && s.preview === "0/5") ? null : `headline=${s.headline} preview=${s.preview}`));
+
+await scenario("GM sets wound -1 on the open dialog, player ticks the scope: note shows -1, 5 dice; same as a full render",
+    async page => { await page.evaluate(() => window.harness.setWoundPenalty(-1)); await click(page, '[data-localbonus="0"]'); },
+    s => sameAsFullRender(s, s => (s.preview === "5/5" && /wod.dialog.weapon.previewwounds -1/.test(s.previewText)) ? null : `preview=${s.preview} text=${s.previewText}`));
+
+await scenario("dialog shown with wound -1, GM heals to 0, then a tick: the wound note disappears; same as a full render",
+    async page => {
+        await page.evaluate(async () => { window.harness.setWoundPenalty(-1); await window.harness.dialog.render(); });
+        await click(page, '[data-localbonus="0"]');
+        await page.evaluate(() => window.harness.setWoundPenalty(0));
+        await click(page, '[data-localbonus="0"]');
+    },
+    s => sameAsFullRender(s, s => (s.preview === "4/5" && !/previewwounds/.test(s.previewText)) ? null : `preview=${s.preview} text=${s.previewText}`));
 
 await browser.close();
 server.close();
