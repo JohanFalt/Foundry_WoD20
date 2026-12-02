@@ -282,9 +282,24 @@ export class DialogWeaponV2 extends HandlebarsApplicationMixin(ApplicationV2) {
         }
     }
 
-    _onAttackFieldChange() {
+    /**
+     * A field change only updates the preview line in place. A full render here would replace the
+     * buttons while a click that caused the field to lose focus is still in progress (mousedown on
+     * the old button, mouseup on the new one), and the click would be lost.
+     */
+    async _onAttackFieldChange() {
         if (!this._readFormValues()) return;
-        this.render();
+        const element = this.element;
+        if (!element?.querySelector) return;
+        const preview = await this._attackPreview();
+        const set = (selector, apply) => {
+            const node = element.querySelector(selector);
+            if (node) apply(node);
+        };
+        set("[data-preview-dice]", node => { node.textContent = String(preview.dice); });
+        set("[data-preview-difficulty]", node => { node.textContent = String(preview.difficulty); });
+        set("[data-preview-willpowerdice]", node => { node.hidden = !(preview.willpowerDice > 0); });
+        set("[data-preview-willpowersuccess]", node => { node.hidden = !preview.willpowerSuccess; });
     }
 
     /**

@@ -456,3 +456,25 @@ test("the damage roll counts the specialty from its chosen difficulty too", asyn
     assert.deepEqual(await roll(dialog, cards).then(r => r.difficulty), 6);
     CONFIG.worldofdarkness.usespecialityReduceDiff = false;
 });
+
+test("a field change updates the preview line in place, without a re-render that would replace the buttons", async () => {
+    const { actor } = setup();
+    const dialog = open(actor, "A");
+    let renders = 0;
+    dialog.render = () => { renders++; };
+    const nodes = {
+        "[data-preview-dice]": { textContent: "4" },
+        "[data-preview-difficulty]": { textContent: "5" },
+        "[data-preview-willpowerdice]": { hidden: true },
+        "[data-preview-willpowersuccess]": { hidden: true }
+    };
+    const fields = { bonus: { value: "5" }, "localbonus-0": { checked: true }, "localbonus-1": { checked: true }, useWillpower: { checked: true } };
+    dialog.element = { querySelectorAll: () => [], querySelector: selector =>
+        nodes[selector] ?? fields[selector.match(/name="([^"]+)"/)?.[1]] ?? null };
+    CONFIG.worldofdarkness.willpowerBonusDice = true;
+    await dialog._onAttackFieldChange();
+    CONFIG.worldofdarkness.willpowerBonusDice = false;
+    assert.equal(renders, 0);
+    assert.deepEqual([nodes["[data-preview-dice]"].textContent, nodes["[data-preview-difficulty]"].textContent], ["7", "5"]);
+    assert.deepEqual([nodes["[data-preview-willpowerdice]"].hidden, nodes["[data-preview-willpowersuccess]"].hidden], [false, true]);
+});
