@@ -256,7 +256,7 @@ export default class CombatHelper {
 	 * Only vampires count: a legacy Vampire sheet, or a PC whose installed Splat is
 	 * vampire. Ghouls are mortals even when an older creation path gives them the
 	 * vampire sheet layout (variantsheet), so that field is not used here.
-	 * Kindred of the East (variant "kindredeast") keeps the current behaviour.
+	 * Kindred of the East share the rule (Kindred of the East Companion p. 118).
 	 * Chimerical damage is not halved.
 	 *
 	 * @param {object} actor
@@ -270,10 +270,6 @@ export default class CombatHelper {
 		}
 
 		const settings = actor?.system?.settings ?? {};
-
-		if (settings.variant === "kindredeast") {
-			return false;
-		}
 
 		if (actor?.type === CONFIG.worldofdarkness.sheettype.vampire) {
 			return true;

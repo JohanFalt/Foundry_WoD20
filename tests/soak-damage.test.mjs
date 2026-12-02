@@ -105,9 +105,10 @@ test("bashing is halved for vampires only, never for lethal, aggravated or chime
     assert.equal(CombatHelper.HalvesBashingAfterSoak(pc(PC_GHOUL), "bashing"), false);
     // Older ghoul creation path: Mortal sheet with the vampire layout.
     assert.equal(CombatHelper.HalvesBashingAfterSoak(legacy("Mortal", { variant: "ghoul", variantsheet: "Vampire" }), "bashing"), false);
-    // Kindred of the East keep the current behaviour until the rule is confirmed.
-    assert.equal(CombatHelper.HalvesBashingAfterSoak(pc(PC_KINDRED_EAST), "bashing"), false);
-    assert.equal(CombatHelper.HalvesBashingAfterSoak(legacy("Vampire", { variant: "kindredeast" }), "bashing"), false);
+    // Kindred of the East halve bashing too (Kindred of the East Companion p. 118).
+    assert.equal(CombatHelper.HalvesBashingAfterSoak(pc(PC_KINDRED_EAST), "bashing"), true);
+    assert.equal(CombatHelper.HalvesBashingAfterSoak(legacy("Vampire", { variant: "kindredeast" }), "bashing"), true);
+    assert.equal(CombatHelper.HalvesBashingAfterSoak(pc(PC_KINDRED_EAST), "bashing", "chimerical"), false);
 });
 
 for (const [label, actor, incoming, expected] of [
@@ -117,7 +118,10 @@ for (const [label, actor, incoming, expected] of [
     ["PC mortal, 5 bashing", () => pc(PC_MORTAL), 5, 3],
     ["PC ghoul from the compendium, 5 bashing", () => pc(PC_GHOUL), 5, 3],
     ["legacy ghoul with the vampire sheet layout, 5 bashing", () => legacy("Mortal", { variant: "ghoul", variantsheet: "Vampire" }), 5, 3],
-    ["PC Kindred of the East, 5 bashing", () => pc(PC_KINDRED_EAST), 5, 3]
+    ["PC Kindred of the East, 5 bashing", () => pc(PC_KINDRED_EAST), 5, 1],
+    ["PC Kindred of the East, 3 bashing", () => pc(PC_KINDRED_EAST), 3, 0],
+    ["legacy Vampire sheet, Kindred of the East, 5 bashing", () => legacy("Vampire", { variant: "kindredeast" }), 5, 1],
+    ["legacy Vampire sheet, Kindred of the East, 3 bashing", () => legacy("Vampire", { variant: "kindredeast" }), 3, 0]
 ]) {
     test(`soak dialog: ${label} with 2 soak successes -> chat and health track show ${expected}`, async () => {
         const result = await soak({ actor: actor(), incoming, faces: TWO_SUCCESSES });
