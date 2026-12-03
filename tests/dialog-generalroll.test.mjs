@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { installFoundryEnv } from "./helpers/foundry-env.mjs";
-import { createPcActor, createAbility, createAdvantage } from "./helpers/fake-actor.mjs";
+import { installScriptedRoll } from "./helpers/scripted-roll.mjs";
+import { actorDocument, createPcActor, createAbility, createAdvantage } from "./helpers/fake-actor.mjs";
 
 installFoundryEnv({ config: { attributeSettings: "20th" } });
 
@@ -110,4 +111,29 @@ test("ignoring pain is taken from the actor's conditions", () => {
     assert.equal(new GeneralRoll("ability", "ability", actor).ignorepain, true);
     assert.equal(new GeneralRoll("ability", "ability", createPcActor()).ignorepain, false);
     assert.equal(new GeneralRoll("ability", "ability", undefined).ignorepain, false);
+});
+
+test("the actor's roll dialog applies the checkbox only to the roll that selected it", async () => {
+    const env = installFoundryEnv({ config: { attributeSettings: "20th", usehandleOnes: true, handleOnes: 1 } });
+    const actors = ["vampire", "werewolf", "mage", "wraith", "changeling"].map(splat =>
+        actorDocument(createPcActor({ system: { settings: { splat, variantsheet: splat, game: splat } } }))
+    );
+    for (const actor of actors) {
+        for (const [type, key] of [["attribute", "strength"], ["ability", "brawl"], ["noability", "willpower"], ["dice", "dice"]]) {
+            for (const checked of [true, false]) {
+                const object = new GeneralRoll(key, type, actor);
+                object.attributeValue = 2;
+                const dialog = { object, actor, render() {} };
+                assert.equal(object.ignoreOnesPenalty, false);
+                await DialogGeneralRoll.prototype._updateObject.call(dialog, { preventDefault() {} },
+                    { bonus: 0, ignoreOnesPenalty: checked });
+                installScriptedRoll([8, 1]);
+                DialogGeneralRoll.prototype._generalRoll.call(dialog);
+                await new Promise(resolve => setImmediate(resolve));
+                const card = env.renderedTemplates.at(-1).data.data;
+                assert.equal(card.multipleresult[0].rollResult, checked ? "success" : "fail", type);
+                assert.equal(card.info.includes("wod.dialog.general.ignoreonespenalty"), checked);
+            }
+        }
+    }
 });

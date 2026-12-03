@@ -2154,6 +2154,7 @@
 			},
 			"general": {
 				"selectattribute": "Selecciona el Atributo a usar",
+				"ignoreonespenalty": "Los unos no cancelan éxitos en esta tirada",
 				"numberdiceshint": "Para tirar más de 10 a la vez, inserta el número en la caja superior."
 			},
 			"bonus": {

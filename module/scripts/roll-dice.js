@@ -118,6 +118,7 @@ export class DiceRollContainer {
 
 		this.speciality = false;
 		this.usewillpower = false;
+		this.ignoreOnesPenalty = false;
 		this.specialityText = "";		
 		this.systemText = "";
 		this.powerType = "";
@@ -415,8 +416,8 @@ export async function DiceRoller(diceRoll) {
 					const attrFavorited = _isFavoritedKey(actor, diceRoll.attribute);
 					const ablFavorited = _isFavoritedKey(actor, diceRoll.ability);
 
-					if ((CONFIG.worldofdarkness.usehandleOnes) && (canBotch) && 
-							(!attrFavorited) && (!ablFavorited)) {
+					if (CONFIG.worldofdarkness.usehandleOnes && canBotch && !diceRoll.ignoreOnesPenalty
+							&& !attrFavorited && !ablFavorited) {
 						success = success - CONFIG.worldofdarkness.handleOnes;
 					}
 					// special rules regardingh Exalted
@@ -531,6 +532,9 @@ export async function DiceRoller(diceRoll) {
 	}
 	if (!canBotch) {
 		info.push(game.i18n.localize("wod.dice.nobotchpossible"));
+	}
+	if (diceRoll.ignoreOnesPenalty && actor) {
+		info.push(game.i18n.localize("wod.dialog.general.ignoreonespenalty"));
 	}
 	if (systemText != "") {
 		systemtext.push(systemText);

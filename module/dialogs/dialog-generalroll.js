@@ -26,6 +26,7 @@ export class GeneralRoll {
         this.usedReducedDiff = false;
         this.useSpeciality = false;
         this.useWillpower = false;
+        this.ignoreOnesPenalty = false;
         this.hasSpeciality = false;
         this.isFavored = false;
 
@@ -456,6 +457,7 @@ export class DialogGeneralRoll extends FormApplication {
         
         this.object.useSpeciality = formData["specialty"];
         this.object.useWillpower = formData["useWillpower"];
+        this.object.ignoreOnesPenalty = formData.ignoreOnesPenalty === true;
 
         if (this.object.useSpeciality && CONFIG.worldofdarkness.usespecialityReduceDiff && !this.object.usedReducedDiff) {
             this.object.difficulty -= CONFIG.worldofdarkness.specialityReduceDiff;
@@ -741,6 +743,8 @@ export class DialogGeneralRoll extends FormApplication {
         generalRoll.difficulty = parseInt(this.object.difficulty);          
         generalRoll.speciality = this.object.useSpeciality;
         generalRoll.usewillpower = this.object.useWillpower;
+        generalRoll.ignoreOnesPenalty = event?.currentTarget?.form?.elements.ignoreOnesPenalty?.checked
+            ?? this.object.ignoreOnesPenalty;
         generalRoll.specialityText = specialityText;
         
         DiceRoller(generalRoll);

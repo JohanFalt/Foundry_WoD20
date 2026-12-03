@@ -2207,6 +2207,7 @@
 			},
 			"general": {
 				"selectattribute": "Select what attribute to use",
+				"ignoreonespenalty": "Ones do not cancel successes on this roll",
 				"numberdiceshint": "To be able to roll more than 10 dices as once, fill in the number in the box above."
 			},
 			"bonus": {
