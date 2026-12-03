@@ -336,14 +336,17 @@ export class DialogSoakRoll extends FormApplication {
         soakRoll.usewillpower = this.object.useWillpower;
         soakRoll.incomingDamage = parseInt(this.object.incomingDamage) || 0;
         soakRoll.maxApplicableDamage = applicableCapacity;
-        
+        soakRoll.halveBashing = CombatHelper.HalvesBashingAfterSoak(this.actor, this.object.damageKey, this.object.soaktype);
+
         const successes = await DiceRoller(soakRoll);
 
         const incoming = soakRoll.incomingDamage;
         if (incoming > 0) {
-            const damageAfterSoak = Math.min(
-                Math.max(0, incoming - successes),
-                applicableCapacity
+            const damageAfterSoak = CombatHelper.GetDamageAfterSoak(
+                incoming,
+                successes,
+                applicableCapacity,
+                soakRoll.halveBashing
             );
             await this._applyUnsoakedDamage(this.object.damageKey, damageAfterSoak);
         }

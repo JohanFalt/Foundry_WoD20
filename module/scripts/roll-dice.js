@@ -124,6 +124,7 @@ export class DiceRollContainer {
 		this.powerType = "";
 		this.incomingDamage = 0;
 		this.maxApplicableDamage = null;
+		this.halveBashing = false;
     }
 }
 
@@ -550,10 +551,12 @@ export async function DiceRoller(diceRoll) {
 	// Soak: show unsoaked damage when incoming damage was specified
 	const incomingDamage = parseInt(diceRoll.incomingDamage) || 0;
 	if ((diceRoll.origin === "soak") && (incomingDamage > 0)) {
-		let unsoaked = Math.max(0, incomingDamage - success);
-		if (diceRoll.maxApplicableDamage != null) {
-			unsoaked = Math.min(unsoaked, Math.max(0, parseInt(diceRoll.maxApplicableDamage) || 0));
-		}
+		const unsoaked = CombatHelper.GetDamageAfterSoak(
+			incomingDamage,
+			success,
+			diceRoll.maxApplicableDamage,
+			diceRoll.halveBashing === true
+		);
 		info.push(game.i18n.format("wod.dice.unsoakeddamage", {
 			unsoaked: unsoaked,
 			incoming: incomingDamage
