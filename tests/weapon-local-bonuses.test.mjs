@@ -445,15 +445,51 @@ test("unticking the specialty gives the difficulty back, also after a difficulty
     assert.equal(dialog.object.difficulty, 7);
 });
 
-test("the damage roll counts the specialty from its chosen difficulty too", async () => {
+test("the damage step has no specialty: a specialty ticked for the attack does not lower the damage difficulty", async () => {
+    // Sheet path: the attack button of weapon A (ActionHelper.RollDialog), attack with the specialty ticked,
+    // then the damage step the dialog moves to. The damage template has no specialty field.
+    globalThis.Dialog = class {};
+    globalThis.Application = class {};
+    const { default: ActionHelper } = await import("../module/scripts/action-helpers.js");
+    const { actor } = setup();
+    const env = installFoundryEnv({ actors: [actor], config: { successesToDamageRolls: true, usespecialityReduceDiff: true, specialityReduceDiff: 1 } });
+    installScriptedRoll([8, 8, 8, 8, 8, 8, ...Array(50).fill(2)]);
+    opened.length = 0;
+    await ActionHelper.RollDialog({ rollitem: "true", itemid: "A", object: "Ranged" }, actor);
+    const dialog = opened.at(-1);
+    const attackForm = { bonus: { value: "4" }, specialty: { checked: true } };
+    dialog.element = { querySelectorAll: () => [], querySelector: selector => attackForm[selector.match(/name="([^"]+)"/)?.[1]] ?? null };
+    clickDifficulty(dialog, 7);
+    await DialogWeaponV2.DEFAULT_OPTIONS.actions.roll.call(dialog);
+    const attackCard = env.renderedTemplates.at(-1).data.data;
+    // Attack: 7 - 1 specialty - 1 engraving.
+    assert.ok(attackCard.info.includes("wod.labels.difficulty: 5"), attackCard.info.join(" | "));
+
+    assert.equal(dialog.weaponState, "damage");
+    assert.equal(dialog.object.useSpeciality, false);
+    const damageForm = { bonus: { value: String(dialog.object.bonus) } };
+    dialog.element = { querySelectorAll: () => [], querySelector: selector => damageForm[selector.match(/name="([^"]+)"/)?.[1]] ?? null };
+    clickDifficulty(dialog, 7);
+    await DialogWeaponV2.DEFAULT_OPTIONS.actions.roll.call(dialog);
+    const damageCard = env.renderedTemplates.at(-1).data.data;
+    assert.ok(damageCard.info.includes("wod.labels.difficulty: 7"), damageCard.info.join(" | "));
+});
+
+test("the damage button on the sheet opens the damage step without a specialty: difficulty as chosen", async () => {
+    globalThis.Dialog = class {};
+    globalThis.Application = class {};
+    const { default: ActionHelper } = await import("../module/scripts/action-helpers.js");
     const { actor, cards } = setup();
     CONFIG.worldofdarkness.usespecialityReduceDiff = true;
     CONFIG.worldofdarkness.specialityReduceDiff = 1;
-    const dialog = new DialogWeaponV2(actor, structuredClone(actor.items.find(item => item._id === "A")), "damage");
-    const fields = { bonus: { value: "4" }, specialty: { checked: true } };
-    dialog.element = { querySelectorAll: () => [], querySelector: selector => fields[selector.match(/name="([^"]+)"/)?.[1]] ?? null };
+    opened.length = 0;
+    await ActionHelper.RollDialog({ rollitem: "true", itemid: "A", object: "Damage" }, actor);
+    const dialog = opened.at(-1);
+    assert.equal(dialog.weaponState, "damage");
+    const damageForm = { bonus: { value: "4" } };
+    dialog.element = { querySelectorAll: () => [], querySelector: selector => damageForm[selector.match(/name="([^"]+)"/)?.[1]] ?? null };
     clickDifficulty(dialog, 7);
-    assert.deepEqual(await roll(dialog, cards).then(r => r.difficulty), 6);
+    assert.equal(await roll(dialog, cards).then(r => r.difficulty), 7);
     CONFIG.worldofdarkness.usespecialityReduceDiff = false;
 });
 
