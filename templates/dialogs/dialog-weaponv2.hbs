@@ -76,9 +76,7 @@
                     + {{localize object.abilityName}} ({{object.abilityValue}})
                 {{/if}}
 
-                {{#if (gt object.bonus 0)}}
-                    + {{object.bonus}}
-                {{/if}}
+                <span data-pool-bonus {{#unless (gt object.bonus 0)}}hidden{{/unless}}>+ <span data-pool-bonus-value>{{object.bonus}}</span></span>
             </div>
 
             {{#if object.hasSpeciality}}
@@ -94,6 +92,19 @@
                 <div class="pullLeft"><label for="useWillpower" class="dialog-casting-type-label">{{localize "wod.labels.usewillpower"}}</label></div>
             </div>
         </div>
+
+        {{#if object.localBonuses.length}}
+            <div class="dialog-area">
+                <div class="infobox headline splatFont">{{localize "wod.dialog.weapon.weaponbonuses"}}</div>
+                <div class="information-area">{{localize "wod.dialog.weapon.weaponbonuseshint"}}</div>
+                {{#each object.localBonuses as |bonus index|}}
+                    <label class="clearareaBox infobox dialog-checkbox pointer" style="display: flex; align-items: flex-start; gap: 6px; white-space: normal; overflow-wrap: anywhere;">
+                        <input name="localbonus-{{index}}" type="checkbox" data-localbonus="{{index}}" {{isChecked bonus.checked}} />
+                        <span>{{bonus.name}}: {{#if (eq bonus.type "attack_buff")}}{{#if (gt bonus.value 0)}}+{{/if}}{{bonus.value}} {{localize "wod.dialog.weapon.weaponbonusdice"}}{{else}}{{#if (gt bonus.value 0)}}+{{/if}}{{bonus.value}} {{localize "wod.dialog.weapon.weaponbonusdifficulty"}}{{/if}}</span>
+                    </label>
+                {{/each}}
+            </div>
+        {{/if}}
 
         {{#if (eq object.dice2 "custom")}}
             <div class="dialog-area">
@@ -187,6 +198,16 @@
             <div class="headlineNormal textarea">{{{object.system}}}</div>
         </div>
 
+    {{/if}}
+
+    {{#if preview}}
+        <div class="dialog-area">
+            <div class="clearareaBox infobox centerText" data-preview="attack" style="white-space: normal;">
+                {{localize "wod.dialog.weapon.preview"}}: <span data-preview-dice>{{preview.dice}}</span> {{localize "wod.dialog.weapon.weaponbonusdice"}}, {{localize "wod.labels.difficulty"}} <span data-preview-difficulty>{{preview.difficulty}}</span><span data-preview-wounds {{#if (eq preview.woundPenalty 0)}}hidden{{/if}}> ({{localize "wod.dialog.weapon.previewwounds"}} <span data-preview-woundpenalty>{{preview.woundPenalty}}</span>)</span>
+                <div data-preview-willpowerdice {{#unless (gt preview.willpowerDice 0)}}hidden{{/unless}}>{{localize "wod.dialog.weapon.previewwillpowerdice"}}</div>
+                <div data-preview-willpowersuccess {{#unless preview.willpowerSuccess}}hidden{{/unless}}>{{localize "wod.dialog.weapon.previewwillpowersuccess"}}</div>
+            </div>
+        </div>
     {{/if}}
 
     <div class="centerText dialog-action-buttons">

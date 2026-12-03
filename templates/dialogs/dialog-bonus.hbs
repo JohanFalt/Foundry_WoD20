@@ -191,11 +191,20 @@
 					{{/if}}
 
 					{{#if (eqAny object.bonus.type "attack_buff" "attack_diff")}}
-						<div class="infobox headline splatFont">{{localize 'wod.dialog.bonus.weapontype'}}</div>
-						<div class="infobox centerText">
-							<button class="button fullSplatColor pointer dialog-attribute-button actionbutton {{#if (eq object.bonus.settingtype "TYPES.Item.Melee Weapon")}}active{{/if}}" data-source="settingtype" data-value="TYPES.Item.Melee Weapon">{{localize "TYPES.Item.Melee Weapon"}}</button>
-							<button class="button fullSplatColor pointer dialog-attribute-button actionbutton {{#if (eq object.bonus.settingtype "TYPES.Item.Ranged Weapon")}}active{{/if}}" data-source="settingtype" data-value="TYPES.Item.Ranged Weapon">{{localize "TYPES.Item.Ranged Weapon"}}</button>
-						</div>
+						{{#if object.isWeaponLocal}}
+							<div class="infobox headline splatFont">{{localize 'wod.labels.bonus.weapondefault'}}</div>
+							<div class="information-area information-box">{{localize 'wod.labels.bonus.weapondefaulthint'}}</div>
+							<div class="infobox centerText">
+								<button class="button fullSplatColor pointer dialog-attribute-button actionbutton {{#if object.bonus.isactive}}active{{/if}}" data-source="isactive" data-value="true" data-dtype="Boolean">{{localize "wod.labels.bonus.defaulton"}}</button>
+								<button class="button fullSplatColor pointer dialog-attribute-button actionbutton {{#unless object.bonus.isactive}}active{{/unless}}" data-source="isactive" data-value="false" data-dtype="Boolean">{{localize "wod.labels.bonus.defaultoff"}}</button>
+							</div>
+						{{else}}
+							<div class="infobox headline splatFont">{{localize 'wod.dialog.bonus.weapontype'}}</div>
+							<div class="infobox centerText">
+								<button class="button fullSplatColor pointer dialog-attribute-button actionbutton {{#if (eq object.bonus.settingtype "TYPES.Item.Melee Weapon")}}active{{/if}}" data-source="settingtype" data-value="TYPES.Item.Melee Weapon">{{localize "TYPES.Item.Melee Weapon"}}</button>
+								<button class="button fullSplatColor pointer dialog-attribute-button actionbutton {{#if (eq object.bonus.settingtype "TYPES.Item.Ranged Weapon")}}active{{/if}}" data-source="settingtype" data-value="TYPES.Item.Ranged Weapon">{{localize "TYPES.Item.Ranged Weapon"}}</button>
+							</div>
+						{{/if}}
 					{{/if}}
 				</div>
 			{{/if}}

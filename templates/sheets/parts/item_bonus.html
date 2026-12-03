@@ -81,3 +81,50 @@
     {{/if}}
 
 {{/if}}
+
+{{#if (eqAny data.type "Melee Weapon" "Ranged Weapon")}}
+
+    <div class="dialog-area" data-drop-area="bonus">
+        <div class="clearareaBox">
+            {{#if (ne locked true)}}
+                <div class="pullLeft"><i class="icon fa-solid fa-square-plus item-create pointer" title="{{localize 'wod.labels.add.bonus'}}" aria-hidden="true" data-type="bonus"></i></div>
+            {{/if}}
+            <div class="pullLeft sheet-banner-text">{{localize "wod.dialog.bonus.bonuses"}}</div>
+
+            {{#each data.system.bonuslist as | bonus id|}}
+                <div class="clearareaBox bioInformationArea" style="margin-bottom: 10px;">
+                    <div class="pullLeft infobox floating-label-group">
+                        <input class="sheet-infoValues" type="text" value="{{bonus.name}}" readonly />
+                        <span class="floating-label">{{localize "wod.dialog.bonus.name"}}</span>
+                    </div>
+                    <div class="pullLeft infobox floating-label-group">
+                        <input class="sheet-infoValues" type="text" value="{{getBonusName bonus.type}}" readonly />
+                        <span class="floating-label">{{localize "wod.labels.type"}}</span>
+                    </div>
+                    <div class="pullLeft infobox floating-label-group">
+                        <input class="sheet-infoValues smallbox" type="text" value="{{displayBonusValue bonus}}" readonly />
+                        <span class="floating-label">{{localize 'wod.dialog.bonus.bonusvalue'}}</span>
+                    </div>
+                    <div class="pullLeft infobox floating-label-group">
+                        {{#if (eq bonus.settingtype "weapon_local")}}
+                            <input class="sheet-infoValues" type="text" value="{{#if bonus.isactive}}{{localize 'wod.labels.bonus.defaulton'}}{{else}}{{localize 'wod.labels.bonus.defaultoff'}}{{/if}}" readonly />
+                            <span class="floating-label">{{localize "wod.labels.bonus.weapondefault"}}</span>
+                        {{else}}
+                            <input class="sheet-infoValues" type="text" value="{{localize bonus.settingtype}}" readonly />
+                            <span class="floating-label">{{localize "wod.dialog.bonus.section"}}</span>
+                        {{/if}}
+                    </div>
+                    {{#if (ne ../locked true)}}
+                        <div class="pullLeft pointer">
+                            <i class="icon smallicon fa-solid fa-pen-to-square pointer item-edit" title="{{localize 'wod.labels.edit.bonus'}}" aria-hidden="true" data-type="bonus" data-id="{{id}}"></i>
+                        </div>
+                        <div class="pullLeft pointer">
+                            <i class="icon smallicon fa-solid fa-trash-can pointer item-delete" title="{{localize 'wod.labels.remove.bonus'}}" aria-hidden="true" data-type="bonus" data-item-id="{{id}}"></i>
+                        </div>
+                    {{/if}}
+                </div>
+            {{/each}}
+        </div>
+    </div>
+
+{{/if}}
