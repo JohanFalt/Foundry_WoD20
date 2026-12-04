@@ -1,15 +1,15 @@
 {
-	"TYPES.Actor.Changeling": "Changeling the Dreaming",
-	"TYPES.Actor.Changing Breed": "Changing Breed",
-	"TYPES.Actor.Demon": "Demon the Fallen",
-	"TYPES.Actor.Exalted": "Exalted vs WoD",
-	"TYPES.Actor.Hunter": "Hunter the Reckoning",
-	"TYPES.Actor.Mage": "Mage the Ascension",
-	"TYPES.Actor.Mortal": "Mortal sheet",
-	"TYPES.Actor.Vampire": "Vampire the Masquerade",
-	"TYPES.Actor.Wraith": "Wraith the Oblivion",
-	"TYPES.Actor.Mummy": "Mummy the Resurrection",
-	"TYPES.Actor.Werewolf": "Werewolf the Apocalypse",
+	"TYPES.Actor.Changeling": "Changeling the Dreaming (deprecated)",
+	"TYPES.Actor.Changing Breed": "Changing Breed (deprecated)",
+	"TYPES.Actor.Demon": "Demon the Fallen (deprecated)",
+	"TYPES.Actor.Exalted": "Exalted vs WoD (deprecated)",
+	"TYPES.Actor.Hunter": "Hunter the Reckoning (deprecated)",
+	"TYPES.Actor.Mage": "Mage the Ascension (deprecated)",
+	"TYPES.Actor.Mortal": "Mortal sheet (deprecated)",
+	"TYPES.Actor.Vampire": "Vampire the Masquerade (deprecated)",
+	"TYPES.Actor.Wraith": "Wraith the Oblivion (deprecated)",
+	"TYPES.Actor.Mummy": "Mummy the Resurrection (deprecated)",
+	"TYPES.Actor.Werewolf": "Werewolf the Apocalypse (deprecated)",
 	"TYPES.Actor.Creature": "Creature sheet",
 	"TYPES.Item.Bonus": "Bonus",
 	"TYPES.Item.Experience": "Experience Points",
@@ -186,7 +186,11 @@
 			"successesdamage": "I successi si aggiungono al danno",
 			"successesdamagehint": "Se abilitato, il numero eccedente di successi del tiro di attacco verrà aggiunto come dadi bonus al tiro dei danni.",
 			"virtueslimit": "Le virtù seguono il limite massimo di tratto della Generazione",
-			"virtueslimithint": "Se abilitato, il valore massimo delle virtù sarà limitato al valore massimo di tratto consentito dalla generazione del personaggio."
+			"virtueslimithint": "Se abilitato, il valore massimo delle virtù sarà limitato al valore massimo di tratto consentito dalla generazione del personaggio.",
+			"biovisibility": "Visibilità della scheda Bio",
+			"biovisibilityhint": "Scegli quali campi Bio possono vedere i giocatori Limitati e gli Osservatori. Il DM e i proprietari vedono sempre tutti i campi.",
+			"biovisibilitylimited": "Limitato",
+			"biovisibilityobservers": "Osservatori"
 		},
 		"types": {
 			"mortal": "Mortale",
@@ -1610,7 +1614,12 @@
 				"frenzybuffhint": "This bonus adds/subracts a value to frenzy rolls altering the total value by the selected amount.",
 				"frenzydiffhint": "This bonus changes the difficulty of any frenzy roll.",
 				"frenzydiffchat": "Frenzy difficulty modifier:",
-				"frenzybonuschat": "Frenzy dice bonus:"
+				"frenzybonuschat": "Frenzy dice bonus:",
+				"thisweapon": "Quest'arma",
+				"weapondefault": "Nella finestra di attacco",
+				"weapondefaulthint": "Questo bonus vale solo quando si attacca con quest'arma. Scegli se è spuntato di default nella finestra di attacco; il giocatore può cambiare la spunta per un singolo attacco.",
+				"defaulton": "Spuntato di default",
+				"defaultoff": "Non spuntato di default"
 			},
 			"ability": {
 				"worldname": "Item name in world",
@@ -1949,7 +1958,10 @@
 				"droprealm": "No function to add Realms manually yet.",
 				"warning": "Warning!",
 				"warningtext": "If you change Template all settings and alterations you have made be reset according to the new Template added",
-				"splatinstalled": "Template '{1}' added to '{2}'."
+				"splatinstalled": "Template '{1}' added to '{2}'.",
+				"nopermission": "Non hai il permesso di aggiungere oggetti a '{actor}'. Devi essere il proprietario del personaggio o un DM.",
+				"bonusweapontype": "Un'arma accetta solo bonus ai dadi d'attacco e alla difficoltà d'attacco.",
+				"bonusweaponmismatch": "Questo bonus è impostato per un tipo di arma diverso."
 			},
 			"yes": "sì",
 			"no": "no",
@@ -2081,7 +2093,8 @@
 				"half": "Mezzaluna",
 				"gibbous": "Luna calante",
 				"full": "Luna piena",
-				"nomoonphase": "Nessuna fase lunare selezionata"
+				"nomoonphase": "Nessuna fase lunare selezionata",
+				"bloodpoollimit": "Dadi limitati dai Punti Sangue a"
 			},
 			"shapechange": {
 				"headline": "Tiro per trasformazione",
@@ -2122,7 +2135,15 @@
 				"dodgemodifier": "Dodge modifier",
 				"generalmodifier": "General modifier",
 				"secondaryabilityinfo": "Pick what secodary ability to use for this weapon if no ability have been selected.",
-				"noattackordamage": "La tua arma non ha né tiro di attacco né tiro per danni."
+				"noattackordamage": "La tua arma non ha né tiro di attacco né tiro per danni.",
+				"weaponbonuses": "Bonus dell'arma",
+				"weaponbonuseshint": "Le spunte valgono solo per questo attacco.",
+				"weaponbonusdice": "dadi",
+				"weaponbonusdifficulty": "difficoltà",
+				"preview": "Da tirare",
+				"previewwounds": "penalità per ferite",
+				"previewwillpowerdice": "+3 dadi se si spende Volontà al tiro",
+				"previewwillpowersuccess": "+1 successo se si spende Volontà al tiro"
 			},
 			"soak": {
 				"missingdamage": "Seleziona la gravità del danno",

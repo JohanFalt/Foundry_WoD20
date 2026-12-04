@@ -716,7 +716,8 @@ export default class PCActorSheet extends HandlebarsApplicationMixin(foundry.app
     }
 
     _canDragDrop() {
-		return this.isEditable;
+		// Always let _onDrop run so a user without permission gets a warning instead of silence.
+		return true;
     }
 
     /**
@@ -790,6 +791,14 @@ export default class PCActorSheet extends HandlebarsApplicationMixin(foundry.app
 
     async _onDrop(event) {
 		const data = foundry.applications.ux.TextEditor.implementation.getDragEventData(event)
+
+		// Only the owner of the actor (or a GM) can drop things on the sheet
+		if (!this.isEditable) {
+			if (data.type === 'Item') {
+				ui.notifications.warn(game.i18n.format("wod.labels.drop.nopermission", { actor: this.actor.name }));
+			}
+			return;
+		}
 
 		// Handle different data types
 		switch (data.type) {

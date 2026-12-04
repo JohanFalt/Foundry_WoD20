@@ -57,7 +57,12 @@ export default class DropHelper {
 
     static async OnDropItem(event, data, actor) {
         if (!data.uuid) return false;
-        if (!actor.isOwner) return false;
+
+        // Only the owner of the actor (or a GM) can add items to it.
+        if (!actor.isOwner) {
+            ui.notifications.warn(game.i18n.format("wod.labels.drop.nopermission", { actor: actor.name }));
+            return false;
+        }
 
         let update = true;
         const droppedItem = await Item.implementation.fromDropData(data);

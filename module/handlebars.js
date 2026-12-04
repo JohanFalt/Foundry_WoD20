@@ -1501,10 +1501,6 @@ export const registerHandlebarsHelpers = function () {
 			return CONFIG.worldofdarkness.useOnesDamage;
 		}
 
-		if (text == "usePenaltyDamage") {
-			return CONFIG.worldofdarkness.usePenaltyDamage;
-		}		
-
 		if (text == "useOnesSoak") {
 			return CONFIG.worldofdarkness.useOnesSoak;
 		}

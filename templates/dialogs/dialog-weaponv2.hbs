@@ -33,11 +33,13 @@
 
         <div class="dialog-area">
             {{#if (gt object.maxExtraSuccesses 0)}}
-                <label class="infobox headline splatFont">
-                    {{localize "wod.dialog.weapon.attackrollbonus"}}
-                    <input class="editable dialog-valueBox" type="text" inputmode="numeric" name="extraSuccesses"
-                           value="{{object.extraSuccesses}}" />
-                </label>
+                <div class="infobox headline splatFont">
+                    <label>
+                        {{localize "wod.dialog.weapon.attackrollbonus"}}
+                        <input class="editable dialog-valueBox" type="text" inputmode="numeric" name="extraSuccesses"
+                               value="{{object.extraSuccesses}}" />
+                    </label>
+                </div>
             {{else}}
                 <div class="infobox headline splatFont">{{localize "wod.dialog.weapon.attackrollbonus"}} {{object.extraSuccesses}}</div>
             {{/if}}

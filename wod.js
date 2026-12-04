@@ -110,13 +110,6 @@ Hooks.once("init", async function() {
 	}
 
 	try {
-		CONFIG.worldofdarkness.usePenaltyDamage = game.settings.get('worldofdarkness', 'usePenaltyDamage');
-	} 
-	catch (e) {
-		CONFIG.worldofdarkness.usePenaltyDamage = false;
-	}
-
-	try {
 		CONFIG.worldofdarkness.useOnesSoak = game.settings.get('worldofdarkness', 'useOnesSoak');
 	} 
 	catch (e) {

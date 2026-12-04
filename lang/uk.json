@@ -1,15 +1,15 @@
 {
-	"TYPES.Actor.Changeling": "Changeling the Dreaming",
-	"TYPES.Actor.Changing Breed": "Changing Breed",
-	"TYPES.Actor.Demon": "Demon the Fallen",
-	"TYPES.Actor.Exalted": "Exalted vs WoD",
-	"TYPES.Actor.Hunter": "Hunter the Reckoning",
-	"TYPES.Actor.Mage": "Mage the Ascension",
-	"TYPES.Actor.Mortal": "Mortal sheet",
-	"TYPES.Actor.Vampire": "Vampire the Masquerade",
-	"TYPES.Actor.Wraith": "Wraith the Oblivion",
-	"TYPES.Actor.Mummy": "Mummy the Resurrection",
-	"TYPES.Actor.Werewolf": "Werewolf the Apocalypse",
+	"TYPES.Actor.Changeling": "Changeling the Dreaming (deprecated)",
+	"TYPES.Actor.Changing Breed": "Changing Breed (deprecated)",
+	"TYPES.Actor.Demon": "Demon the Fallen (deprecated)",
+	"TYPES.Actor.Exalted": "Exalted vs WoD (deprecated)",
+	"TYPES.Actor.Hunter": "Hunter the Reckoning (deprecated)",
+	"TYPES.Actor.Mage": "Mage the Ascension (deprecated)",
+	"TYPES.Actor.Mortal": "Mortal sheet (deprecated)",
+	"TYPES.Actor.Vampire": "Vampire the Masquerade (deprecated)",
+	"TYPES.Actor.Wraith": "Wraith the Oblivion (deprecated)",
+	"TYPES.Actor.Mummy": "Mummy the Resurrection (deprecated)",
+	"TYPES.Actor.Werewolf": "Werewolf the Apocalypse (deprecated)",
 	"TYPES.Actor.Creature": "Creature sheet",
 	"TYPES.Item.Bonus": "Bonus",
 	"TYPES.Item.Experience": "Experience Points",
@@ -186,7 +186,11 @@
 			"successesdamage": "Успіхи додаються до шкоди",
 			"successesdamagehint": "Якщо увімкнено, надлишкова кількість успіхів з кидка атаки буде додана як бонусні кубики до кидка шкоди.",
 			"virtueslimit": "Чесноти підпорядковуються максимальному ліміту риси Покоління",
-			"virtueslimithint": "Якщо увімкнено, максимальне значення чеснот буде обмежене максимальним значенням риси, дозволеним поколінням персонажа."
+			"virtueslimithint": "Якщо увімкнено, максимальне значення чеснот буде обмежене максимальним значенням риси, дозволеним поколінням персонажа.",
+			"biovisibility": "Видимість вкладки Bio",
+			"biovisibilityhint": "Виберіть, які поля Bio бачитимуть гравці з обмеженим доступом і спостерігачі. ГМ і власники завжди бачать усі поля.",
+			"biovisibilitylimited": "Обмежений",
+			"biovisibilityobservers": "Спостерігачі"
 		},
 		"types": {
 			"mortal": "Mortal",
@@ -1610,7 +1614,12 @@
 				"frenzybuffhint": "Цей бонус додає/віднімає значення до кидків люті, змінюючи загальне значення на вибрану суму.",
 				"frenzydiffhint": "Цей бонус змінює складність будь-якого кидка люті.",
 				"frenzydiffchat": "Модифікатор складності люті:",
-				"frenzybonuschat": "Бонус кубика люті:"
+				"frenzybonuschat": "Бонус кубика люті:",
+				"thisweapon": "Ця зброя",
+				"weapondefault": "У діалозі атаки",
+				"weapondefaulthint": "Цей бонус діє лише під час атаки цією зброєю. Виберіть, чи буде він позначений за замовчуванням у діалозі атаки; гравець може змінити позначку для однієї атаки.",
+				"defaulton": "Позначено за замовчуванням",
+				"defaultoff": "Не позначено за замовчуванням"
 			},
 			"ability": {
 				"worldname": "Item name in world",
@@ -1949,7 +1958,10 @@
 				"droprealm": "No function to add Realms manually yet.",
 				"warning": "Warning!",
 				"warningtext": "If you change Template all settings and alterations you have made be reset according to the new Template added",
-				"splatinstalled": "Template '{1}' added to '{2}'."
+				"splatinstalled": "Template '{1}' added to '{2}'.",
+				"nopermission": "У вас немає дозволу додавати предмети до '{actor}'. Потрібно бути власником персонажа або ГМ.",
+				"bonusweapontype": "Зброя приймає лише бонуси до кубиків атаки та складності атаки.",
+				"bonusweaponmismatch": "Цей бонус призначено для іншого типу зброї."
 			},
 			"yes": "yes",
 			"no": "no",
@@ -2081,7 +2093,8 @@
 				"half": "Half moon",
 				"gibbous": "Gibbous moon",
 				"full": "Full moon",
-				"nomoonphase": "No moon phase selected"
+				"nomoonphase": "No moon phase selected",
+				"bloodpoollimit": "Кубики обмежено Blood Pool до"
 			},
 			"shapechange": {
 				"headline": "Кинути для зміни форми",
@@ -2122,7 +2135,15 @@
 				"dodgemodifier": "Модифікатор ухилення",
 				"generalmodifier": "Загальний модифікатор",
 				"secondaryabilityinfo": "Виберіть, яку вторинну здібність використовувати для цієї зброї, якщо здібність не вибрана.",
-				"noattackordamage": "Ваша зброя не має ні кидка атаки, ні кидка шкоди."
+				"noattackordamage": "Ваша зброя не має ні кидка атаки, ні кидка шкоди.",
+				"weaponbonuses": "Бонуси зброї",
+				"weaponbonuseshint": "Позначки діють лише для цієї атаки.",
+				"weaponbonusdice": "кубиків",
+				"weaponbonusdifficulty": "складність",
+				"preview": "Для кидка",
+				"previewwounds": "штраф від поранень",
+				"previewwillpowerdice": "+3 кубики, якщо Силу волі витрачено під час кидка",
+				"previewwillpowersuccess": "+1 успіх, якщо Силу волі витрачено під час кидка"
 			},
 			"soak": {
 				"missingdamage": "Вам потрібно вибрати тип шкоди",

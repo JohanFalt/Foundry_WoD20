@@ -1995,6 +1995,7 @@
 			},
 			"drop": {
 				"nopcactor": "Item type {1} are not supported on this type of Actor {2} requires Actor type PC.",
+				"nopermission": "You do not have permission to add items to '{actor}'. You need to be the owner of the actor or a GM.",
 				"advantageexists": "This Advantage {1}} already exist on the sheet and can't be added.",
 				"dropsphere": "No function to add Spheres manually yet.",
 				"droprealm": "No function to add Realms manually yet.",

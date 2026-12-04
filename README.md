@@ -4,10 +4,6 @@
 
 ![](https://img.shields.io/github/downloads/JohanFalt/Foundry_WoD20/v7.3.2/v7.3.2.zip)
 
-![](https://img.shields.io/github/downloads/JohanFalt/Foundry_WoD20/v7.3.1/v7.3.1.zip)
-
-![](https://img.shields.io/github/downloads/JohanFalt/Foundry_WoD20/v7.3.0/v7.3.0.zip)
-
 ![](https://img.shields.io/github/downloads/JohanFalt/Foundry_WoD20/v7.2.11/v7.2.11.zip)
 
 ![](https://img.shields.io/github/downloads/JohanFalt/Foundry_WoD20/v7.1.5/v7.1.5.zip)

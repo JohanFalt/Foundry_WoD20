@@ -1,15 +1,15 @@
 {
-	"TYPES.Actor.Changeling": "Changeling: O Sonhar",
-	"TYPES.Actor.Changing Breed": "Criações em Mudança",
-	"TYPES.Actor.Demon": "Demônio: A Queda",
-	"TYPES.Actor.Exalted": "Exaltado vs MdT",
-	"TYPES.Actor.Hunter": "Caçador: A Revanche",
-	"TYPES.Actor.Mage": "Mago: A Ascensão",
-	"TYPES.Actor.Mortal": "Ficha de Mortal",
-	"TYPES.Actor.Vampire": "Vampiro: A Máscara",
-	"TYPES.Actor.Wraith": "Aparição: O Esquecimento",
-	"TYPES.Actor.Mummy": "Múmia: a Ressurreição",
-	"TYPES.Actor.Werewolf": "Lobisomem: O Apocalipse",
+	"TYPES.Actor.Changeling": "Changeling: O Sonhar (deprecated)",
+	"TYPES.Actor.Changing Breed": "Criações em Mudança (deprecated)",
+	"TYPES.Actor.Demon": "Demônio: A Queda (deprecated)",
+	"TYPES.Actor.Exalted": "Exaltado vs MdT (deprecated)",
+	"TYPES.Actor.Hunter": "Caçador: A Revanche (deprecated)",
+	"TYPES.Actor.Mage": "Mago: A Ascensão (deprecated)",
+	"TYPES.Actor.Mortal": "Ficha de Mortal (deprecated)",
+	"TYPES.Actor.Vampire": "Vampiro: A Máscara (deprecated)",
+	"TYPES.Actor.Wraith": "Aparição: O Esquecimento (deprecated)",
+	"TYPES.Actor.Mummy": "Múmia: a Ressurreição (deprecated)",
+	"TYPES.Actor.Werewolf": "Lobisomem: O Apocalipse (deprecated)",
 	"TYPES.Actor.Creature": "Ficha de Criatura",
 	"TYPES.Item.Bonus": "Bônus",
 	"TYPES.Item.Experience": "Pontos de Experiência",
@@ -186,7 +186,11 @@
 			"successesdamage": "Sucessos adicionam ao dano",
 			"successesdamagehint": "Se ativado, o número excedente de sucessos da rolagem de ataque será adicionado como dados de bônus à rolagem de dano.",
 			"virtueslimit": "Virtudes seguem o limite máximo de traço da Geração",
-			"virtueslimithint": "Se ativado, o valor máximo das virtudes será limitado ao valor máximo de traço permitido pela geração do personagem."
+			"virtueslimithint": "Se ativado, o valor máximo das virtudes será limitado ao valor máximo de traço permitido pela geração do personagem.",
+			"biovisibility": "Visibilidade da aba Bio",
+			"biovisibilityhint": "Escolha quais campos da Bio os jogadores Limitados e os Observadores podem ver. O Narrador e os donos sempre veem todos os campos.",
+			"biovisibilitylimited": "Limitado",
+			"biovisibilityobservers": "Observadores"
 		},
 		"types": {
 			"mortal": "Mortal",
@@ -1610,7 +1614,12 @@
 				"frenzybuffhint": "Este bônus adiciona/subtrai um valor às jogadas de frenesi, alterando o valor total pela quantidade selecionada.",
 				"frenzydiffhint": "Este bônus altera a dificuldade de qualquer jogada de frenesi.",
 				"frenzydiffchat": "Modificador de dificuldade de Frenesi:",
-				"frenzybonuschat": "Bônus de dado de Frenesi:"
+				"frenzybonuschat": "Bônus de dado de Frenesi:",
+				"thisweapon": "Esta arma",
+				"weapondefault": "No diálogo de ataque",
+				"weapondefaulthint": "Este bônus só conta ao atacar com esta arma. Escolha se ele começa marcado no diálogo de ataque; o jogador pode mudar a marcação para um único ataque.",
+				"defaulton": "Marcado por padrão",
+				"defaultoff": "Desmarcado por padrão"
 			},
 			"ability": {
 				"worldname": "Nome do item no mundo",
@@ -1949,7 +1958,10 @@
 				"droprealm": "No function to add Realms manually yet.",
 				"warning": "Aviso!",
 				"warningtext": "Se você alterar o Modelo, todas as configurações e alterações que você fez serão redefinidas de acordo com o novo Modelo adicionado",
-				"splatinstalled": "Modelo '{1}' adicionado a '{2}'."
+				"splatinstalled": "Modelo '{1}' adicionado a '{2}'.",
+				"nopermission": "Você não tem permissão para adicionar itens a '{actor}'. Você precisa ser o dono do personagem ou o Narrador.",
+				"bonusweapontype": "Uma arma aceita apenas bônus de dados de ataque e de dificuldade de ataque.",
+				"bonusweaponmismatch": "Este bônus está definido para outro tipo de arma."
 			},
 			"yes": "sim",
 			"no": "não",
@@ -2081,7 +2093,8 @@
 				"half": "Meia lua",
 				"gibbous": "Lua gibosa",
 				"full": "Lua cheia",
-				"nomoonphase": "Fase da lua não selecionada"
+				"nomoonphase": "Fase da lua não selecionada",
+				"bloodpoollimit": "Dados limitados pelos Pontos de Sangue a"
 			},
 			"shapechange": {
 				"headline": "Role para mudar de forma",
@@ -2122,7 +2135,15 @@
 				"dodgemodifier": "Modificador de esquiva",
 				"generalmodifier": "Modificador geral",
 				"secondaryabilityinfo": "Escolha qual habilidade secundária usar para esta arma se nenhuma habilidade tiver sido selecionada.",
-				"noattackordamage": "Sua arma não tem rolagem de ataque nem de dano."
+				"noattackordamage": "Sua arma não tem rolagem de ataque nem de dano.",
+				"weaponbonuses": "Bônus da arma",
+				"weaponbonuseshint": "As marcações valem apenas para este ataque.",
+				"weaponbonusdice": "dados",
+				"weaponbonusdifficulty": "dificuldade",
+				"preview": "Para rolar",
+				"previewwounds": "penalidade de ferimento",
+				"previewwillpowerdice": "+3 dados se Força de Vontade for gasta na rolagem",
+				"previewwillpowersuccess": "+1 sucesso se Força de Vontade for gasta na rolagem"
 			},
 			"soak": {
 				"missingdamage": "Você precisa selecionar um tipo de dano",

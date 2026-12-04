@@ -1,15 +1,15 @@
 {
-	"TYPES.Actor.Changeling": "Changeling: el Ensueño",
-	"TYPES.Actor.Changing Breed": "Razas Cambiantes",
-	"TYPES.Actor.Demon": "Demonio: la Caída",
-	"TYPES.Actor.Exalted": "Exaltado vs MdT",
-	"TYPES.Actor.Hunter": "Cazador: la Venganza",
-	"TYPES.Actor.Mage": "Mago: la Ascensión",
-	"TYPES.Actor.Mortal": "Humanos",
-	"TYPES.Actor.Vampire": "Vampiro: la Mascarada",
-	"TYPES.Actor.Wraith": "Wraith: el Olvido",
-	"TYPES.Actor.Mummy": "Momia: la Resurrección",
-	"TYPES.Actor.Werewolf": "Hombre lobo: el Apocalipsis",
+	"TYPES.Actor.Changeling": "Changeling: el Ensueño (deprecated)",
+	"TYPES.Actor.Changing Breed": "Razas Cambiantes (deprecated)",
+	"TYPES.Actor.Demon": "Demonio: la Caída (deprecated)",
+	"TYPES.Actor.Exalted": "Exaltado vs MdT (deprecated)",
+	"TYPES.Actor.Hunter": "Cazador: la Venganza (deprecated)",
+	"TYPES.Actor.Mage": "Mago: la Ascensión (deprecated)",
+	"TYPES.Actor.Mortal": "Humanos (deprecated)",
+	"TYPES.Actor.Vampire": "Vampiro: la Mascarada (deprecated)",
+	"TYPES.Actor.Wraith": "Wraith: el Olvido (deprecated)",
+	"TYPES.Actor.Mummy": "Momia: la Resurrección (deprecated)",
+	"TYPES.Actor.Werewolf": "Hombre lobo: el Apocalipsis (deprecated)",
 	"TYPES.Actor.Creature": "Criaturas",
 	"TYPES.Item.Bonus": "Bonus",
 	"TYPES.Item.Experience": "Puntos de Experiencia",
@@ -186,7 +186,11 @@
 			"successesdamage": "Los éxitos se suman al daño",
 			"successesdamagehint": "Si está activado, el número excedente de éxitos de la tirada de ataque se añadirá como dados de bonificación a la tirada de daño.",
 			"virtueslimit": "Las virtudes siguen el límite máximo de rasgo de Generación",
-			"virtueslimithint": "Si está activado, el valor máximo de las virtudes se limitará al valor máximo de rasgo permitido por la generación del personaje."
+			"virtueslimithint": "Si está activado, el valor máximo de las virtudes se limitará al valor máximo de rasgo permitido por la generación del personaje.",
+			"biovisibility": "Visibilidad de la pestaña Bio",
+			"biovisibilityhint": "Elige qué campos de Bio pueden ver los jugadores Limitados y los Observadores. El Narrador y los propietarios siempre ven todos los campos.",
+			"biovisibilitylimited": "Limitado",
+			"biovisibilityobservers": "Observadores"
 		},
 		"types": {
 			"mortal": "Mortal",
@@ -1610,7 +1614,12 @@
 				"frenzybuffhint": "This bonus adds/subracts a value to frenzy rolls altering the total value by the selected amount.",
 				"frenzydiffhint": "This bonus changes the difficulty of any frenzy roll.",
 				"frenzydiffchat": "Frenzy difficulty modifier:",
-				"frenzybonuschat": "Frenzy dice bonus:"
+				"frenzybonuschat": "Frenzy dice bonus:",
+				"thisweapon": "Esta arma",
+				"weapondefault": "En el diálogo de ataque",
+				"weapondefaulthint": "Este bono solo cuenta al atacar con esta arma. Elige si empieza marcado en el diálogo de ataque; el jugador puede cambiar la marca para un solo ataque.",
+				"defaulton": "Marcado por defecto",
+				"defaultoff": "Desmarcado por defecto"
 			},
 			"ability": {
 				"worldname": "Item name in world",
@@ -1949,7 +1958,10 @@
 				"droprealm": "No function to add Realms manually yet.",
 				"warning": "Warning!",
 				"warningtext": "If you change Template all settings and alterations you have made be reset according to the new Template added",
-				"splatinstalled": "Template '{1}' added to '{2}'."
+				"splatinstalled": "Template '{1}' added to '{2}'.",
+				"nopermission": "No tienes permiso para añadir objetos a '{actor}'. Debes ser el propietario del personaje o el Narrador.",
+				"bonusweapontype": "Un arma solo acepta bonos de dados de ataque y de dificultad de ataque.",
+				"bonusweaponmismatch": "Este bono está configurado para otro tipo de arma."
 			},
 			"yes": "Sí",
 			"no": "No",
@@ -2081,7 +2093,8 @@
 				"half": "Media Luna",
 				"gibbous": "Luna gibosa",
 				"full": "Luna llena",
-				"nomoonphase": "No hay fase lunar seleccionada"
+				"nomoonphase": "No hay fase lunar seleccionada",
+				"bloodpoollimit": "Dados limitados por la Reserva de Sangre a"
 			},
 			"shapechange": {
 				"headline": "Tirada para Cambio de Forma",
@@ -2122,7 +2135,15 @@
 				"dodgemodifier": "Dodge modifier",
 				"generalmodifier": "General modifier",
 				"secondaryabilityinfo": "Pick what secodary ability to use for this weapon if no ability have been selected.",
-				"noattackordamage": "Tu arma no tiene ni tirada de ataque ni tirada de daño."
+				"noattackordamage": "Tu arma no tiene ni tirada de ataque ni tirada de daño.",
+				"weaponbonuses": "Bonos de arma",
+				"weaponbonuseshint": "Las marcas se aplican solo a este ataque.",
+				"weaponbonusdice": "dados",
+				"weaponbonusdifficulty": "dificultad",
+				"preview": "A tirar",
+				"previewwounds": "penalización por heridas",
+				"previewwillpowerdice": "+3 dados si se gasta Voluntad al tirar",
+				"previewwillpowersuccess": "+1 éxito si se gasta Voluntad al tirar"
 			},
 			"soak": {
 				"missingdamage": "Debes seleccionar un tipo de daño",

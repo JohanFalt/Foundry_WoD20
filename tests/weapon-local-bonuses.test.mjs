@@ -4,6 +4,7 @@ import { installFoundryEnv } from "./helpers/foundry-env.mjs";
 import { createBonus, createPcActor, actorDocument } from "./helpers/fake-actor.mjs";
 import { installScriptedRoll } from "./helpers/scripted-roll.mjs";
 
+// Dialogs opened by ActionHelper.RollDialog are recorded here instead of being shown.
 const opened = [];
 installFoundryEnv();
 foundry.applications.api.ApplicationV2 = class {
@@ -11,12 +12,6 @@ foundry.applications.api.ApplicationV2 = class {
     async _prepareContext() { return {}; }
     close() {}
     render() { opened.push(this); }
-};
-// Bonus editor base class; set before bonus-helpers.js loads dialog-bonus.js.
-globalThis.FormApplication = class {
-    constructor(object, options) { this.object = object; this.options = { ...options }; }
-    getData() { return { object: this.object }; }
-    render() {}
 };
 const { DialogWeaponV2 } = await import("../module/dialogs/dialog-weaponv2.js");
 const { default: BonusHelper } = await import("../module/scripts/bonus-helpers.js");
@@ -184,7 +179,6 @@ test("dropping a Bonus on a weapon: matching or empty category becomes the weapo
 });
 
 test("the actor's effect list leaves out a weapon's own bonuses", () => {
-    globalThis.Item = class { constructor(data) { Object.assign(this, data); } };
     const { actor } = setup();
     actor.items.find(item => item._id === "B").system.bonuslist.push(
         { name: "Old", type: "attack_buff", settingtype: "TYPES.Item.Ranged Weapon", value: 1, isactive: true });
@@ -194,8 +188,6 @@ test("the actor's effect list leaves out a weapon's own bonuses", () => {
 });
 
 test("PC and legacy actor sheets reach the same dialog through ActionHelper.RollDialog", async () => {
-    globalThis.Dialog = class {};
-    globalThis.Application = class {};
     const { default: ActionHelper } = await import("../module/scripts/action-helpers.js");
     for (const type of ["PC", "Mortal"]) {
         const { actor, cards } = setup([], { type });
@@ -448,8 +440,6 @@ test("unticking the specialty gives the difficulty back, also after a difficulty
 test("the damage step has no specialty: a specialty ticked for the attack does not lower the damage difficulty", async () => {
     // Sheet path: the attack button of weapon A (ActionHelper.RollDialog), attack with the specialty ticked,
     // then the damage step the dialog moves to. The damage template has no specialty field.
-    globalThis.Dialog = class {};
-    globalThis.Application = class {};
     const { default: ActionHelper } = await import("../module/scripts/action-helpers.js");
     const { actor } = setup();
     const env = installFoundryEnv({ actors: [actor], config: { successesToDamageRolls: true, usespecialityReduceDiff: true, specialityReduceDiff: 1 } });
@@ -476,8 +466,6 @@ test("the damage step has no specialty: a specialty ticked for the attack does n
 });
 
 test("the damage button on the sheet opens the damage step without a specialty: difficulty as chosen", async () => {
-    globalThis.Dialog = class {};
-    globalThis.Application = class {};
     const { default: ActionHelper } = await import("../module/scripts/action-helpers.js");
     const { actor, cards } = setup();
     CONFIG.worldofdarkness.usespecialityReduceDiff = true;

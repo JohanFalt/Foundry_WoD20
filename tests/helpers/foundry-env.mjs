@@ -77,7 +77,15 @@ export function installFoundryEnv({ config = {}, settings = {}, actors = [], com
 
     globalThis.canvas = { tokens: { placeables: [] } };
 
-    globalThis.FormApplication = class {};
+    // Base classes for dialogs and the bonus editor. Constructor and render behave like Foundry's FormApplication.
+    globalThis.FormApplication = class {
+        constructor(object, options) { this.object = object; this.options = { ...options }; }
+        getData() { return { object: this.object }; }
+        render() {}
+    };
+    globalThis.Application = class {};
+    globalThis.Dialog = class {};
+    globalThis.Item = class { constructor(data) { Object.assign(this, data); } };
 
     globalThis.foundry = {
         utils: {
