@@ -172,6 +172,27 @@ export class DialogCheckFrenzy extends FormApplication {
         });
     }    
 
+    /**
+     * Blood left in the vampire's pool, or undefined when the actor has no Blood Pool,
+     * in which case the frenzy roll is not limited.
+     * @returns {number|undefined}
+     */
+    _getBloodPool() {
+        let temporary;
+
+        if (this.actor.type == "PC") {
+            const bloodpool = this.actor.api?.getAdvantage("bloodpool");
+            temporary = bloodpool ? bloodpool.system?.temporary : undefined;
+        }
+        else {
+            temporary = this.actor.system?.advantages?.bloodpool?.temporary;
+        }
+
+        const blood = parseInt(temporary);
+
+        return Number.isNaN(blood) ? undefined : Math.max(blood, 0);
+    }
+
     /* clicked on check Frenzy */
     async _checkFrenzy(event) {
         event.preventDefault();
@@ -236,6 +257,17 @@ export class DialogCheckFrenzy extends FormApplication {
 
             numDices += mod;
             extrainfo.push(game.i18n.localize("wod.labels.bonus.frenzybonuschat") + ` ${mod}`);
+        }
+
+        // V20 p. 268: a vampire never rolls more Self-Control dice than blood in the pool.
+        // Applied after all bonuses, to the dice that are actually rolled.
+        if (this.object.type == CONFIG.worldofdarkness.splat.vampire) {
+            const bloodPool = this._getBloodPool();
+
+            if ((bloodPool !== undefined) && (numDices > bloodPool)) {
+                numDices = bloodPool;
+                extrainfo.push(game.i18n.localize("wod.dialog.checkfrenzy.bloodpoollimit") + ` ${numDices}`);
+            }
         }
 
         if (this.object.canRoll) {            

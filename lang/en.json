@@ -2138,7 +2138,8 @@
 				"half": "Half moon",
 				"gibbous": "Gibbous moon",
 				"full": "Full moon",
-				"nomoonphase": "No moon phase selected"
+				"nomoonphase": "No moon phase selected",
+				"bloodpoollimit": "Dice limited by Blood Pool to"
 			},
 			"shapechange": {
 				"headline": "Roll for shapechange",
