@@ -2559,6 +2559,7 @@ export  const updates = async () => {
     let patch720 = false;
     let patch730 = false;
     let patch740 = false;
+    let patch750 = false;
 
     let newfunctions = "";
 
@@ -2587,6 +2588,7 @@ export  const updates = async () => {
         patch720 = game.settings.get('worldofdarkness', 'patch720');
         patch730 = game.settings.get('worldofdarkness', 'patch730');
         patch740 = game.settings.get('worldofdarkness', 'patch740');
+        patch750 = game.settings.get('worldofdarkness', 'patch750');
     } 
     catch (e) {
     }
@@ -2787,6 +2789,27 @@ export  const updates = async () => {
         newfunctions += '<li>[PC Actor] Fixed Blood Pool being displayed in rows of 12 instead of rows of ten when the maximum is above ten. <a href="https://github.com/JohanFalt/Foundry_WoD20/issues/1498">[#1498]</a></li>';
     }
 
+    if (!patch750) {
+        game.settings.set('worldofdarkness', 'patch750', true);
+
+        newfunctions += '<li>The legacy actor sheets are now marked as deprecated in every language, the same way as in English.</li>';
+        newfunctions += '<li>Movement bonuses can now add a flat value, such as +2 Walk, as well as multiply, and can be negative. Walk, Jog and Run never go below zero. <a href="https://github.com/JohanFalt/Foundry_WoD20/issues/1488">[#1488]</a>, <a href="https://github.com/JohanFalt/Foundry_WoD20/pull/1509">[PR #1509]</a></li>';
+        newfunctions += '<li>The wound penalty setting (Game settings -> Rolling dice rules) for damage rolls is now split into one for melee and natural weapons and one for ranged weapons. Existing worlds keep their current choice for both. <a href="https://github.com/JohanFalt/Foundry_WoD20/issues/1173">[#1173]</a>, <a href="https://github.com/JohanFalt/Foundry_WoD20/pull/1510">[PR #1510]</a></li>';        
+        newfunctions += '<li>With the general roller you can set the roll to keep their successes for a single general roll, with a checkbox in the roll dialog. <a href="https://github.com/JohanFalt/Foundry_WoD20/issues/1068">[#1068]</a>, <a href="https://github.com/JohanFalt/Foundry_WoD20/pull/1515">[PR #1515]</a></li>';        
+        newfunctions += '<li>By adding bonus items or adding the bonus on the itemn iself melee or ranged weapons can have their own attack dice and difficulty bonuses. Each one is ticked by default on the weapon, and you can change the tick for a single attack in the attack dialog. <a href="https://github.com/JohanFalt/Foundry_WoD20/issues/575">[#575]</a>, <a href="https://github.com/JohanFalt/Foundry_WoD20/pull/1519">[PR #1519]</a></li>';
+
+        newfunctions += '<li>[PC Actor bug] Fixed the Virtues headline and dots overlapping the headline below them, such as Glory, on actors that show both Virtues and Renown.</li>';
+        newfunctions += '<li>[PC Actor bug] Fixed changing template on an actor that already has one, which did nothing after you confirmed the warning.</li>';
+
+        newfunctions += '<li>[PC Actor] Added a warning when you drop an item, such as a template, on an actor you do not have permission to edit. You need to be the owner of the actor or a GM.</li>';        
+        newfunctions += '<li>[PC Actor] Fixed installing a template by drag and drop, which could leave the actor without its template item. Replacing a template no longer fails, and a missing compendium no longer stops the import. <a href="https://github.com/JohanFalt/Foundry_WoD20/pull/1512">[PR #1512]</a></li>';
+        newfunctions += '<li>[PC Actor] Fixed a custom template\'s Power limit being set to its Ability limit when the template was installed. Existing PCs keep their current values. <a href="https://github.com/JohanFalt/Foundry_WoD20/pull/1513">[PR #1513]</a></li>';
+        newfunctions += '<li>[PC Actor] The attack roll bonus can be edited before rolling damage for single-target attacks, so you can lower the bonus successes used as damage dice. Spray is unchanged. <a href="https://github.com/JohanFalt/Foundry_WoD20/issues/843">[#843]</a>, <a href="https://github.com/JohanFalt/Foundry_WoD20/pull/1511">[PR #1511]</a></li>';
+        
+        newfunctions += '<li>[PC Actor VtM/Legacy VtM] A vampire never rolls more Self-Control dice in a frenzy check than the blood left in the Blood Pool. The chat card shows when the limit applies. <a href="https://github.com/JohanFalt/Foundry_WoD20/issues/1517">[#1517]</a>, <a href="https://github.com/JohanFalt/Foundry_WoD20/pull/1520">[PR #1520]</a></li>';
+        newfunctions += '<li>[PC Actor VtM/Legacy VtM] Vampires, including Kindred of the East, now take half of the bashing damage left after soak, rounded down. The chat card and the health track show the same result. <a href="https://github.com/JohanFalt/Foundry_WoD20/issues/1516">[#1516]</a>, <a href="https://github.com/JohanFalt/Foundry_WoD20/pull/1518">[PR #1518]</a></li>';       
+    }
+
     if (newfunctions == "") {
         newfunctions += 'Issues fixed in version:<br />';   
     }
@@ -2807,22 +2830,7 @@ export  const updates = async () => {
         newfunctions += '<li>[PC Actor VtM] Fixed problem with max value of attribute and ability displays of very low generations.</li>';
     }
 
-    if (_compareVersion(installedVersion, '7.4.1')) {
-        newfunctions += '<li>[PC Actor] Added a warning when you drop an item, such as a template, on an actor you do not have permission to edit. You need to be the owner of the actor or a GM.</li>';
-        newfunctions += '<li>[PC Actor] Fixed changing template on an actor that already has one, which did nothing after you confirmed the warning.</li>';
-        newfunctions += '<li>[PC Actor] Fixed installing a template by drag and drop, which could leave the actor without its template item. Replacing a template no longer fails, and a missing compendium no longer stops the import. <a href="https://github.com/JohanFalt/Foundry_WoD20/pull/1512">[PR #1512]</a></li>';
-        newfunctions += '<li>[PC Actor] Fixed a custom template\'s Power limit being set to its Ability limit when the template was installed. Existing PCs keep their current values. <a href="https://github.com/JohanFalt/Foundry_WoD20/pull/1513">[PR #1513]</a></li>';
-        newfunctions += '<li>[PC Actor] The attack roll bonus can be edited before rolling damage for single-target attacks, so you can lower the bonus successes used as damage dice. Spray is unchanged. <a href="https://github.com/JohanFalt/Foundry_WoD20/issues/843">[#843]</a>, <a href="https://github.com/JohanFalt/Foundry_WoD20/pull/1511">[PR #1511]</a></li>';
-        newfunctions += '<li>[PC Actor VtM/Legacy VtM] Vampires, including Kindred of the East, now take half of the bashing damage left after soak, rounded down. The chat card and the health track show the same result. <a href="https://github.com/JohanFalt/Foundry_WoD20/issues/1516">[#1516]</a>, <a href="https://github.com/JohanFalt/Foundry_WoD20/pull/1518">[PR #1518]</a></li>';
-        newfunctions += '<li>The legacy actor sheets are now marked as deprecated in every language, the same way as in English.</li>';
-        newfunctions += '<li>Movement bonuses can now add a flat value, such as +2 Walk, as well as multiply, and can be negative. Walk, Jog and Run never go below zero. <a href="https://github.com/JohanFalt/Foundry_WoD20/issues/1488">[#1488]</a>, <a href="https://github.com/JohanFalt/Foundry_WoD20/pull/1509">[PR #1509]</a></li>';
-        newfunctions += '<li>The wound penalty setting for damage rolls is now split into one for melee and natural weapons and one for ranged weapons. Existing worlds keep their current choice for both. <a href="https://github.com/JohanFalt/Foundry_WoD20/issues/1173">[#1173]</a>, <a href="https://github.com/JohanFalt/Foundry_WoD20/pull/1510">[PR #1510]</a></li>';        
-        newfunctions += '<li>Ones can be set to keep their successes for a single general roll, with a checkbox in the roll dialog. The world rule for ones is unchanged. <a href="https://github.com/JohanFalt/Foundry_WoD20/issues/1068">[#1068]</a>, <a href="https://github.com/JohanFalt/Foundry_WoD20/pull/1515">[PR #1515]</a></li>';        
-        newfunctions += '<li>Melee and ranged weapons can have their own attack dice and difficulty bonuses. Each one is ticked by default on the weapon, and you can change the tick for a single attack in the attack dialog. <a href="https://github.com/JohanFalt/Foundry_WoD20/issues/575">[#575]</a>, <a href="https://github.com/JohanFalt/Foundry_WoD20/pull/1519">[PR #1519]</a></li>';
-        newfunctions += '<li>Dropping a Bonus onto a weapon now makes it apply to that weapon only, not to every weapon in its category. Bonuses made in 7.4.0 keep their category. <a href="https://github.com/JohanFalt/Foundry_WoD20/pull/1519">[PR #1519]</a></li>';
-        newfunctions += '<li>The attack dialog\'s specialty reduction no longer depends on the order of clicks, and the dice and difficulty preview matches the roll. <a href="https://github.com/JohanFalt/Foundry_WoD20/pull/1519">[PR #1519]</a></li>';
-        newfunctions += '<li>[PC Actor VtM/Legacy VtM] A vampire never rolls more Self-Control dice in a frenzy check than the blood left in the Blood Pool. The chat card shows when the limit applies. <a href="https://github.com/JohanFalt/Foundry_WoD20/issues/1517">[#1517]</a>, <a href="https://github.com/JohanFalt/Foundry_WoD20/pull/1520">[PR #1520]</a></li>';
-    }
+    
 
     game.settings.set('worldofdarkness', 'worldVersion', migrationVersion);
 

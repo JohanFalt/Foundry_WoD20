@@ -1064,6 +1064,7 @@ input.sheet-infoWidth {
 .wod20 .floating-label-group input:focus ~ .floating-label,
 .wod20 .floating-label-group input:disabled ~ .floating-label,
 .wod20 .floating-label-group input:not(:focus):valid ~ .floating-label,
+.wod20 .weapon-bonuslist .floating-label-group input[readonly] ~ .floating-label,
 .wod20 .floating-label-group select:focus ~ .floating-label,
 .wod20 .floating-label-group select:disabled ~ .floating-label,
 .wod20 .floating-label-group select:not(:focus):valid ~ .floating-label {
@@ -1084,6 +1085,14 @@ input.sheet-infoWidth {
 .wod20 .floating-label-group input {
   height: 30px;
   padding-left: 7px;
+}
+
+/* A weapon's own bonus rows: narrower fields so a row fits the default sheet width. */
+.wod20 .weapon-bonuslist input.sheet-infoValues {
+  width: 140px;
+}
+.wod20 .weapon-bonuslist input.sheet-infoValues.smallbox {
+  width: 60px;
 }
 .wod20 .floating-label-group select {
   height: 30px;
@@ -1114,6 +1123,8 @@ input.sheet-infoWidth {
 
 .wod20 .virtue-row {
   line-height: 23px;
+  /* rows only hold floated children; contain them so following blocks (e.g. Renown) start below */
+  display: flow-root;
 }
 
 /* END - General */

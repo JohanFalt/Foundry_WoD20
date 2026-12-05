@@ -23,9 +23,11 @@
         </div>
 
         <div class="dialog-area">
-            <div class="infobox headline splatFont">{{localize "wod.labels.specialty"}}</div>
-            <div class="clearareaBox infobox dialog-checkbox">
-                <div class="pullLeft"><input name="specialty" type="checkbox" {{isChecked object.useSpeciality}} /></div>
+            <div>
+                <label class="dialog-inline-option">
+                    <input name="specialty" type="checkbox" {{isChecked object.useSpeciality}} />
+                    <span>{{localize "wod.labels.specialty"}}</span>
+                </label>
             </div>
             {{> onesPenaltyOption}}
         </div>
