@@ -397,28 +397,7 @@ export class WoDActor extends Actor {
                 }
 
                 if (actorData.system.advantages[key].system.id === "bloodpool") {  
-                    if (actorData.system.bio.splatfields.generation != undefined) {
-                        const bloodpoolMax = this._calculteMaxBlood(actorData.system.bio.splatfields.generation.value - actorData.system.bio.splatfields.generation.mod);
-                        const bloodSpending = this._calculteMaxBloodSpend(actorData.system.bio.splatfields.generation.value - actorData.system.bio.splatfields.generation.mod);
-
-                        if ((adv.system.max != bloodpoolMax) || (adv.system.perturn != bloodSpending)) {
-                            actorData.system.advantages[key].system.max = bloodpoolMax;
-                            actorData.system.advantages[key].system.perturn = bloodSpending;
-
-                            if (actorData.system.advantages[key].system.temporary > bloodpoolMax) {
-                                actorData.system.advantages[key].system.temporary = bloodpoolMax;
-                            }
-
-                            itemList.push({
-                                _id: adv._id,
-                                "system.max": bloodpoolMax,
-                                "system.perturn": bloodSpending,
-                                "system.temporary": actorData.system.advantages[key].system.temporary
-                            });
-                        }  
-                        
-                        
-                    }   
+                    this._applyGenerationToBloodPool(actorData, key, adv, itemList);
                     
                     continue;
                 }
@@ -1120,15 +1099,6 @@ export class WoDActor extends Actor {
     _calculteMaxBlood(selectedGeneration) {
         let bloodpoolMax = 10;
     
-        if (selectedGeneration == 16) {
-            bloodpoolMax = 4;
-        }
-        if (selectedGeneration == 15) {
-            bloodpoolMax = 6;
-        }
-        if (selectedGeneration == 14) {
-            bloodpoolMax = 8;
-        }
         if (selectedGeneration == 12) {
             bloodpoolMax = 11;
         }
@@ -1158,6 +1128,84 @@ export class WoDActor extends Actor {
         }
     
         return bloodpoolMax;
+    }
+
+    /**
+     * PC: blood pool max and blood per turn follow the effective generation (value - mod).
+     * The current blood is only lowered when it is above the new max, so raising the
+     * max (e.g. 14th generation 8 -> 10) keeps the blood the character already has.
+     */
+    _applyGenerationToBloodPool(actorData, key, adv, itemList) {
+        if (actorData.system.bio.splatfields.generation == undefined) {
+            return;
+        }
+
+        const generation = actorData.system.bio.splatfields.generation.value - actorData.system.bio.splatfields.generation.mod;
+        const bloodpoolMax = this._calculteMaxBlood(generation);
+        const bloodSpending = this._calculteMaxBloodSpend(generation);
+
+        if ((adv.system.max != bloodpoolMax) || (adv.system.perturn != bloodSpending)) {
+            actorData.system.advantages[key].system.max = bloodpoolMax;
+            actorData.system.advantages[key].system.perturn = bloodSpending;
+
+            if (actorData.system.advantages[key].system.temporary > bloodpoolMax) {
+                actorData.system.advantages[key].system.temporary = bloodpoolMax;
+            }
+
+            itemList.push({
+                _id: adv._id,
+                "system.max": bloodpoolMax,
+                "system.perturn": bloodSpending,
+                "system.temporary": actorData.system.advantages[key].system.temporary
+            });
+        }
+    }
+
+    /**
+     * Flaws 14th, 15th and 16th Generation (V20 p. 481; Beckett's Jyhad Diary p. 143): the pool
+     * still holds 10 blood points, but at most 8 / 6 / 4 of them may be spent on healing,
+     * Disciplines and raising Attributes. The rest still pays for rising each night (1 point).
+     * Only the 14th generation may also spend it on ghouls and blood bonds; the 15th and 16th
+     * generation Flaws rule both out. Returns 0 when no such limit applies.
+     */
+    _calculteBloodUseLimit(selectedGeneration) {
+        if (selectedGeneration == 16) {
+            return 4;
+        }
+        if (selectedGeneration == 15) {
+            return 6;
+        }
+        if (selectedGeneration == 14) {
+            return 8;
+        }
+
+        return 0;
+    }
+
+    /**
+     * Blood use limit at a full pool for this actor's effective generation, or 0.
+     * PC reads the generation splat field, the legacy Vampire sheet system.generation.
+     */
+    GetBloodUseLimit() {
+        let generation;
+
+        if (this.type == "PC") {
+            const field = this.system?.bio?.splatfields?.generation;
+
+            if (field == undefined) {
+                return 0;
+            }
+
+            generation = Number(field.value) - (Number(field.mod) || 0);
+        }
+        else if (this.type == CONFIG.worldofdarkness.sheettype.vampire) {
+            generation = Number(this.system?.generation) - (Number(this.system?.generationmod) || 0);
+        }
+        else {
+            return 0;
+        }
+
+        return this._calculteBloodUseLimit(generation);
     }
 
     _calculteMaxBloodSpend(selectedGeneration) {

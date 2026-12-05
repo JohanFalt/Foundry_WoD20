@@ -24,6 +24,7 @@ export default class VampireActorSheet extends MortalActorSheet {
 		}
 
 		const data = await super.getData();
+		data.bloodUseLimit = this.actor.GetBloodUseLimit?.() ?? 0;
 
 		// if (data.actor.type == CONFIG.worldofdarkness.sheettype.vampire) {
 		// 	console.log(`${data.actor.name} - (${CONFIG.worldofdarkness.sheettype.vampire})`);

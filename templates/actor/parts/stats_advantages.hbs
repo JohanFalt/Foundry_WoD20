@@ -23,6 +23,9 @@
 
 			{{#if (eq advantage.system.id "bloodpool")}}
 				<div class="information-area centerText">{{localize "wod.advantages.perturn"}}: {{advantage.system.perturn}}</div>
+				{{#if ../bloodUseLimit}}
+					<div class="information-area centerText">{{localize "wod.advantages.bloodpooluselimit"}}: {{../bloodUseLimit}}</div>
+				{{/if}}
 			{{/if}}
 			{{#if (eq advantage.system.id "essencepool")}}
 				<div class="information-area centerText">{{localize "wod.advantages.essenceperturn"}}: {{advantage.system.perturn}}</div>
