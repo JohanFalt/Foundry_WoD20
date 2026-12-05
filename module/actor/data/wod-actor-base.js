@@ -1162,9 +1162,11 @@ export class WoDActor extends Actor {
     }
 
     /**
-     * V20 Flaws 14th, 15th and 16th Generation: the pool still holds 10 blood points, but at most
-     * 8 / 6 / 4 of them may be spent on healing, Disciplines and raising Attributes. The rest is
-     * still used for waking, ghouls and blood bonds. Returns 0 when no such limit applies.
+     * Flaws 14th, 15th and 16th Generation (V20 p. 481; Beckett's Jyhad Diary p. 143): the pool
+     * still holds 10 blood points, but at most 8 / 6 / 4 of them may be spent on healing,
+     * Disciplines and raising Attributes. The rest still pays for rising each night (1 point).
+     * Only the 14th generation may also spend it on ghouls and blood bonds; the 15th and 16th
+     * generation Flaws rule both out. Returns 0 when no such limit applies.
      */
     _calculteBloodUseLimit(selectedGeneration) {
         if (selectedGeneration == 16) {
