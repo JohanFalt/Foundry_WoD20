@@ -1594,7 +1594,7 @@
 				"initbonus": "Bonus de iniciativa",
 				"initbonushint": "Este modificador añade su valor a la puntuación de iniciativa.",
 				"movebonus": "Modificador al movimiento",
-				"movebonushint": "Los modificadores fijos se suman a la velocidad elegida después de aplicar los multiplicadores.",
+				"movebonushint": "Los modificadores fijos se suman a la velocidad elegida antes de aplicar los multiplicadores.",
 				"flatmovement": "Modificador fijo de movimiento",
 				"invalidmovementvalue": "\"{value}\" no es un valor de movimiento válido. Usa un número como 2, -2 o 0.5; se conservó el valor anterior.",
 				"multiplier": "Multiplicador de movimiento",
