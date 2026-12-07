@@ -38,9 +38,16 @@ function buildViewModel(item, state, attackResult = null) {
 
     if (state === "damage") {
         const damageType = damage.type ?? "";
-        const extraSuccesses = attackResult != null ? (attackResult.extraSuccesses ?? 0) : 0;
         const numberoftargets = attackResult != null ? (attackResult.numberoftargets ?? 1) : 1;
         const modename = attackResult != null ? (attackResult.modename ?? "single") : "single";
+        let extraSuccesses = attackResult != null ? (attackResult.extraSuccesses ?? 0) : 0;
+        // V20 p. 278 (Strafing): with one target, only half the attack successes apply, and the
+        // successes assigned to a target add to its damage pool. Odd totals round down (house choice,
+        // the book gives no direction). The attack result is not changed.
+        if (modename === "spray" && numberoftargets <= 1 && extraSuccesses > 0) {
+            const successes = (parseInt(extraSuccesses, 10) || 0) + 1;
+            extraSuccesses = Math.floor(successes / 2);
+        }
         // Only single-target attacks may lower the attack roll bonus; spray keeps the 7.4.0 rules.
         const maxExtraSuccesses = modename !== "spray" ? Math.max(0, parseInt(extraSuccesses, 10) || 0) : 0;
 
