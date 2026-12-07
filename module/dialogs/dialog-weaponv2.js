@@ -760,7 +760,11 @@ export class DialogWeaponV2 extends HandlebarsApplicationMixin(ApplicationV2) {
             console.error("Error consuming ammo:", err);
         }
 
-        if (numberOfSuccesses > 0 && damageRollable) {
+        // V20 p. 278 (Strafing): one target gets half the successes, rounded down, so a single success misses.
+        const sprayAtOneTarget = o.modename === "spray" && o.numberoftargets <= 1;
+        const hits = sprayAtOneTarget ? Math.floor(numberOfSuccesses / 2) > 0 : numberOfSuccesses > 0;
+
+        if (hits && damageRollable) {
             this.weaponState = "damage";
             this.attackResult = {
                 extraSuccesses: CONFIG.worldofdarkness.successesToDamageRolls ? numberOfSuccesses - 1 : 0,

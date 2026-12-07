@@ -55,7 +55,7 @@ test("spray at one target: 6 successes put 3 on the target, so an assault rifle 
 });
 
 test("spray at one target adds half the successes, odd totals rounded down (5 -> 2, 7 -> 3)", async () => {
-    for (const [successes, expected] of [[1, 4], [2, 5], [3, 5], [4, 6], [5, 6], [6, 7], [7, 7], [10, 9]]) {
+    for (const [successes, expected] of [[2, 5], [3, 5], [4, 6], [5, 6], [6, 7], [7, 7], [10, 9]]) {
         const { pool } = await sprayAtOneTarget(successes);
         assert.deepEqual(pool, [expected], `${successes} successes`);
     }
@@ -85,5 +85,40 @@ test("other modes and spray at several targets keep their successes", async () =
         const { actor, item } = sprayDialog();
         const dialog = new DialogWeaponV2(actor, item, "damage", { extraSuccesses: 6, numberoftargets: targets, modename });
         assert.equal(dialog.object.extraSuccesses, 6, `${modename}, ${targets} targets`);
+    }
+});
+
+// Assault rifle (damage 7), "Successes add to damage" on.
+test("spray at one target with 1 success: the target gets 0, only the attack roll is posted, no damage dialog", async () => {
+    const env = installFoundryEnv({ config: { successesToDamageRolls: true } });
+    installScriptedRoll([9, ...Array(9).fill(2), ...Array(20).fill(7)]);
+    const dialog = sprayDialog(7);
+    let closed = 0;
+    dialog.close = () => { closed++; };
+    actions.setMode.call(dialog, null, { value: "spray" });
+    actions.setNumberTargets.call(dialog, null, { value: "1" });
+    await actions.roll.call(dialog);
+    assert.equal(env.renderedTemplates.length, 1);
+    assert.equal(sizes(env).length, 1);
+    assert.equal(dialog.weaponState, "attack");
+    assert.equal(dialog.attackResult, null);
+    assert.equal(closed, 1);
+});
+
+test("spray at one target with 2 successes: the target gets 1, the dialog shows +1 and damage rolls 8 dice", async () => {
+    const { shown, pool } = await sprayAtOneTarget(2, 7);
+    assert.equal(shown, 1);
+    assert.deepEqual(pool, [8]);
+});
+
+test("a single success still hits in single mode and with spray at several targets", async () => {
+    for (const [mode, targets] of [["burst", 1], ["fullauto", 1], ["spray", 2]]) {
+        installFoundryEnv({ config: { successesToDamageRolls: true } });
+        installScriptedRoll([9, ...Array(13).fill(2)]);
+        const dialog = sprayDialog(7);
+        actions.setMode.call(dialog, null, { value: mode });
+        actions.setNumberTargets.call(dialog, null, { value: String(targets) });
+        await actions.roll.call(dialog);
+        assert.equal(dialog.weaponState, "damage", `${mode}, ${targets} targets`);
     }
 });
