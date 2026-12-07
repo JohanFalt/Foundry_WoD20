@@ -1959,6 +1959,7 @@
 				"warning": "Warning!",
 				"warningtext": "If you change Template all settings and alterations you have made be reset according to the new Template added",
 				"splatinstalled": "Template '{1}' added to '{2}'.",
+				"splatinvalidability": "Template '{splat}' wurde nicht hinzugefügt: Die Fähigkeit '{ability}' ({uuid}) hat keine gespeicherten Daten und ihr Quell-Item wurde nicht gefunden. Der Charakter wurde nicht verändert. Korrigiere oder entferne diese Fähigkeit im Template und versuche es erneut.",
 				"nopermission": "Du hast keine Berechtigung, Gegenstände zu '{actor}' hinzuzufügen. Du musst Besitzer des Charakters oder SL sein.",
 				"bonusweapontype": "Eine Waffe akzeptiert nur Boni für Angriffswürfel und Angriffsschwierigkeit.",
 				"bonusweaponmismatch": "Dieser Bonus ist für einen anderen Waffentyp eingestellt."

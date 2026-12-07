@@ -1959,6 +1959,7 @@
 				"warning": "Warning!",
 				"warningtext": "If you change Template all settings and alterations you have made be reset according to the new Template added",
 				"splatinstalled": "Template '{1}' added to '{2}'.",
+				"splatinvalidability": "Il template '{splat}' non è stato aggiunto: l'abilità '{ability}' ({uuid}) non ha dati salvati e il suo oggetto di origine non è stato trovato. Il personaggio non è stato modificato. Correggi o rimuovi quell'abilità nel template e riprova.",
 				"nopermission": "Non hai il permesso di aggiungere oggetti a '{actor}'. Devi essere il proprietario del personaggio o un DM.",
 				"bonusweapontype": "Un'arma accetta solo bonus ai dadi d'attacco e alla difficoltà d'attacco.",
 				"bonusweaponmismatch": "Questo bonus è impostato per un tipo di arma diverso."
