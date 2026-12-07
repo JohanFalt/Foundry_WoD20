@@ -116,9 +116,10 @@ test("direct damage and worlds with attack carry-over disabled have no bonus to 
 
 // Expected pools follow the 7.4.0 spray rule (one success per extra target hit, the rest spread round-robin).
 // The same cases pass unchanged against the 7.4.0 dialog code.
+// Spray at one target halves the successes and is covered in weapon-spray-single-target.test.mjs.
 test("spray offers no field and rolls exactly as in 7.4.0, even if a bonus field were submitted", async () => {
     for (const [earned, targets, expected] of [
-        [4, 3, [5, 5, 4]], [1, 3, [4, 4]], [0, 3, [4]], [6, 2, [7, 6]], [3, 1, [7]]
+        [4, 3, [5, 5, 4]], [1, 3, [4, 4]], [0, 3, [4]], [6, 2, [7, 6]]
     ]) {
         const env = installFoundryEnv();
         installScriptedRoll(Array(30).fill(7));
