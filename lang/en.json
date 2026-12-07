@@ -1613,6 +1613,9 @@
 			"bonus": {
 				"headline": "Bonus",
 				"attributebonus": "Attribute bonus",
+				"allphysical": "All Physical",
+				"allsocial": "All Social",
+				"allmental": "All Mental",
 				"attributebonushint": "This bonus adds/subtracts a value to the selected attribute itself altering the total value by the selected amount. Can go beyond the max rating of the attribute.",
 				"attributedicebonus": "Attribute dice bonus",
 				"attributebonusdicehint": "This bonus adds/subtracts a value to the selected attribute itself altering the total value of dices used when the attribute is used. Can go beyond the max rating of the attribute.",

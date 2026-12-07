@@ -1574,6 +1574,9 @@
 			"bonus": {
 				"headline": "Bonus",
 				"attributebonus": "Bonus d'Attribut",
+				"allphysical": "Tous les Physiques",
+				"allsocial": "Tous les Sociaux",
+				"allmental": "Tous les Mentaux",
 				"attributebonushint": "Ce bonus ajoute/soustrait une valeur à l'Attribut sélectionné, modifiant la valeur totale du montant sélectionné. Il peut aller au-delà de la valeur maximale de l'Attribut.",
 				"attributedicebonus": "Dé bonus d'Attribut",
 				"attributebonusdicehint": "Ce bonus ajoute/soustrait une valeur à l'Attribut sélectionné, ce qui modifie la valeur totale des dés utilisés lorsque l'Attribut est utilisé. Il peut aller au-delà de la valeur maximale de l'Attribut.",

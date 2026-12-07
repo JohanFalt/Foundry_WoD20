@@ -1574,6 +1574,9 @@
 			"bonus": {
 				"headline": "Bonus",
 				"attributebonus": "Attributs bonus",
+				"allphysical": "Alle körperlichen",
+				"allsocial": "Alle gesellschaftlichen",
+				"allmental": "Alle geistigen",
 				"attributebonushint": "Dieser Bonus addiert/subtrahiert einen Wert zum ausgewählten Attribut selbst und verändert den Gesamtwert um den ausgewählten Betrag. Er kann über die maximale Stufe des Attributs hinausgehen.",
 				"attributedicebonus": "Attribut Würfel bonus",
 				"attributebonusdicehint": "Dieser Bonus addiert/subtrahiert einen Wert zum ausgewählten Attribut selbst und verändert den Gesamtwert der Würfel, die verwendet werden, wenn das Attribut eingesetzt wird. Er kann über den Maximalwert des Attributs hinausgehen.",

@@ -1574,6 +1574,9 @@
 			"bonus": {
 				"headline": "Bônus",
 				"attributebonus": "Bônus de Atributo",
+				"allphysical": "Todos os Físicos",
+				"allsocial": "Todos os Sociais",
+				"allmental": "Todos os Mentais",
 				"attributebonushint": "Este bônus adiciona/subtrai um valor ao atributo selecionado, alterando o valor total pelo valor selecionado. Pode ir além da classificação máxima do atributo.",
 				"attributedicebonus": "Bônus de dado de Atributo",
 				"attributebonusdicehint": "Este bônus adiciona/subtrai um valor ao atributo selecionado, alterando o valor total de dados usados quando o atributo é usado. Pode ir além da classificação máxima do atributo.",

@@ -111,6 +111,11 @@
 									<button class="button fullSplatColor pointer dialog-attribute-button actionbutton {{#if (eq ../object.bonus.settingtype key)}}active{{/if}}" data-source="settingtype" data-value="{{key}}">{{localize attribute}}</button>
 								{{/each}}
 							{{/if}}
+							{{#if (eq object.bonus.type "attribute_buff")}}
+								{{#each config.attributeCategoryBonus as |category key|}}
+									<button class="button fullSplatColor pointer dialog-attribute-button actionbutton {{#if (eq ../object.bonus.settingtype key)}}active{{/if}}" data-source="settingtype" data-value="{{key}}">{{localize category.label}}</button>
+								{{/each}}
+							{{/if}}
 						</div>
 					{{/if}}
 

@@ -1157,6 +1157,11 @@ export const registerHandlebarsHelpers = function () {
 			"resolve": "wod.attributes.resolve"
 		};
 
+		const category = CONFIG.worldofdarkness.attributeCategoryBonus?.[attributeName];
+		if (category) {
+			return category.label;
+		}
+
 		return shortNameMap[attributeName?.toLowerCase()] || attributeName;
 	});
 
@@ -1672,6 +1677,11 @@ export const registerHandlebarsHelpers = function () {
 		// A weapon's own attack bonus (BonusHelper.WEAPON_LOCAL_SETTING).
 		if (attribute === "weapon_local") {
 			return "wod.labels.bonus.thisweapon";
+		}
+
+		// An attribute buff for a whole category (all_physical, all_social, all_mental).
+		if (CONFIG.worldofdarkness.attributeCategoryBonus?.[attribute]) {
+			return CONFIG.worldofdarkness.attributeCategoryBonus[attribute].label;
 		}
 
 		if (CONFIG.worldofdarkness.attributeSettings == "5th") {

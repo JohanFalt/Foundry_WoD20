@@ -556,6 +556,22 @@ export default class BonusHelper {
     } 
     
     /**
+     * Whether an attribute buff with this settingtype counts for the attribute:
+     * the attribute itself, or a category (all_physical, all_social, all_mental) that holds it.
+     * @param {string} settingtype - The settingtype stored on the bonus
+     * @param {string} attribute - The attribute key, e.g. "dexterity"
+     * @returns {boolean}
+     */
+    static attributeBuffMatches(settingtype, attribute) {
+        if (settingtype == attribute) {
+            return true;
+        }
+
+        const category = CONFIG.worldofdarkness.attributeCategoryBonus?.[settingtype];
+        return Array.isArray(category?.attributes) && category.attributes.includes(attribute);
+    }
+
+    /**
      * Checks if an actor has an active attribute buff bonus for a specific attribute
      * @param {Object} actor - The actor to check
      * @param {string} attribute - The attribute to check
@@ -567,7 +583,7 @@ export default class BonusHelper {
         }
 
         for (const i of actor.items) {
-			if ((i.type == "Bonus") && (i.system.isactive) && (i.system.type == "attribute_buff") && (i.system.settingtype == attribute)) {
+			if ((i.type == "Bonus") && (i.system.isactive) && (i.system.type == "attribute_buff") && this.attributeBuffMatches(i.system.settingtype, attribute)) {
 				return true;
 			}
 
@@ -577,7 +593,7 @@ export default class BonusHelper {
 
             if (i.system.bonuslist.length > 0) {
 				for (let x = 0; x <= i.system.bonuslist.length - 1; x++) {
-                    if ((i.system.bonuslist[x].type == "attribute_buff") && (i.system.bonuslist[x].isactive) && (i.system.bonuslist[x].settingtype == attribute)) {
+                    if ((i.system.bonuslist[x].type == "attribute_buff") && (i.system.bonuslist[x].isactive) && this.attributeBuffMatches(i.system.bonuslist[x].settingtype, attribute)) {
                         return true;
                     }
 				}
@@ -1104,7 +1120,7 @@ export default class BonusHelper {
         let bonus = 0;
 
         for (const i of actor.items) {
-			if ((i.type == "Bonus") && (i.system.isactive) && (i.system.type == "attribute_buff") && (i.system.settingtype == attribute)) {
+			if ((i.type == "Bonus") && (i.system.isactive) && (i.system.type == "attribute_buff") && this.attributeBuffMatches(i.system.settingtype, attribute)) {
 				bonus += parseInt(i.system.value);
 			}
 
@@ -1114,7 +1130,7 @@ export default class BonusHelper {
 
             if (i.system.bonuslist.length > 0) {
 				for (let x = 0; x <= i.system.bonuslist.length - 1; x++) {
-                    if ((i.system.bonuslist[x].type == "attribute_buff") && (i.system.bonuslist[x].isactive) && (i.system.bonuslist[x].settingtype == attribute)) {
+                    if ((i.system.bonuslist[x].type == "attribute_buff") && (i.system.bonuslist[x].isactive) && this.attributeBuffMatches(i.system.bonuslist[x].settingtype, attribute)) {
                         bonus += parseInt(i.system.bonuslist[x].value);
                     }
 				}

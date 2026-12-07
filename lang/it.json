@@ -1574,6 +1574,9 @@
 			"bonus": {
 				"headline": "Bonus",
 				"attributebonus": "Bonus Attributi",
+				"allphysical": "Tutti i Fisici",
+				"allsocial": "Tutti i Sociali",
+				"allmental": "Tutti i Mentali",
 				"attributebonushint": "Questo bonus aggiunge o sottrae un valore all'Attributo selezionato, alterando il suo valore della quantità selezionata. Può andare oltre il punteggio massimo dell'Attributo.",
 				"attributedicebonus": "Bonus dadi Attributi",
 				"attributebonusdicehint": "Questo bunos aggiunge o sottrae un valore all'Attributo selezionato, alterando il numero totale di dadi usati selezionando l'abilità. Può andare oltre il punteggio massimo dell'Attributo.",
