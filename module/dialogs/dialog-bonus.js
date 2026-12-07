@@ -1,4 +1,5 @@
 import SelectHelper from "../scripts/select-helpers.js"
+import { needsSingleAttribute } from "../scripts/attribute-category.js";
 import { normalizeMovementInput, parseMovementInput } from "../scripts/movement-input.js";
 
 export class Bonus {
@@ -68,6 +69,7 @@ export class DialogBonus extends FormApplication {
         }
         // Older entries with a weapon category keep their category buttons and keep counting for the whole category.
         data.object.isWeaponLocal = !!weaponLocal && (this.object.bonus.settingtype === weaponLocal.setting);
+        data.object.needsSingleAttribute = needsSingleAttribute(this.object.bonus.type, this.object.bonus.settingtype);
 
         return data;
     }
@@ -263,6 +265,12 @@ export class DialogBonus extends FormApplication {
                 }
             }
         }		
+
+        // A category target only works with the plain attribute bonus; another attribute type needs one Attribute.
+        if (needsSingleAttribute(this.object.bonus.type, this.object.bonus.settingtype)) {
+            ui.notifications.warn(game.i18n.localize("wod.labels.bonus.chooseattribute"));
+            return;
+        }
 
         const bonuslist = foundry.utils.duplicate(this.object.item.system.bonuslist);
 

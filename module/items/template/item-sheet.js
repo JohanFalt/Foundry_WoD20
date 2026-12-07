@@ -3,6 +3,7 @@ import BonusHelper from "../../scripts/bonus-helpers.js"
 import SelectHelper from "../../scripts/select-helpers.js"
 import { calculateTotals } from "../../scripts/totals.js";
 import { normalizeMovementInput, parseMovementInput } from "../../scripts/movement-input.js";
+import { needsSingleAttribute } from "../../scripts/attribute-category.js";
 
 export default class WoDItemSheet extends foundry.appv1.sheets.ItemSheet {
 	
@@ -310,6 +311,23 @@ export default class WoDItemSheet extends foundry.appv1.sheets.ItemSheet {
 		}
 
 		this.render();
+	}
+
+	/** @override */
+	async _updateObject(event, formData) {
+		// A category target only works with the plain attribute bonus. After a change to another
+		// attribute type the target is cleared, so a specific Attribute has to be chosen.
+		if (this.item.type === "Bonus") {
+			const type = formData["system.type"] ?? this.item.system.type;
+			const settingtype = formData["system.settingtype"] ?? this.item.system.settingtype;
+
+			if (needsSingleAttribute(type, settingtype)) {
+				formData["system.settingtype"] = "";
+				ui.notifications.warn(game.i18n.localize("wod.labels.bonus.chooseattribute"));
+			}
+		}
+
+		return super._updateObject(event, formData);
 	}
 
 	async _onToggleLocked(event) {

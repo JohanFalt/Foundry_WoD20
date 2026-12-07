@@ -1142,6 +1142,15 @@ export const registerHandlebarsHelpers = function () {
 	 * @param attributeName - the attribute name (e.g. "strength", "dexterity")
 	 * @return {String} - the full localization key (e.g. "wod.attributes.short.str") or full attribute name if no mapping
 	 */
+	/**
+	 * Label for a bonus target in a bonus list: the localization key of an Attribute category, otherwise the stored value.
+	 * @param settingtype - the settingtype stored on the bonus
+	 * @return {String}
+	 */
+	Handlebars.registerHelper("bonusSettingLabel", function (settingtype) {
+		return CONFIG.worldofdarkness.attributeCategoryBonus?.[settingtype]?.label ?? settingtype;
+	});
+
 	Handlebars.registerHelper("getAttributeShortKey", function (attributeName) {
 		const shortNameMap = {
 			"strength": "wod.attributes.short.str",
