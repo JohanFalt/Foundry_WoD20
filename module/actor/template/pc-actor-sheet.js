@@ -1,3 +1,4 @@
+import { dataability } from "../../../assets/data/sheet/ability.js";
 import ActionHelper from "../../scripts/action-helpers.js";
 import BonusHelper from "../../scripts/bonus-helpers.js";
 import DropHelper from "../../scripts/drop-helpers.js";
@@ -376,6 +377,10 @@ export default class PCActorSheet extends HandlebarsApplicationMixin(foundry.app
 		if (this.locked && !isAllowedWhileLocked) {
 			ui.notifications.warn(game.i18n.localize("wod.system.sheetlocked"));
 			return;
+		}
+
+		if (target.name === "system.settings.abilities.printedorder") {
+			return this.actor.update({ [target.name]: target.checked });
 		}
 
 		// is an item
@@ -1102,6 +1107,60 @@ export const prepareBioContext = async function (context, actor) {
   	return context;
 }
 
+function printedAbilityLayout(actor) {
+	const { settings } = actor.system;
+	const sheet = getSplat(actor);
+	let era = (settings.era || "modern").replace(/^wod\.era\./, "");
+	if (sheet === "demon" && era === "modern" && game.settings.get("worldofdarkness", "demonSystemSettings") === "20th") {
+		era = "modern20";
+	}
+	const layout = dataability[settings.variant]?.[era] ?? dataability[sheet]?.[era] ??
+		dataability[settings.splat]?.[era] ?? dataability[settings.game]?.[era] ?? {};
+	if (layout === dataability.werewolf.modern && game.i18n.lang === "en") {
+		// The English W20 sheet prints Leadership immediately before Intimidation.
+		const talents = layout.talents.filter(id => id !== "leadership");
+		talents.splice(talents.indexOf("intimidation"), 0, "leadership");
+		return { ...layout, talents };
+	}
+	return layout;
+}
+
+function sortPrintedAbilities(items, reference) {
+	const order = [...reference];
+	const rows = items.map(item => {
+		const { id, label, settings } = item.system;
+		const key = id || label?.replace(/^wod\.abilities\./, "") || item.name || item._id;
+		// Historical and variant compendiums include standard abilities missing from the reference lists.
+		const stock = label?.startsWith("wod.abilities.") ||
+			/^Compendium\.worldofdarkness\.ability(talent|skill|knowledge)\.Item\./.test(settings?.itemuuid);
+		if (stock && !order.includes(key)) {
+			const next = order.findIndex(other => key.localeCompare(other, "en") < 0);
+			order.splice(next < 0 ? order.length : next, 0, key);
+		}
+		return { item, key };
+	});
+	const ranks = new Map(order.map((key, index) => [key, index]));
+	rows.sort((a, b) => {
+		const byRank = (ranks.get(a.key) ?? order.length) - (ranks.get(b.key) ?? order.length);
+		return byRank || a.key.localeCompare(b.key, "en") || a.item._id.localeCompare(b.item._id, "en");
+	});
+	return rows.map(row => row.item);
+}
+
+function prepareSheetAbilities(actor, visibleOnly) {
+	const layout = actor.system.settings.abilities?.printedorder ? printedAbilityLayout(actor) : null;
+	const groups = {};
+	for (const [group, type] of Object.entries({ talents: "talent", skills: "skill", knowledges: "knowledge" })) {
+		const items = actor.items
+			.filter(item => item.type === "Ability" && item.system.type === `wod.abilities.${type}` && (!visibleOnly || item.system.settings.isvisible))
+			.map(item => ({ _id: item._id, ...item }));
+		groups[group] = layout
+			? sortPrintedAbilities(items, layout[group] ?? [])
+			: items.sort((a, b) => game.i18n.localize(a.system.label).localeCompare(game.i18n.localize(b.system.label)));
+	}
+	return groups;
+}
+
 export const prepareStatContext = async function (context, actor) {
   	context.tab = context.tabs.stats;
 	context.isshadowvariant = actor.system.settings.variant === "shadow";
@@ -1132,23 +1191,7 @@ export const prepareStatContext = async function (context, actor) {
 		return context;
 	}
 
-	context.talents = actor.items
-								.filter(item => item.type === "Ability" && item.system.type === 'wod.abilities.talent' && item.system.settings.isvisible)
-								.map(item => ({ _id: item._id, ...item }));
-
-	context.talents = context.talents.sort((a, b) => game.i18n.localize(a.system.label).localeCompare(game.i18n.localize(b.system.label)));
-
-	context.skills = actor.items
-								.filter(item => item.type === "Ability" && item.system.type === 'wod.abilities.skill' && item.system.settings.isvisible)
-								.map(item => ({ _id: item._id, ...item }));
-
-	context.skills = context.skills.sort((a, b) => game.i18n.localize(a.system.label).localeCompare(game.i18n.localize(b.system.label)));
-
-	context.knowledges = actor.items
-								.filter(item => item.type === "Ability" && item.system.type === 'wod.abilities.knowledge' && item.system.settings.isvisible)
-								.map(item => ({ _id: item._id, ...item }));
-
-	context.knowledges = context.knowledges.sort((a, b) => game.i18n.localize(a.system.label).localeCompare(game.i18n.localize(b.system.label)));
+	Object.assign(context, prepareSheetAbilities(actor, true));
 
 	context.advantages 	= actor.items
 								.filter(item => item.type === "Advantage" && item.system.group === '' && item.system.settings.isvisible)
@@ -1494,23 +1537,7 @@ export const prepareSettingsContext = async function (context, actor) {
 
 
 	// Abilities
-	context.talents = actor.items
-								.filter(item => item.type === "Ability" && item.system.type === 'wod.abilities.talent')
-								.map(item => ({ _id: item._id, ...item }));
-
-	context.talents = context.talents.sort((a, b) => game.i18n.localize(a.system.label).localeCompare(game.i18n.localize(b.system.label)));
-
-	context.skills = actor.items
-								.filter(item => item.type === "Ability" && item.system.type === 'wod.abilities.skill')
-								.map(item => ({ _id: item._id, ...item }));
-
-	context.skills = context.skills.sort((a, b) => game.i18n.localize(a.system.label).localeCompare(game.i18n.localize(b.system.label)));
-
-	context.knowledges = actor.items
-								.filter(item => item.type === "Ability" && item.system.type === 'wod.abilities.knowledge')
-								.map(item => ({ _id: item._id, ...item }));
-
-	context.knowledges = context.knowledges.sort((a, b) => game.i18n.localize(a.system.label).localeCompare(game.i18n.localize(b.system.label)));
+	Object.assign(context, prepareSheetAbilities(actor, false));
 
 	// Advantages
 	context.advantages 	= actor.items

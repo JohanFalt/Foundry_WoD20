@@ -1549,6 +1549,7 @@
 				"dicehint": "This settings able you to override the sheet's dice color.",
 				"secondaryabilities": "Secondary Abilities",
 				"attributesmaxrating": "Max rating on Attributes",
+				"printedabilityorder": "Use printed sheet order",
 				"abilitiesmaxrating": "Max rating on Abilities",
 				"hasdisciplines": "Has disciplines and rituals",
 				"hasgifts": "Has gifts and rites",
