@@ -1965,6 +1965,7 @@
 				"warning": "Warning!",
 				"warningtext": "If you change Template all settings and alterations you have made be reset according to the new Template added",
 				"splatinstalled": "Template '{1}' added to '{2}'.",
+				"splatinvalidability": "Шаблон '{splat}' не додано: здібність '{ability}' ({uuid}) не має збережених даних, а її вихідний предмет не знайдено. Персонажа не змінено. Виправте або видаліть цю здібність у шаблоні та спробуйте ще раз.",
 				"nopermission": "У вас немає дозволу додавати предмети до '{actor}'. Потрібно бути власником персонажа або ГМ.",
 				"bonusweapontype": "Зброя приймає лише бонуси до кубиків атаки та складності атаки.",
 				"bonusweaponmismatch": "Цей бонус призначено для іншого типу зброї."

@@ -567,6 +567,14 @@ export default class DropHelper {
     static async DropSplatToActor(actor, droppedItem) {
         // TODO: Do you want to clear or merge (e.g goes from mortal to vampire)
 
+        // Build every Item the Splat will create before anything on the actor changes,
+        // so a Splat that cannot be imported leaves the actor as it was.
+        const imported = await this.PrepareSplatImport(actor, droppedItem);
+
+        if (imported === false) {
+            return false;
+        }
+
         // remove all old splat items if any
         if (this.HasInstalledSplat(actor)) {
             const performDelete = await new Promise((resolve) => {
@@ -650,38 +658,10 @@ export default class DropHelper {
         }
 
         // Collect all items to create in one array, then create them all at once
-        const itemlistData = [];
+        const itemlistData = [...imported.abilities, ...imported.advantages, ...imported.features, ...imported.powers];
         let actorData = foundry.utils.duplicate(actor);
 
-        // Import abilities
-        const abilities = droppedItem.system.abilities;
-
-        for (const obj in abilities) {
-            const abilityData = await this.ImportAbility(actor, abilities[obj]);
-
-            if (abilityData === false) {
-                continue;
-            }
-
-            itemlistData.push(abilityData);
-        }
-
-        // Import advantages
-        const advantages = droppedItem.system.advantages;
-
-        for (const obj in advantages) {
-            const advantageData = await this.ImportAdvantage(actor, advantages[obj]);
-
-            if (advantageData === false) {
-                continue;
-            }
-
-            if ((advantageData.system.settings.useroll) && (advantageData.system.settings.usepermanent) && (!advantageData.system.settings.usetemporary))   {
-                advantageData.system.roll = advantageData.system.permanent;
-            }
-
-            itemlistData.push(advantageData);
-            
+        for (const advantageData of imported.advantages) {
             if (advantageData.system.id == "willpower") {
                 actorData.system.settings.haswillpower = true;
             }
@@ -698,69 +678,9 @@ export default class DropHelper {
                 actorData.system.settings.hasquintessence = true;
             }
         }
-        
-        // Import features
-        const features = droppedItem.system.features;
 
-        // Convert to array and find first shapeform in one pass
-        const featuresArray = Object.keys(features).map(key => ({
-            key,
-            feature: features[key],
-            order: features[key].system?.type === "wod.types.shapeform" 
-                ? Number(features[key].system?.order || 0) 
-                : Infinity
-        }));
-
-        // Find first shapeform (lowest order)
-        const firstShapeform = featuresArray
-            .filter(f => f.feature.system?.type === "wod.types.shapeform")
-            .sort((a, b) => a.order - b.order)[0];
-
-        // Import all features in one pass
-        let apocalypticFormCount = 0;
-
-        for (const { key, feature } of featuresArray) {
-            const featureData = await this.ImportFeatures(actor, feature);
-            
-            if (featureData === false) {
-                continue;
-            }
-            
-            // Set isactive for first shapeform only
-            if (featureData.system?.type === "wod.types.shapeform") {
-                featureData.system.isactive = (firstShapeform && key === firstShapeform.key);
-            }
-
-            // For Apocalyptic Forms: first 4 encountered = Low Torment (order 0-3),
-            // next 4 = High Torment (order 0-3). This mirrors the old convention where
-            // forms were listed LT first, HT last in the template.
-            if (featureData.system?.type === "wod.types.apocalypticform") {
-                featureData.system.ishightorment = apocalypticFormCount >= 4;
-                featureData.system.order = apocalypticFormCount >= 4
-                    ? apocalypticFormCount - 4
-                    : apocalypticFormCount;
-                apocalypticFormCount++;
-            }
-            
-            itemlistData.push(featureData);
-        }
-
-        // Import powers
-        const powers = droppedItem.system.powers;
-
-        for (const obj in powers) {
-            const powerData = await this.ImportPower(actor, powers[obj]);
-
-            if (powerData === false) {
-                continue;
-            }
-
-            if (powerData.type == "Sphere") {
-                actorData.system.settings.hasspheres = true;
-                powerData.system.settings.isremovable = false;
-            }
-
-            itemlistData.push(powerData);
+        if (imported.powers.some(powerData => powerData.type == "Sphere")) {
+            actorData.system.settings.hasspheres = true;
         }
 
         // Create all items in one batch operation
@@ -842,6 +762,169 @@ export default class DropHelper {
 
         // Let OnDropItem embed the dropped Splat, so the next drop finds it and asks before replacing.
         return true;
+    }
+
+    /**
+     * Builds the Item data a Splat drop will create, without writing to the actor.
+     * Ability entries are checked first: an entry without its stored copy is rebuilt from
+     * its source uuid, and if that is not possible the import is refused.
+     * Abilities with value 0 are treated as already gone, because DropSplatToActor deletes them.
+     * @returns {Promise<false|{abilities: object[], advantages: object[], features: object[], powers: object[]}>}
+     */
+    static async PrepareSplatImport(actor, droppedItem) {
+        const imported = { abilities: [], advantages: [], features: [], powers: [] };
+
+        // Import abilities
+        const abilities = droppedItem.system.abilities;
+        const keptAbilities = Object.fromEntries(Object.entries(actor.system.abilities ?? {})
+            .filter(([, ability]) => ability?.system?.value !== 0));
+
+        for (const obj in abilities) {
+            const ability = await this.ResolveSplatAbility(abilities[obj]);
+
+            if (ability === false) {
+                const entry = abilities[obj] ?? {};
+                const message = game.i18n.format("wod.labels.drop.splatinvalidability", {
+                    splat: droppedItem.name,
+                    ability: entry.name || `#${Number(obj) + 1}`,
+                    uuid: entry.uuid || "-"
+                });
+
+                console.error(`WoD | Installing Splat | ${droppedItem.name}: ability entry ${obj} cannot be imported.`, entry);
+                ui.notifications.error(message, { permanent: true });
+
+                return false;
+            }
+
+            const abilityData = await this.ImportAbility(actor, ability, keptAbilities);
+
+            if (abilityData === false) {
+                continue;
+            }
+
+            imported.abilities.push(abilityData);
+        }
+
+        // Import advantages
+        const advantages = droppedItem.system.advantages;
+
+        for (const obj in advantages) {
+            const advantageData = await this.ImportAdvantage(actor, advantages[obj]);
+
+            if (advantageData === false) {
+                continue;
+            }
+
+            if ((advantageData.system.settings.useroll) && (advantageData.system.settings.usepermanent) && (!advantageData.system.settings.usetemporary))   {
+                advantageData.system.roll = advantageData.system.permanent;
+            }
+
+            imported.advantages.push(advantageData);
+        }
+        
+        // Import features
+        const features = droppedItem.system.features;
+
+        // Convert to array and find first shapeform in one pass
+        const featuresArray = Object.keys(features).map(key => ({
+            key,
+            feature: features[key],
+            order: features[key].system?.type === "wod.types.shapeform" 
+                ? Number(features[key].system?.order || 0) 
+                : Infinity
+        }));
+
+        // Find first shapeform (lowest order)
+        const firstShapeform = featuresArray
+            .filter(f => f.feature.system?.type === "wod.types.shapeform")
+            .sort((a, b) => a.order - b.order)[0];
+
+        // Import all features in one pass
+        let apocalypticFormCount = 0;
+
+        for (const { key, feature } of featuresArray) {
+            const featureData = await this.ImportFeatures(actor, feature);
+            
+            if (featureData === false) {
+                continue;
+            }
+            
+            // Set isactive for first shapeform only
+            if (featureData.system?.type === "wod.types.shapeform") {
+                featureData.system.isactive = (firstShapeform && key === firstShapeform.key);
+            }
+
+            // For Apocalyptic Forms: first 4 encountered = Low Torment (order 0-3),
+            // next 4 = High Torment (order 0-3). This mirrors the old convention where
+            // forms were listed LT first, HT last in the template.
+            if (featureData.system?.type === "wod.types.apocalypticform") {
+                featureData.system.ishightorment = apocalypticFormCount >= 4;
+                featureData.system.order = apocalypticFormCount >= 4
+                    ? apocalypticFormCount - 4
+                    : apocalypticFormCount;
+                apocalypticFormCount++;
+            }
+            
+            imported.features.push(featureData);
+        }
+
+        // Import powers
+        const powers = droppedItem.system.powers;
+
+        for (const obj in powers) {
+            const powerData = await this.ImportPower(actor, powers[obj]);
+
+            if (powerData === false) {
+                continue;
+            }
+
+            if (powerData.type == "Sphere") {
+                powerData.system.settings.isremovable = false;
+            }
+
+            imported.powers.push(powerData);
+        }
+
+        return imported;
+    }
+
+    /**
+     * Returns the Splat ability entry ready for ImportAbility, or false if it cannot be imported.
+     * An entry with its stored copy (system.id set) is used as before. An entry without it is
+     * rebuilt from the Ability its uuid points to, in a compendium or in the world.
+     */
+    static async ResolveSplatAbility(ability) {
+        if ((typeof ability?.system === "object") && (ability.system !== null) && ability.system.id) {
+            return ability;
+        }
+
+        const uuid = ability?.uuid;
+
+        if ((typeof uuid !== "string") || !(uuid.startsWith("Compendium.") || uuid.startsWith("Item."))) {
+            return false;
+        }
+
+        let source = false;
+
+        if (uuid.startsWith("Compendium.")) {
+            const packid = uuid.split("Compendium.")[1].split(".Item")[0];
+            source = await this.GetCompendiumItem(packid, uuid);
+        }
+
+        if (source === false) {
+            source = game.items.find(e => e.uuid === uuid) ?? false;
+        }
+
+        if ((source === false) || (source.type !== "Ability") || !source.system?.id) {
+            return false;
+        }
+
+        return {
+            ...ability,
+            name: ability.name || source.name,
+            type: "Ability",
+            system: foundry.utils.duplicate(source).system
+        };
     }
 
     /**
@@ -1299,11 +1382,11 @@ export default class DropHelper {
     }
 
 
-    static async ImportAbility(actor, ability) {
+    static async ImportAbility(actor, ability, existingAbilities = actor.system.abilities) {
         // If ability.uuid begins with Compendium, e.g., Compendium.worldofdarkness.lunarshapeshifting.Item.4wb0jZskSDXKmkWZ
         // search in the pack worldofdarkness.lunarshapeshifting for the full uuid
         // If ability.uuid begins with Item, it's in the world, so search game.items for the uuid or _id.
-        if (actor.system.abilities[ability.system.id] !== undefined) {
+        if (existingAbilities[ability.system.id] !== undefined) {
             console.log(`WoD |Installing Splat | Ability ${ability.name} already exists.`);
 
             return false;

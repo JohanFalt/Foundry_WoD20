@@ -1965,6 +1965,7 @@
 				"warning": "Aviso!",
 				"warningtext": "Se você alterar o Modelo, todas as configurações e alterações que você fez serão redefinidas de acordo com o novo Modelo adicionado",
 				"splatinstalled": "Modelo '{1}' adicionado a '{2}'.",
+				"splatinvalidability": "O modelo '{splat}' não foi adicionado: a habilidade '{ability}' ({uuid}) não tem dados salvos e o item de origem não foi encontrado. O personagem não foi alterado. Corrija ou remova essa habilidade no modelo e tente de novo.",
 				"nopermission": "Você não tem permissão para adicionar itens a '{actor}'. Você precisa ser o dono do personagem ou o Narrador.",
 				"bonusweapontype": "Uma arma aceita apenas bônus de dados de ataque e de dificuldade de ataque.",
 				"bonusweaponmismatch": "Este bônus está definido para outro tipo de arma."
