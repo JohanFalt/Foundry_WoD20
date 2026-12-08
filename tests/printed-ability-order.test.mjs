@@ -19,6 +19,7 @@ const categories = { talents: "talent", skills: "skill", knowledges: "knowledge"
 const dictionary = lang => JSON.parse(readFileSync(new URL(`../lang/${lang}.json`, import.meta.url), "utf8"));
 const languages = { en: dictionary("en"), "pt-BR": dictionary("pt-BR") };
 function useLanguage(lang) {
+    game.i18n.lang = lang;
     game.i18n.localize = key => key.split(".").reduce((node, part) => node?.[part], languages[lang]) ?? key;
 }
 function ability(id, category, overrides = {}) {
@@ -31,7 +32,7 @@ const stats = actor => prepareStatContext({ tabs: { stats: {} } }, actor);
 const settingsTab = actor => prepareSettingsContext({ tabs: { settings: {} } }, actor);
 const ids = items => items.map(item => item.system.id);
 
-test("an existing Werewolf can switch the sheet order, reopen in Portuguese, and switch back", async () => {
+test("an existing Werewolf can switch to each language's printed order and back to alphabetical", async () => {
     const items = dataability.werewolf.modern.talents.map(id => ability(id, "talent"));
     const expression = items.splice(4, 1)[0];
     expression.system.value = 3;
@@ -56,9 +57,13 @@ test("an existing Werewolf can switch the sheet order, reopen in Portuguese, and
     const reopened = structuredClone(actor);
     for (const lang of ["en", "pt-BR"]) {
         useLanguage(lang);
+        const middlePair = lang === "en" ? ["leadership", "intimidation"] : ["intimidation", "leadership"];
         for (const prepare of [stats, settingsTab]) {
             const rows = (await prepare(reopened)).talents;
-            assert.deepEqual(ids(rows), dataability.werewolf.modern.talents);
+            assert.deepEqual(ids(rows), [
+                "alertness", "athletics", "brawl", "empathy", "expression", ...middlePair,
+                "primalurge", "streetwise", "subterfuge"
+            ]);
             assert.equal(game.i18n.localize(rows[4].system.label), lang === "en" ? "Expression" : "Expressão");
             assert.equal(rows[4]._id, expression._id);
             assert.equal(rows[4].system.value, 3);
@@ -66,6 +71,9 @@ test("an existing Werewolf can switch the sheet order, reopen in Portuguese, and
     }
     await setOrder(false);
     assert.deepEqual(ids((await stats(actor)).talents), alphabetical);
+    useLanguage("en");
+    const englishAlphabetical = ids((await stats(actor)).talents);
+    assert.deepEqual(englishAlphabetical.filter(id => ["intimidation", "leadership"].includes(id)), ["intimidation", "leadership"]);
     assert.deepEqual(actor.items, originalItems);
 });
 

@@ -1105,8 +1105,15 @@ function printedAbilityLayout(actor) {
 	if (sheet === "demon" && era === "modern" && game.settings.get("worldofdarkness", "demonSystemSettings") === "20th") {
 		era = "modern20";
 	}
-	return dataability[settings.variant]?.[era] ?? dataability[sheet]?.[era] ??
+	const layout = dataability[settings.variant]?.[era] ?? dataability[sheet]?.[era] ??
 		dataability[settings.splat]?.[era] ?? dataability[settings.game]?.[era] ?? {};
+	if (layout === dataability.werewolf.modern && game.i18n.lang === "en") {
+		// The English W20 sheet prints Leadership immediately before Intimidation.
+		const talents = layout.talents.filter(id => id !== "leadership");
+		talents.splice(talents.indexOf("intimidation"), 0, "leadership");
+		return { ...layout, talents };
+	}
+	return layout;
 }
 
 function sortPrintedAbilities(items, reference) {
