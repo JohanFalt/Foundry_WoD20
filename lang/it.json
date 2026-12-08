@@ -30,6 +30,7 @@
 	"wod": {
 		"system": {
 			"world": "Mondo aggiornato!",
+			"specialtyPreview": "Specializzazioni di Attributi e Abilità",
 			"sheetlocked": "Scheda bloccata, non si può modificare!"
 		},
 		"games": {

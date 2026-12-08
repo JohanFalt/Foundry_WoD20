@@ -19,12 +19,14 @@
 						<input class="pullLeft item-active pointer" name="attribute.isfavored" type="checkbox" data-action="toggleFavored" data-type="{{../config.sheettype.exalted}}" data-key="{{key}}" data-attribute="true" {{isChecked attribute.isfavorited}}></input>
 					{{/if}}
 
-					<label for="data.system.attributes.{{key}}.value" 
-						class="pullLeft vrollable {{#if (gt attribute.max 5)}}supernaturalAttribute{{/if}} {{#if (gt attribute.max 7)}}highMaxAttribute{{/if}} ability-headlineWidth headlineNormal" 
-						data-type="{{../config.sheettype.mortal}}"
-						data-key="{{key}}"
-						data-action="rollDice"
-						data-attribute="true">{{localize attribute.label}}</label>			
+					<div class="pullLeft specialty-trait-name ability-headlineWidth {{#if (gt attribute.max 5)}}supernaturalAttribute{{/if}} {{#if (gt attribute.max 7)}}highMaxAttribute{{/if}}">
+						<label for="data.system.attributes.{{key}}.value" class="vrollable headlineNormal"
+							data-type="{{../config.sheettype.mortal}}" data-key="{{key}}"
+							data-action="rollDice" data-attribute="true">{{localize attribute.label}}</label>
+						{{#if (and ../locked (gte attribute.value 4))}}
+							{{> "systems/worldofdarkness/templates/actor/parts/stat_specialty_marker.hbs" specialty=attribute.speciality}}
+						{{/if}}
+					</div>
 
 					<div class="pullRight resource-value" 
 						data-key="{{key}}"
@@ -43,16 +45,10 @@
 							statKey=key
 							dotType=../config.splat.mortal}}
 						
-						{{#if (gte attribute.value 4)}}
-							{{#if (not ../locked)}}
-								<div class="pullRight speciality-attribute-icon {{#if (and (eq attribute.speciality '') (gte attribute.value 4))}}item-warning{{/if}}{{#if (ne attribute.speciality '')}}item-notice{{/if}}" data-action="editAttribute">
-									<a class="item-edit" title="{{localize 'wod.labels.edit.speciality'}}" data-type="Attribute" data-action="itemEdit" data-itemid="{{key}}"><i class="fa-solid fa-pen-to-square"></i></a>
-								</div>
-							{{else}}
-								<div class="pullRight speciality-attribute-icon" data-type="Attribute" data-action="itemEdit">
-									<i class="fa-solid fa-circle-exclamation {{#if (eq attribute.speciality '')}}item-warning{{else}}item-notice{{/if}}" title="{{attribute.speciality}}"></i>
-								</div>
-							{{/if}}
+						{{#if (and (not ../locked) (gte attribute.value 4))}}
+							<div class="pullRight speciality-attribute-icon {{#if (eq attribute.speciality '')}}item-warning{{else}}item-notice{{/if}}" data-action="editAttribute">
+								<a class="item-edit" title="{{localize 'wod.labels.edit.speciality'}}" data-type="Attribute" data-action="itemEdit" data-itemid="{{key}}"><i class="fa-solid fa-pen-to-square"></i></a>
+							</div>
 						{{else}}
 							<div class="pullRight speciality-attribute-empty-icon">
 								&nbsp;
@@ -60,6 +56,11 @@
 						{{/if}}	
 
 					</div>				
+					{{#if (gte attribute.value 4)}}
+						{{#with (specialityText attribute.speciality)}}
+							<div class="specialty-caption">{{this}}</div>
+						{{/with}}
+					{{/if}}
 				</div>				
 			{{/if}}
 

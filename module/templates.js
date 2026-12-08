@@ -23,6 +23,7 @@ export const preloadHandlebarsTemplates = async function () {
 			"systems/worldofdarkness/templates/actor/parts/stats_attributes.hbs",
 			"systems/worldofdarkness/templates/actor/parts/stats_abilities.hbs",
 			"systems/worldofdarkness/templates/actor/parts/stat_value_dots.hbs",
+			"systems/worldofdarkness/templates/actor/parts/stat_specialty_marker.hbs",
 			"systems/worldofdarkness/templates/actor/parts/stats_advantages.hbs",
 			"systems/worldofdarkness/templates/actor/parts/stats_virtue.hbs",	
 			"systems/worldofdarkness/templates/actor/parts/stats_renown.hbs",	

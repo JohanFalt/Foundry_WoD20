@@ -50,6 +50,7 @@ export default class PCActorSheet extends HandlebarsApplicationMixin(foundry.app
 		this.isGM = game.user.isGM;	
 		this.isLimited = actor.limited;
 		this.locked = true;
+		this.showSpecialties = false;
 		this.isOwner = actor.isOwner;
 		this.isCharacter = true;
 		this.variantOpen = false;		
@@ -78,6 +79,10 @@ export default class PCActorSheet extends HandlebarsApplicationMixin(foundry.app
 			height: 800
 		},
 		actions: {
+			toggleSpecialties(event, button) {
+				this.showSpecialties = !this.showSpecialties;
+				button.setAttribute("aria-pressed", String(this.showSpecialties));
+			},
 			actorLock: function(event, form, formData) {
 				if (this && typeof this._handlingLock === 'function') {
 					this._handlingLock();
@@ -314,6 +319,7 @@ export default class PCActorSheet extends HandlebarsApplicationMixin(foundry.app
 
 		data.isOwner = actor.isOwner;
 		data.locked = this.locked;
+		data.showSpecialties = this.showSpecialties;
 		data.isCharacter = this.isCharacter;
 		data.isGM = this.isGM;
 		

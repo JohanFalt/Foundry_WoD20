@@ -30,6 +30,7 @@
 	"wod": {
 		"system": {
 			"world": "¡Mundo actualizado!",
+			"specialtyPreview": "Especialidades de Atributos y Habilidades",
 			"sheetlocked": "No se puede editar esta ficha, ¡está bloqueada!"
 		},
 		"games": {

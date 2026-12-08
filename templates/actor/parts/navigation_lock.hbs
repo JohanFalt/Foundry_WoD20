@@ -9,3 +9,11 @@
         </button>
     </div>
 {{/if}}
+{{#if (and tabs.stats (ne actor.system.settings.variant "shadow"))}}
+    <button type="button" class="specialty-toggle pointer fullSplatColor" data-action="toggleSpecialties"
+            aria-label="{{localize 'wod.system.specialtyPreview'}}" title="{{localize 'wod.system.specialtyPreview'}}"
+            aria-pressed="{{showSpecialties}}">
+        <i class="fa-solid fa-list-ul" aria-hidden="true"></i>
+        <i class="fa-solid fa-list-check" aria-hidden="true"></i>
+    </button>
+{{/if}}

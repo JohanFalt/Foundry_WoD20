@@ -1,0 +1,7 @@
+{{#with (specialityText specialty)}}
+	<i class="fa-solid fa-tag item-notice" role="img" aria-label="{{this}}" title="{{this}}"></i>
+{{else}}
+	<i class="fa-solid fa-triangle-exclamation item-warning" role="img"
+		aria-label="{{localize 'wod.labels.ability.speciality'}}: {{localize 'wod.dialog.power.notset'}}"
+		title="{{localize 'wod.labels.ability.speciality'}}: {{localize 'wod.dialog.power.notset'}}"></i>
+{{/with}}
