@@ -120,6 +120,11 @@
 									<button id="attribute" class="button fullSplatColor pointer dialog-attribute-button {{#if (eq ../item.system.settingtype key)}}active{{/if}}" value="{{key}}">{{localize attribute}}</button>
 								{{/each}}
 							{{/if}}
+							{{#if (eq item.system.type "attribute_buff")}}
+								{{#each config.attributeCategoryBonus as |category key|}}
+									<button id="attribute" class="button fullSplatColor pointer dialog-attribute-button {{#if (eq ../item.system.settingtype key)}}active{{/if}}" value="{{key}}">{{localize category.label}}</button>
+								{{/each}}
+							{{/if}}
 						</div>
 					{{/if}}
 

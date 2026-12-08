@@ -1144,6 +1144,15 @@ export const registerHandlebarsHelpers = function () {
 	 * @param attributeName - the attribute name (e.g. "strength", "dexterity")
 	 * @return {String} - the full localization key (e.g. "wod.attributes.short.str") or full attribute name if no mapping
 	 */
+	/**
+	 * Label for a bonus target in a bonus list: the localization key of an Attribute category, otherwise the stored value.
+	 * @param settingtype - the settingtype stored on the bonus
+	 * @return {String}
+	 */
+	Handlebars.registerHelper("bonusSettingLabel", function (settingtype) {
+		return CONFIG.worldofdarkness.attributeCategoryBonus?.[settingtype]?.label ?? settingtype;
+	});
+
 	Handlebars.registerHelper("getAttributeShortKey", function (attributeName) {
 		const shortNameMap = {
 			"strength": "wod.attributes.short.str",
@@ -1158,6 +1167,11 @@ export const registerHandlebarsHelpers = function () {
 			"composure": "wod.attributes.composure",
 			"resolve": "wod.attributes.resolve"
 		};
+
+		const category = CONFIG.worldofdarkness.attributeCategoryBonus?.[attributeName];
+		if (category) {
+			return category.label;
+		}
 
 		return shortNameMap[attributeName?.toLowerCase()] || attributeName;
 	});
@@ -1674,6 +1688,11 @@ export const registerHandlebarsHelpers = function () {
 		// A weapon's own attack bonus (BonusHelper.WEAPON_LOCAL_SETTING).
 		if (attribute === "weapon_local") {
 			return "wod.labels.bonus.thisweapon";
+		}
+
+		// An attribute buff for a whole category (all_physical, all_social, all_mental).
+		if (CONFIG.worldofdarkness.attributeCategoryBonus?.[attribute]) {
+			return CONFIG.worldofdarkness.attributeCategoryBonus[attribute].label;
 		}
 
 		if (CONFIG.worldofdarkness.attributeSettings == "5th") {

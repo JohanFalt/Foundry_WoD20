@@ -1,4 +1,5 @@
 import * as BonusDialog from "../dialogs/dialog-bonus.js";
+import { attributeBuffMatches } from "./attribute-category.js";
 
 export default class BonusHelper {
 
@@ -567,7 +568,7 @@ export default class BonusHelper {
         }
 
         for (const i of actor.items) {
-			if ((i.type == "Bonus") && (i.system.isactive) && (i.system.type == "attribute_buff") && (i.system.settingtype == attribute)) {
+			if ((i.type == "Bonus") && (i.system.isactive) && (i.system.type == "attribute_buff") && attributeBuffMatches(i.system.settingtype, attribute)) {
 				return true;
 			}
 
@@ -577,7 +578,7 @@ export default class BonusHelper {
 
             if (i.system.bonuslist.length > 0) {
 				for (let x = 0; x <= i.system.bonuslist.length - 1; x++) {
-                    if ((i.system.bonuslist[x].type == "attribute_buff") && (i.system.bonuslist[x].isactive) && (i.system.bonuslist[x].settingtype == attribute)) {
+                    if ((i.system.bonuslist[x].type == "attribute_buff") && (i.system.bonuslist[x].isactive) && attributeBuffMatches(i.system.bonuslist[x].settingtype, attribute)) {
                         return true;
                     }
 				}
@@ -1104,7 +1105,7 @@ export default class BonusHelper {
         let bonus = 0;
 
         for (const i of actor.items) {
-			if ((i.type == "Bonus") && (i.system.isactive) && (i.system.type == "attribute_buff") && (i.system.settingtype == attribute)) {
+			if ((i.type == "Bonus") && (i.system.isactive) && (i.system.type == "attribute_buff") && attributeBuffMatches(i.system.settingtype, attribute)) {
 				bonus += parseInt(i.system.value);
 			}
 
@@ -1114,7 +1115,7 @@ export default class BonusHelper {
 
             if (i.system.bonuslist.length > 0) {
 				for (let x = 0; x <= i.system.bonuslist.length - 1; x++) {
-                    if ((i.system.bonuslist[x].type == "attribute_buff") && (i.system.bonuslist[x].isactive) && (i.system.bonuslist[x].settingtype == attribute)) {
+                    if ((i.system.bonuslist[x].type == "attribute_buff") && (i.system.bonuslist[x].isactive) && attributeBuffMatches(i.system.bonuslist[x].settingtype, attribute)) {
                         bonus += parseInt(i.system.bonuslist[x].value);
                     }
 				}

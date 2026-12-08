@@ -157,6 +157,14 @@ wod.attributes20list = {
     wits: "wod.attributes.wits"
 }
 
+// Attribute bonus (attribute_buff) that counts for every Attribute in one category.
+// The stored settingtype is the key; the lists hold both the 20th and the 5th edition Attributes.
+wod.attributeCategoryBonus = {
+    all_physical: { label: "wod.labels.bonus.allphysical", attributes: ["strength", "dexterity", "stamina"] },
+    all_social: { label: "wod.labels.bonus.allsocial", attributes: ["charisma", "manipulation", "appearance", "composure"] },
+    all_mental: { label: "wod.labels.bonus.allmental", attributes: ["perception", "intelligence", "wits", "resolve"] }
+}
+
 wod.advantages = {
     willpower: "wod.advantages.willpower",
     rage: "wod.advantages.rage",

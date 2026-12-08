@@ -100,6 +100,9 @@
 				<div class="dialog-area">
 					{{#if (eqAny object.bonus.type "attribute_buff" "attribute_dice_buff" "attribute_fixed_value" "attribute_diff" "attribute_auto_buff")}}
 						<div class="infobox headline splatFont">{{localize 'wod.dialog.bonus.chosenattribute'}}</div>
+						{{#if object.needsSingleAttribute}}
+							<div class="infobox centerText">{{localize "wod.labels.bonus.chooseattribute"}}</div>
+						{{/if}}
 						<div class="centerText">
 							{{#if (eq (checkSystemsetting "attributeSettings") "5th")}}
 								{{#each config.attributeslist as |attribute key|}}
@@ -109,6 +112,11 @@
 							{{#if (eq (checkSystemsetting "attributeSettings") "20th")}}
 								{{#each config.attributes20list as |attribute key|}}
 									<button class="button fullSplatColor pointer dialog-attribute-button actionbutton {{#if (eq ../object.bonus.settingtype key)}}active{{/if}}" data-source="settingtype" data-value="{{key}}">{{localize attribute}}</button>
+								{{/each}}
+							{{/if}}
+							{{#if (eq object.bonus.type "attribute_buff")}}
+								{{#each config.attributeCategoryBonus as |category key|}}
+									<button class="button fullSplatColor pointer dialog-attribute-button actionbutton {{#if (eq ../object.bonus.settingtype key)}}active{{/if}}" data-source="settingtype" data-value="{{key}}">{{localize category.label}}</button>
 								{{/each}}
 							{{/if}}
 						</div>

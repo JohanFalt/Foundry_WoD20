@@ -1576,6 +1576,10 @@
 			"bonus": {
 				"headline": "Bonus",
 				"attributebonus": "Bonus de Atributo",
+				"allphysical": "Todos los Físicos",
+				"allsocial": "Todos los Sociales",
+				"allmental": "Todos los Mentales",
+				"chooseattribute": "Elige un Atributo: este tipo de bonificación necesita un solo Atributo, no una categoría.",
 				"attributebonushint": "Este modificador añade o sustrae su valor del propio Atributo, alterando el valor total en esa cantidad. Puede sobrepasar el límite máximo del Atributo.",
 				"attributedicebonus": "Bonus de dados de Atributo",
 				"attributebonusdicehint": "Este modificador añade o sustrae su valor del Atributo en sí mismo, alterando el valor total de dados en esa cantidad. Puede sobrepasar el límite máximo del Atributo.",
