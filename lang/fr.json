@@ -30,6 +30,7 @@
 	"wod": {
 		"system": {
 			"world": "Monde mis à jour!",
+			"specialtyPreview": "Spécialités des attributs et des capacités",
 			"sheetlocked": "Impossible d'éditer une feuille verrouillée!"
 		},
 		"games": {

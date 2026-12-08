@@ -81,6 +81,11 @@
 					{{/if}}
 				
 				</div>
+				{{#if (and ../showvalues (hasSpeciality ability))}}
+					{{#with (specialityText ability.system.speciality)}}
+						<div class="specialty-caption">{{this}}</div>
+					{{/with}}
+				{{/if}}
 			</div>				
 		{{/each}}
 	
@@ -152,6 +157,11 @@
 						{{/if}}
 					</div>
 				{{/if}}
+				{{#if (and ../showvalues (hasSpeciality ability))}}
+					{{#with (specialityText ability.system.speciality)}}
+						<div class="specialty-caption">{{this}}</div>
+					{{/with}}
+				{{/if}}
 			</div>				
 		{{/each}}
 	
@@ -222,6 +232,11 @@
 							{{> "systems/worldofdarkness/templates/actor/parts/list_icons.hbs" showsendchat=false showedit=false showdelete=true showtooltip=false item=ability locked=../locked edittitle="wod.labels.edit.headline" deletetitle="wod.labels.remove.headline" collapseclass="ability"}}
 						{{/if}}
 					</div>
+				{{/if}}
+				{{#if (and ../showvalues (hasSpeciality ability))}}
+					{{#with (specialityText ability.system.speciality)}}
+						<div class="specialty-caption">{{this}}</div>
+					{{/with}}
 				{{/if}}
 			</div>				
 		{{/each}}

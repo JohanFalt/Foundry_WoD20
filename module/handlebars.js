@@ -989,6 +989,8 @@ export const registerHandlebarsHelpers = function () {
 		return value;
 	});
 
+	Handlebars.registerHelper("specialityText", value => value?.trim());
+
 	// Check if an ability should show the speciality icon (application_v1)
 	Handlebars.registerHelper("hasSpeciality" , function (ability, type) {
 		// opens in dialog to edit speciality

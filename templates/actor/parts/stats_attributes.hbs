@@ -60,6 +60,11 @@
 						{{/if}}	
 
 					</div>				
+					{{#if (gte attribute.value 4)}}
+						{{#with (specialityText attribute.speciality)}}
+							<div class="specialty-caption">{{this}}</div>
+						{{/with}}
+					{{/if}}
 				</div>				
 			{{/if}}
 

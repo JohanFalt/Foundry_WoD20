@@ -30,6 +30,7 @@
 	"wod": {
 		"system": {
 			"world": "Spiel aktualisiert!",
+			"specialtyPreview": "Spezialisierungen der Attribute und Fähigkeiten",
 			"sheetlocked": "Kann nicht bearbeitet werden, Charakterbogen ist gesperrt!"
 		},
 		"games": {

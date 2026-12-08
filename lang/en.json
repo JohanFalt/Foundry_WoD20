@@ -31,6 +31,7 @@
 	"wod": {		
 		"system": {
 			"world": "World updated!",
+			"specialtyPreview": "Attribute and Ability specialties",
 			"sheetlocked": "Can not edit as sheet is locked!",
 			"invalidstatvalue": "Value must be a number.",
 			"invalidstatrange": "Value must be between 0 and {max}."

@@ -30,6 +30,7 @@
 	"wod": {
 		"system": {
 			"world": "World updated!",
+			"specialtyPreview": "Спеціалізації атрибутів і здібностей",
 			"sheetlocked": "Can not edit as sheet is locked!"
 		},
 		"games": {
