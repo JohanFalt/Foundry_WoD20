@@ -40,11 +40,11 @@ for (const type of ["PC", "Vampire"]) {
         assert.deepEqual(await rates(actor), [9, 14, 26]);
     });
 
-    test(`${type}: flat bonuses apply after legacy multipliers regardless of item order`, async () => {
+    test(`${type}: flat bonuses apply before legacy multipliers regardless of item order`, async () => {
         const multiplier = movementBonus("walk", 2);
         const flat = powerWith(movementBonus("walk", 2, "add"));
         for (const items of [[multiplier, flat], [flat, multiplier]]) {
-            assert.deepEqual(await rates(actorWith(type, ...items)), [16, 14, 26]);
+            assert.deepEqual(await rates(actorWith(type, ...items)), [18, 14, 26]);
         }
     });
 
@@ -54,7 +54,24 @@ for (const type of ["PC", "Vampire"]) {
                 movementBonus("walk", 1.5, "multiply"), movementBonus("walk", 2, "add"),
                 movementBonus("walk", 3, "add"), movementBonus("jog", 2, "add"),
                 movementBonus("run", 100, "add", false)));
-        assert.deepEqual(await rates(actor), [29.5, 2, 27.5]);
+        assert.deepEqual(await rates(actor), [42, 0, 27.5]);
+    });
+}
+
+// Johan's decision on the merged movement bonuses: add first, then multiply.
+// A walk of seven with +2 and x3 is (7 + 2) x 3 = 27, whichever item comes first.
+for (const type of ["PC", "Vampire"]) {
+    for (const [label, bonuses, walk] of [
+        ["+2 and x3", [["add", 2], ["multiply", 3]], 27],
+        ["+2 and an explicit x0", [["add", 2], ["multiply", 0]], 0],
+        ["-2 and x3", [["add", -2], ["multiply", 3]], 15],
+        ["+2 alone", [["add", 2]], 9],
+        ["x3 alone", [["multiply", 3]], 21]
+    ]) test(`${type}: a walk of seven with ${label} is ${walk} in either item order`, async () => {
+        const items = bonuses.map(([mode, value]) => movementBonus("walk", value, mode));
+        for (const order of [items, [...items].reverse()]) {
+            assert.deepEqual(await rates(actorWith(type, ...order)), [walk, 14, 26]);
+        }
     });
 }
 
@@ -67,6 +84,19 @@ test("a flat bonus is added after the Lupus form on the PC and legacy Werewolf s
     pc.system.settings.splat = "werewolf";
     assert.deepEqual(await rates(legacy), [16, 28, 52]);
     assert.deepEqual(await rates(pc), [16, 28, 52]);
+});
+
+test("the Lupus form sets the base speed before a flat bonus and a multiplier on the PC and legacy Werewolf sheets", async () => {
+    const bonuses = () => [movementBonus("walk", 2, "add"), movementBonus("walk", 3)];
+    const legacy = actorWith("Werewolf", ...bonuses());
+    legacy.system.shapes = { glabro: {}, crinos: {}, hispo: {}, lupus: { isactive: true } };
+    const pc = actorWith("PC", ...bonuses(), {
+        type: "Trait", system: { type: "wod.types.shapeform", label: "wod.shapes.lupus", isvisible: true, isactive: true }
+    });
+    pc.system.settings.splat = "werewolf";
+    // (7 x 2 for Lupus + 2) x 3
+    assert.deepEqual(await rates(legacy), [48, 28, 52]);
+    assert.deepEqual(await rates(pc), [48, 28, 52]);
 });
 
 test("the same flat run bonus works across PC Splats without affecting walking or jogging", async () => {

@@ -1600,7 +1600,7 @@
 				"initbonus": "Initiativebonus",
 				"initbonushint": "Dieser Bonus addiert die Zahl zu den Initiativpunkten.",
 				"movebonus": "Bewegungsbonus",
-				"movebonushint": "Feste Boni werden nach den Multiplikatoren zur gewählten Bewegungsgeschwindigkeit addiert.",
+				"movebonushint": "Feste Boni werden vor den Multiplikatoren zur gewählten Bewegungsgeschwindigkeit addiert.",
 				"flatmovement": "Fester Bewegungsbonus",
 				"invalidmovementvalue": "\"{value}\" ist kein gültiger Bewegungswert. Verwende eine Zahl wie 2, -2 oder 0.5; der bisherige Wert bleibt erhalten.",
 				"multiplier": "Bewegungsmultiplikator",

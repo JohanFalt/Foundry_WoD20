@@ -1600,7 +1600,7 @@
 				"initbonus": "Bonus d'initiative",
 				"initbonushint": "Ce bonus ajoute le nombre au score d'initiative.",
 				"movebonus": "Bonus de mouvement",
-				"movebonushint": "Les bonus fixes sont ajoutés à la vitesse choisie après application des multiplicateurs.",
+				"movebonushint": "Les bonus fixes sont ajoutés à la vitesse choisie avant application des multiplicateurs.",
 				"flatmovement": "Bonus de mouvement fixe",
 				"invalidmovementvalue": "\"{value}\" n'est pas une valeur de mouvement valide. Utilisez un nombre comme 2, -2 ou 0.5 ; la valeur précédente est conservée.",
 				"multiplier": "Multiplicateur de mouvement",
