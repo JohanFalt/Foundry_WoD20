@@ -576,6 +576,21 @@
   width: 30px;
 }
 
+.pc-actor .specialty-trait-name {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+}
+
+.pc-actor .specialty-trait-name label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pc-actor .specialty-trait-name i {
+  font-size: 0.8em;
+}
+
 .pc-actor .specialty-toggle {
   width: 30px;
   margin-bottom: 8px;
