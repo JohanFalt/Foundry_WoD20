@@ -1169,6 +1169,7 @@ function prepareSheetAbilities(actor, visibleOnly) {
 
 export const prepareStatContext = async function (context, actor) {
   	context.tab = context.tabs.stats;
+	context.bloodUseLimit = actor.GetBloodUseLimit?.() ?? 0;
 	context.isshadowvariant = actor.system.settings.variant === "shadow";
 
 	if (context.isshadowvariant) {

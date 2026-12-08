@@ -78,6 +78,9 @@
 										{{{getGetStatArea actor actor.system.advantages.bloodpool "bloodpool" false false true}}}
 
 										<div class="information-area centerText">{{localize "wod.advantages.perturn"}}: {{data.system.advantages.bloodpool.perturn}}</div>
+										{{#if bloodUseLimit}}
+											<div class="information-area centerText">{{localize "wod.advantages.bloodpooluselimit"}}: {{bloodUseLimit}}</div>
+										{{/if}}
 									</div>
 							
 								</div>
