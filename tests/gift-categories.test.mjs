@@ -74,6 +74,8 @@ test("categories group per rank, so the same category can appear under several r
     assert.deepEqual(giftsByRank.map(group => group.rank), ["1", "2"]);
     assert.deepEqual(giftsByRank[0].categories.map(group => group.category), ["Metis"]);
     assert.deepEqual(giftsByRank[1].categories.map(group => group.category), ["", "Metis"]);
+    assert.deepEqual(names(giftsByRank[0].categories[0].gifts), ["Sense Wyrm"]);
+    assert.deepEqual(names(giftsByRank[1].categories[1].gifts), ["Curse of Hatred"]);
 });
 
 test("spelling differences in case and surrounding spaces share one group", () => {
