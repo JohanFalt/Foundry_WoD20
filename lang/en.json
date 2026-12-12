@@ -2087,6 +2087,7 @@
 			"dicepool": "Dice pool",
 			"nonelisted": "None listed",
 			"aretecasting": {
+				"reroll": "Reroll",
 				"castspell": "Cast spell",
 				"castingspell": "Casting spell",	
 				"casting": "Casting",

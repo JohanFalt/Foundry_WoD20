@@ -284,7 +284,9 @@ async function _spendTemporaryWillpower(actor) {
 }
 
 // Function to roll dice
-export async function DiceRoller(diceRoll) {
+export async function DiceRoller(diceRoll, { recordSpell = false, spellMessage = null } = {}) {
+	const replay = spellMessage?.getFlag("worldofdarkness", "spellReroll");
+	const rules = replay?.rules ?? CONFIG.worldofdarkness;
 	const actor = diceRoll.actor;
 	let difficulty = diceRoll.difficulty;
 	let specialityText = diceRoll.specialityText;
@@ -313,15 +315,21 @@ export async function DiceRoller(diceRoll) {
 	let systemtext = [];
 	
 
-	difficulty = difficulty < CONFIG.worldofdarkness.lowestDifficulty ? CONFIG.worldofdarkness.lowestDifficulty : difficulty;
+	if (!replay && difficulty < CONFIG.worldofdarkness.lowestDifficulty) {
+		difficulty = CONFIG.worldofdarkness.lowestDifficulty;
+	}
 
-	if (actor != undefined) {
+	if (replay) {
+		bonusSuccesses = replay.bonusSuccesses;
+		canBotch = replay.canBotch;
+	}
+	else if (actor != undefined) {
 		if (await BonusHelper.CheckAttributeAutoBuff(actor, diceRoll.attribute)) {
 			bonusSuccesses = await BonusHelper.GetAttributeAutoBuff(actor, diceRoll.attribute);			
 		}
 	}
 
-	if (usewillpower) {
+	if (usewillpower && !replay) {
 		const spent = actor ? await _spendTemporaryWillpower(actor) : false;
 
 		if (!spent) {
@@ -330,7 +338,7 @@ export async function DiceRoller(diceRoll) {
 				ui.notifications.warn(game.i18n.format("wod.dice.nowillpower", {name: actor.name}));
 			}
 		}
-		else if (CONFIG.worldofdarkness.willpowerBonusDice) {
+		else if (rules.willpowerBonusDice) {
 			canBotch = false;
 			diceRoll.numDices += 3;
 		}
@@ -386,23 +394,23 @@ export async function DiceRoller(diceRoll) {
 			roll.terms[0].results.forEach((dice) => {
 
 				if (dice.result == 10) {				
-					if ((CONFIG.worldofdarkness.usespecialityAddSuccess) && (diceRoll.speciality)) {
-						success += CONFIG.worldofdarkness.specialityAddSuccess;
+					if ((rules.usespecialityAddSuccess) && (diceRoll.speciality)) {
+						success += rules.specialityAddSuccess;
 					}
-					else if (CONFIG.worldofdarkness.usetenAddSuccess) {
-						success += CONFIG.worldofdarkness.tenAddSuccess;
+					else if (rules.usetenAddSuccess) {
+						success += rules.tenAddSuccess;
 					}             
 					else {
 						success += 1;
 					}   
-					if (CONFIG.worldofdarkness.useexplodingDice) {
-						if ((CONFIG.worldofdarkness.explodingDice == "speciality") && (diceRoll.speciality)) {
+					if (rules.useexplodingDice) {
+						if ((rules.explodingDice == "speciality") && (diceRoll.speciality)) {
 							rolledDices -= 1;
 						}
-						if ((CONFIG.worldofdarkness.explodingDice == "nospeciality") && (!diceRoll.speciality)) {
+						if ((rules.explodingDice == "nospeciality") && (!diceRoll.speciality)) {
 							rolledDices -= 1;
 						}
-						if (CONFIG.worldofdarkness.explodingDice == "always") {
+						if (rules.explodingDice == "always") {
 							rolledDices -= 1;
 						}
 					}
@@ -417,9 +425,9 @@ export async function DiceRoller(diceRoll) {
 					const attrFavorited = _isFavoritedKey(actor, diceRoll.attribute);
 					const ablFavorited = _isFavoritedKey(actor, diceRoll.ability);
 
-					if (CONFIG.worldofdarkness.usehandleOnes && canBotch && !diceRoll.ignoreOnesPenalty
+					if (rules.usehandleOnes && canBotch && !diceRoll.ignoreOnesPenalty
 							&& !attrFavorited && !ablFavorited) {
-						success = success - CONFIG.worldofdarkness.handleOnes;
+						success = success - rules.handleOnes;
 					}
 					// special rules regardingh Exalted
 					else if (attrFavorited || ablFavorited) {
@@ -442,7 +450,7 @@ export async function DiceRoller(diceRoll) {
 			});
 		}
 
-		if ((usewillpower && !CONFIG.worldofdarkness.willpowerBonusDice) && (success < 1)) {
+		if ((usewillpower && !rules.willpowerBonusDice) && (success < 1)) {
 			success = 1;
 		}
 		else if (success < 0) {
@@ -452,10 +460,10 @@ export async function DiceRoller(diceRoll) {
 		if (success > 0) {
 			rollResult = "success";
 		}
-		else if ((CONFIG.worldofdarkness.usehandleOnes) && (rolledOne) && (!rolledAnySuccesses) && (canBotch)) {
+		else if ((rules.usehandleOnes) && (rolledOne) && (!rolledAnySuccesses) && (canBotch)) {
 			rollResult = "botch";
 		}
-		else if ((!CONFIG.worldofdarkness.usehandleOnes) && (rolledOne) && (canBotch)) {
+		else if ((!rules.usehandleOnes) && (rolledOne) && (canBotch)) {
 			rollResult = "botch";
 		}
 		else {
@@ -463,7 +471,7 @@ export async function DiceRoller(diceRoll) {
 		}	
 
 		// if setting of speciality not allow botch is in effect it is a fail instead
-		if ((rollResult == "botch") && (!CONFIG.worldofdarkness.specialityAllowBotch) && (diceRoll.speciality)) {
+		if ((rollResult == "botch") && (!rules.specialityAllowBotch) && (diceRoll.speciality)) {
 			rollResult = "fail";
 		}
 
@@ -526,7 +534,7 @@ export async function DiceRoller(diceRoll) {
 	}
 	if (usewillpower) {
 		let willpowerText = "";
-		if (CONFIG.worldofdarkness.willpowerBonusDice) {
+		if (rules.willpowerBonusDice) {
 			willpowerText = ` (+3 ${game.i18n.localize("wod.dice.bonusdices")})`;
 		}
 		info.push(game.i18n.localize("wod.dice.usingwillpower") + willpowerText);				
@@ -584,7 +592,7 @@ export async function DiceRoller(diceRoll) {
         data: {
             actor: diceRoll.actor,
             type: diceRoll.origin,
-            action: diceRoll.action,
+            action: spellMessage ? `${game.i18n.localize("wod.dialog.aretecasting.reroll")} — ${diceRoll.action}` : diceRoll.action,
             title: rollInfo,
 			info: info,		
 			systemtext: systemtext,	
@@ -599,11 +607,47 @@ export async function DiceRoller(diceRoll) {
     const chatData = {
         rolls: allDices,
         content: html,
-		speaker: ChatMessage.getSpeaker({ actor: actor }),
+		speaker: spellMessage?.speaker ?? ChatMessage.getSpeaker({ actor }),
     };
 
-    ChatMessage.applyMode(chatData);
-    ChatMessage.create(chatData);
+    if (recordSpell) {
+        // getSpeaker can infer an unlinked token even when casting from the world actor sheet.
+        const { scene, token } = chatData.speaker;
+        if (token && game.scenes.get(scene)?.tokens.get(token)?.actor?.uuid !== actor.uuid) {
+            chatData.speaker = {scene: null, token: null, actor: actor.id, alias: actor.name};
+        }
+        // Capture the resolved roll after Willpower was applied (or refused), before saving the card.
+        const spellReroll = {
+            version: 1, actorUuid: actor.uuid, action: diceRoll.action,
+            numDices: Math.max(0, diceRoll.numDices), difficulty: numericDifficulty,
+            speciality: Boolean(diceRoll.speciality), specialityText, usewillpower: Boolean(usewillpower),
+            bonusSuccesses, canBotch, dicetext: diceRoll.dicetext, extraInfo: diceRoll.extraInfo,
+            rules: {
+                willpowerBonusDice: rules.willpowerBonusDice,
+                usespecialityAddSuccess: rules.usespecialityAddSuccess,
+                specialityAddSuccess: rules.specialityAddSuccess,
+                usetenAddSuccess: rules.usetenAddSuccess,
+                tenAddSuccess: rules.tenAddSuccess,
+                useexplodingDice: rules.useexplodingDice,
+                explodingDice: rules.explodingDice,
+                usehandleOnes: rules.usehandleOnes,
+                handleOnes: rules.handleOnes,
+                specialityAllowBotch: rules.specialityAllowBotch,
+            }
+        };
+        chatData.flags = {worldofdarkness: {spellReroll}};
+    }
+    if (spellMessage) {
+        // Foundry includes the author when deciding who can see private rolls.
+        chatData.author = spellMessage.author.id;
+        chatData.whisper = [...spellMessage.whisper];
+        chatData.blind = spellMessage.blind;
+        chatData.style = spellMessage.style;
+    } else {
+        ChatMessage.applyMode(chatData);
+    }
+    const message = ChatMessage.create(chatData);
+    if (recordSpell || spellMessage) await message;
 
     return success;
 }

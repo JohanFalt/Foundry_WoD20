@@ -2040,6 +2040,7 @@
 			"dicepool": "Reserva de dados",
 			"nonelisted": "Ninguno listado",
 			"aretecasting": {
+				"reroll": "Volver a tirar",
 				"castspell": "Lanzar hechizo",
 				"castingspell": "Lanzando hechizo",
 				"casting": "Lanzando",

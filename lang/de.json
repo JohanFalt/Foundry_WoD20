@@ -2040,6 +2040,7 @@
 			"dicepool": "Würfelpool",
 			"nonelisted": "Keine aufgeführt",
 			"aretecasting": {
+				"reroll": "Erneut würfeln",
 				"castspell": "Zaubern",
 				"castingspell": "Zauberspruch",
 				"casting": "Zaubern",

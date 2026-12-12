@@ -542,7 +542,7 @@ export class DialogAreteCasting extends FormApplication {
             powerRoll.extraInfo = extraInfo;
             powerRoll.systemText = this.object.description;
             
-            let successes = await DiceRoller(powerRoll);
+            let successes = await DiceRoller(powerRoll, { recordSpell: !this.object.isExtendedCasting && !this.object.isRote });
             
             if (!this.object.isExtendedCasting) {
                 this.object.close = true;

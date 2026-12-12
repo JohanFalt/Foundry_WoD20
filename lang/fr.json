@@ -2040,6 +2040,7 @@
 			"dicepool": "Réserve de dés",
 			"nonelisted": "Rien de listé",
 			"aretecasting": {
+				"reroll": "Relancer",
 				"castspell": "Lancer un Sort",
 				"castingspell": "Sort Lancé",
 				"casting": "Lancement",

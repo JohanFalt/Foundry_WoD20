@@ -2040,6 +2040,7 @@
 			"dicepool": "Parada de Dados",
 			"nonelisted": "Nenhuma listada",
 			"aretecasting": {
+				"reroll": "Rolar novamente",
 				"castspell": "Conjurar magia",
 				"castingspell": "Conjurando magia",
 				"casting": "Conjurando",

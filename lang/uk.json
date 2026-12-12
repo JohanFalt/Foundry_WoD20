@@ -2040,6 +2040,7 @@
 			"dicepool": "Пул кубиків",
 			"nonelisted": "Нічого не вказано",
 			"aretecasting": {
+				"reroll": "Перекинути",
 				"castspell": "Читати заклинання",
 				"castingspell": "Читання заклинання",
 				"casting": "Читання",
