@@ -45,7 +45,7 @@ export function addSpellRerollButton(message, html) {
     if (!card || card.querySelector(".wod20-spell-reroll")) return;
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "wod20-spell-reroll";
+    button.className = "wod20-spell-reroll ui-control";
     button.textContent = game.i18n.localize("wod.dialog.aretecasting.reroll");
     button.addEventListener("click", async () => {
         if (button.disabled) return;
