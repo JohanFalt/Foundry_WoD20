@@ -5,7 +5,7 @@ import { installFoundryEnv } from "./helpers/foundry-env.mjs";
 import { installScriptedRoll } from "./helpers/scripted-roll.mjs";
 
 installFoundryEnv();
-const { Charm, DialogPower } = await import("../module/dialogs/dialog-power.js");
+const { Charm, DialogPower, Gift } = await import("../module/dialogs/dialog-power.js");
 
 function spirit() {
     return {
@@ -20,16 +20,17 @@ function spirit() {
     };
 }
 
-async function rollCharm(rollResult) {
+async function rollPower(rollResult, { woundPenalty = 0, settings = {}, powerClass = Charm, name = "Blast" } = {}) {
     const actor = spirit();
-    const env = installFoundryEnv({ actors: [actor] });
+    actor.system.health.damage.woundpenalty = woundPenalty;
+    const env = installFoundryEnv({ actors: [actor], settings });
     const dice = installScriptedRoll([6, 7, 8, 2, 4, 9]);
     const system = {
-        type: "wod.types.charm", dice1: "rage", dice2: "",
+        type: powerClass === Charm ? "wod.types.charm" : "wod.types.gift", dice1: "rage", dice2: "",
         bonus: 0, difficulty: 6, description: "", details: ""
     };
     if (rollResult !== undefined) system.rollresult = rollResult;
-    const dialog = new DialogPower(actor, new Charm({ _id: "blast", name: "Blast", system }));
+    const dialog = new DialogPower(actor, new powerClass({ _id: "test-power", type: "Power", name, system }));
     await dialog.getData();
     await dialog._rollPower();
     await new Promise(resolve => setImmediate(resolve));
@@ -37,7 +38,7 @@ async function rollCharm(rollResult) {
 }
 
 test("Blast uses its Rage pool for exactly one aggravated damage card", async () => {
-    const { env, dice } = await rollCharm("aggravated");
+    const { env, dice } = await rollPower("aggravated");
     assert.equal(env.chatMessages.length, 1);
     assert.equal(dice.rolls.length, 6);
     assert.equal(dice.remaining(), 0);
@@ -49,7 +50,7 @@ test("Blast uses its Rage pool for exactly one aggravated damage card", async ()
 
 test("all Charm damage choices use damage cards", async () => {
     for (const type of ["bashing", "lethal", "aggravated"]) {
-        const { env } = await rollCharm(type);
+        const { env } = await rollPower(type);
         const card = env.renderedTemplates.at(-1).data.data;
         assert.equal(env.chatMessages.length, 1);
         assert.equal(card.type, "damage");
@@ -58,7 +59,7 @@ test("all Charm damage choices use damage cards", async () => {
 });
 
 test("legacy Charm without result choice remains a power test", async () => {
-    const { env } = await rollCharm();
+    const { env } = await rollPower();
     assert.equal(env.chatMessages.length, 1);
     assert.equal(env.renderedTemplates.at(-1).data.data.type, "power");
 });
@@ -72,3 +73,31 @@ test("Charm editor and item default expose all four result choices", () => {
     }
     assert.equal(model.Item.templates.power.rollresult, "power");
 });
+
+for (const [melee, ranged] of [[false, false], [true, false], [false, true], [true, true]]) {
+    test(`wounded spirit's Blast uses non-weapon damage rules with melee=${melee}, ranged=${ranged}`, async () => {
+        const { env } = await rollPower("aggravated", { woundPenalty: -2, settings: {
+            usePenaltyDamageMelee: melee, usePenaltyDamageRanged: ranged
+        } });
+        assert.equal(env.chatMessages.length, 1);
+        assert.equal(env.chatMessages[0].rolls.length, 6);
+        const card = env.renderedTemplates[0].data.data;
+        assert.equal(card.type, "damage");
+        assert.match(card.title, /wod\.health\.aggravated/);
+    });
+}
+
+for (const [name, powerClass, rollResult] of [
+    ["Incite Frenzy", Charm, "power"],
+    ["Test Gift", Gift, "aggravated"]
+]) {
+    test(`${name} remains a four-die power test when wounded`, async () => {
+        const { env } = await rollPower(rollResult, { woundPenalty: -2, name, powerClass });
+        assert.equal(env.chatMessages.length, 1);
+        assert.equal(env.chatMessages[0].rolls.length, 4);
+        const card = env.renderedTemplates[0].data.data;
+        assert.equal(card.type, "power");
+        assert.equal(card.action, name);
+        assert.doesNotMatch(card.title, /wod\.health\.aggravated/);
+    });
+}
