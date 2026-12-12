@@ -39,13 +39,13 @@ export default class WoDItemSheet extends foundry.appv1.sheets.ItemSheet {
 	async getData() {
 		const itemData = foundry.utils.duplicate(this.item);		
 
-		if (!itemData.system.iscreated) {
+		if (this.isEditable && !itemData.system.iscreated) {
 			itemData.system.version = game.system.version;
 			itemData.system.iscreated = true;
 			await this.item.update(itemData);
 		}
 
-		if (itemData.type == "Bonus") {
+		if (this.isEditable && itemData.type == "Bonus") {
 			if ((itemData.name == game.i18n.localize("wod.labels.new.bonus")) && (itemData.system.type != "")) {
 				itemData.name = game.i18n.localize(CONFIG.worldofdarkness.bonus[itemData.system.type]);
 
@@ -59,7 +59,7 @@ export default class WoDItemSheet extends foundry.appv1.sheets.ItemSheet {
 				await this.item.update(itemData);
 			}
 		}
-		if (itemData.type == "Fetish") {
+		if (this.isEditable && itemData.type == "Fetish") {
 			if ((itemData.system.type == "wod.types.fetish") && (!itemData.system.isrollable)) {
 				itemData.system.isrollable = true;	
 
@@ -71,7 +71,7 @@ export default class WoDItemSheet extends foundry.appv1.sheets.ItemSheet {
 				await this.item.update(itemData);	
 			}			
 		}
-		if (itemData.type == "Power") {
+		if (this.isEditable && itemData.type == "Power") {
 			if ((itemData.system.type == "wod.types.artpower") && (!itemData.system.isrollable)) {
 				itemData.system.isrollable = true;	
 
@@ -87,7 +87,7 @@ export default class WoDItemSheet extends foundry.appv1.sheets.ItemSheet {
 		data.graphicsettings = ActionHelper._getGraphicSettings();
 		data.listData = SelectHelper.SetupItem(this.item);
 
-		data.locked = this.locked;
+		data.locked = this.locked || !data.editable;
 		data.isCharacter = this.isCharacter;
 		data.isGM = game.user.isGM;	
 		data.hasChimerical = false;
@@ -146,11 +146,13 @@ export default class WoDItemSheet extends foundry.appv1.sheets.ItemSheet {
 			data.bonus = items;
 		}	
 
-		if (data.item.system?.description != undefined) {
-			data.item.system.description = await foundry.applications.ux.TextEditor.implementation.enrichHTML(data.item.system.description, {async: true});
-		}
-		if (data.item.system?.details != undefined) {
-			data.item.system.details = await foundry.applications.ux.TextEditor.implementation.enrichHTML(data.item.system.details, {async: true});
+		// Foundry's editor reads its initial value from the live Item. Enrich only the read-only preview.
+		if (data.locked) {
+			const options = {secrets: this.item.isOwner, relativeTo: this.item};
+			const editor = foundry.applications.ux.TextEditor.implementation;
+			const {description, details} = this.item.system;
+			if (description != null) data.enrichedDescription = await editor.enrichHTML(description, options);
+			if (details != null) data.enrichedDetails = await editor.enrichHTML(details, options);
 		}
 
 		if (data.item.system?.type === "wod.types.shapeform") {
@@ -315,6 +317,11 @@ export default class WoDItemSheet extends foundry.appv1.sheets.ItemSheet {
 
 	/** @override */
 	async _updateObject(event, formData) {
+		// V1 serializes every mounted ProseMirror editor, even on a name-only submit.
+		for (const field of ["system.description", "system.details"]) {
+			if (field in formData && this.editors[field]?.instance?.isDirty() === false) delete formData[field];
+		}
+
 		// A category target only works with the plain attribute bonus. After a change to another
 		// attribute type the target is cleared, so a specific Attribute has to be chosen.
 		if (this.item.type === "Bonus") {

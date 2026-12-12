@@ -199,7 +199,7 @@
 				<div class="infobox">
 
 					{{#if locked}}
-						<div class="headlineNormal textarea">{{{data.system.description}}}</div>					
+						<div class="headlineNormal textarea">{{{enrichedDescription}}}</div>
 					{{else}}
 						{{editor data.system.description target="system.description" engine="prosemirror" button=false owner=owner editable=true}}
 					{{/if}}
