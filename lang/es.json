@@ -2041,6 +2041,7 @@
 			"nonelisted": "Ninguno listado",
 			"aretecasting": {
 				"reroll": "Volver a tirar",
+				"rerollResources": "Se conservan los modificadores de Fuerza de Voluntad y Quintaesencia de la tirada original. No se gastan puntos adicionales.",
 				"castspell": "Lanzar hechizo",
 				"castingspell": "Lanzando hechizo",
 				"casting": "Lanzando",

@@ -2088,6 +2088,7 @@
 			"nonelisted": "None listed",
 			"aretecasting": {
 				"reroll": "Reroll",
+				"rerollResources": "Willpower and Quintessence modifiers carried over from the original roll. No additional points spent.",
 				"castspell": "Cast spell",
 				"castingspell": "Casting spell",	
 				"casting": "Casting",

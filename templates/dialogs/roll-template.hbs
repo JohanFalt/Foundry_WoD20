@@ -5,6 +5,10 @@
         <div class="tray-info-area">
             <div class="tray-action-area">{{data.title}}</div>
 
+            {{#if data.isSpellReroll}}
+                <div class="tray-action-area"><strong>{{localize "wod.dialog.aretecasting.rerollResources"}}</strong></div>
+            {{/if}}
+
             {{#if (gt data.info.length 0)}}
                 {{#each data.info as |info key|}}
                     <div class="tray-action-area">{{{info}}}</div>

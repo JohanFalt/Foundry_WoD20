@@ -1,4 +1,5 @@
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { installFoundryEnv } from "./helpers/foundry-env.mjs";
 import { actorDocument, createPcActor, createAdvantage } from "./helpers/fake-actor.mjs";
@@ -32,13 +33,15 @@ function laboratory(type, { bonusDice = false, wp = 1 } = {}) {
     game.user = { id: "caster", isGM: false };
     ChatMessage.getSpeaker = () => ({ actor: actor.id, alias: "Caster", scene: null, token: null });
     ChatMessage.applyMode = data => Object.assign(data, { whisper: [], blind: false, style: 0 });
-    const cast = async (options = {}) => {
-        const spell = Object.assign(new Rote(), {
+    const cast = async (options = {}, item) => {
+        const spell = new Rote(item);
+        if (!item) Object.assign(spell, {
             selectedSpheres: { forces: 2 }, spelltype: "vulgar", witnesses: true,
             useSpeciality: true, useWillpower: true, areteModifier: 1,
             sumSelectedDifficulty: 1, difficultyModifier: 1, quintessence: -1,
             selectedMods: ["distant target"]
-        }, options);
+        });
+        Object.assign(spell, options);
         const dialog = new DialogAreteCasting(actor, spell);
         dialog.close = () => {};
         installScriptedRoll(Array(7).fill(8));
@@ -74,6 +77,8 @@ for (const type of ["PC", "Mage"]) {
             assert.equal(changes.length, 1);
             assert.equal(env.chatMessages.length, 2);
             const [original, reroll] = env.renderedTemplates.map(entry => entry.data.data);
+            assert.equal(original.isSpellReroll, false);
+            assert.equal(reroll.isSpellReroll, true);
             assert.equal(reroll.type, "magic");
             assert.match(reroll.action, /reroll.*castingarete/i);
             assert.equal(reroll.title, original.title);
@@ -103,13 +108,75 @@ test("refused Willpower stays refused and the spell keeps its specialty rules", 
     assert.equal(env.renderedTemplates[1].data.data.multipleresult[0].successes, "wod.dice.successes: 3");
 });
 
-test("extended casts, saved Rotes and old or unsupported messages have no reroll", async () => {
+function roteItem(isextended) {
+    return { type: "Rote", name: "Trace the Flame", system: {
+        forces: 2, spelltype: "vulgar", instrument: { ispersonalized: true }, isextended,
+        description: '<p>Trace <em>the flame</em>.</p><section class="secret">Private annotation</section>',
+        details: "Private Item details"
+    } };
+}
+
+test("ordinary Rote replays its saved card after the Item changes, without copying private data into flags", async t => {
+    const { cast, env, changes } = laboratory("PC");
+    const item = roteItem(false);
+    const source = await cast({ useWillpower: true, quintessence: -1 }, item);
+    const original = env.renderedTemplates[0].data.data;
+    const [description] = original.systemtext;
+    assert.equal(description, item.system.description);
+    assert.equal(original.action, "Trace the Flame");
+    assert.equal(source.getFlag("worldofdarkness", "spellReroll").hasSystemText, true);
+    assert.doesNotMatch(JSON.stringify(source.flags), /Private annotation|Private Item details/);
+
+    // Stub the chat template and detached DOM used to read its original description.
+    const selector = ".wod20-roll > .tray-info-area > .tray-system-area";
+    source.content = '<div class="wod20-roll"><div class="tray-info-area"><div class="tray-system-area">'
+        + description + '</div></div></div>';
+    const template = { content: { querySelector(path) {
+        assert.equal(path, selector);
+        assert.equal(template.innerHTML, source.content);
+        return { innerHTML: description };
+    } } };
+    globalThis.document = { createElement: tag => { assert.equal(tag, "template"); return template; } };
+    t.after(() => delete globalThis.document);
+    item.name = "Renamed";
+    item.system.description = "Edited later";
+    installScriptedRoll([5, 6, 9]);
+    await rerollSpell(source);
+    const repeat = env.renderedTemplates[1].data.data;
+    assert.equal(changes.length, 1);
+    assert.deepEqual(repeat.systemtext, original.systemtext);
+    assert.deepEqual(repeat.info, original.info);
+    assert.equal(repeat.title, original.title);
+    assert.equal(repeat.action, "wod.dialog.aretecasting.reroll — Trace the Flame");
+    assert.equal(repeat.isSpellReroll, true);
+    assert.equal(env.chatMessages[1].rolls.length, source.rolls.length);
+});
+
+test("extended free casting and extended Rotes do not offer rerolls", async () => {
     const { cast, env } = laboratory("Mage");
-    for (const options of [{ isExtendedCasting: true }, { isRote: true }]) {
-        const source = await cast(options);
+    const free = await cast({ isExtendedCasting: true });
+    const rote = await cast({}, roteItem(true));
+    for (const source of [free, rote]) {
         assert.equal(source.flags, undefined);
         await rerollSpell(source);
     }
+    assert.equal(env.chatMessages.length, 2);
+});
+
+test("resource notice is translated in all seven languages and gated on a reroll in the chat template", () => {
+    const messages = ["en", "de", "es", "fr", "it", "pt-BR", "uk"].map(lang => {
+        const json = readFileSync(new URL("../lang/" + lang + ".json", import.meta.url), "utf8");
+        return JSON.parse(json.replace(/^\uFEFF/, "")).wod.dialog.aretecasting.rerollResources;
+    });
+    for (const message of messages) assert.ok(message?.trim());
+    assert.equal(new Set(messages).size, messages.length);
+    assert.equal(messages[0], "Willpower and Quintessence modifiers carried over from the original roll. No additional points spent.");
+    const template = readFileSync(new URL("../templates/dialogs/roll-template.hbs", import.meta.url), "utf8");
+    assert.match(template, /{{#if data\.isSpellReroll}}\s*<div[^>]*><strong>{{localize "wod\.dialog\.aretecasting\.rerollResources"}}<\/strong><\/div>\s*{{\/if}}/);
+});
+
+test("unsupported or corrupt snapshots cannot be replayed", async () => {
+    const { cast, env } = laboratory("Mage");
     const source = await cast();
     source.flags.worldofdarkness.spellReroll.version = 2;
     await rerollSpell(source);
@@ -117,7 +184,7 @@ test("extended casts, saved Rotes and old or unsupported messages have no reroll
     snapshot.version = 1;
     snapshot.numDices = source.rolls.length + 1;
     await rerollSpell(source);
-    assert.equal(env.chatMessages.length, 3);
+    assert.equal(env.chatMessages.length, 1);
 });
 
 test("preserves source audience, blind status, author and token after the current mode and selection change", async () => {

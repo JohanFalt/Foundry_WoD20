@@ -2041,6 +2041,7 @@
 			"nonelisted": "Keine aufgeführt",
 			"aretecasting": {
 				"reroll": "Erneut würfeln",
+				"rerollResources": "Die Modifikatoren für Willenskraft und Quintessenz gelten vom ursprünglichen Wurf weiter. Es werden keine weiteren Punkte ausgegeben.",
 				"castspell": "Zaubern",
 				"castingspell": "Zauberspruch",
 				"casting": "Zaubern",

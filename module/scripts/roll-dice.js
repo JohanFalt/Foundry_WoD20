@@ -592,6 +592,7 @@ export async function DiceRoller(diceRoll, { recordSpell = false, spellMessage =
         data: {
             actor: diceRoll.actor,
             type: diceRoll.origin,
+            isSpellReroll: Boolean(spellMessage),
             action: spellMessage ? `${game.i18n.localize("wod.dialog.aretecasting.reroll")} — ${diceRoll.action}` : diceRoll.action,
             title: rollInfo,
 			info: info,		
@@ -635,6 +636,7 @@ export async function DiceRoller(diceRoll, { recordSpell = false, spellMessage =
                 specialityAllowBotch: rules.specialityAllowBotch,
             }
         };
+        if (systemtext.length) spellReroll.hasSystemText = true;
         chatData.flags = {worldofdarkness: {spellReroll}};
     }
     if (spellMessage) {

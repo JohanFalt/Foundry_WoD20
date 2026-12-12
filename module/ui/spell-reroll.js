@@ -29,6 +29,13 @@ export async function rerollSpell(message) {
     roll.usewillpower = snapshot.usewillpower;
     roll.dicetext = snapshot.dicetext;
     roll.extraInfo = snapshot.extraInfo;
+    if (snapshot.hasSystemText) {
+        // Use the description already on the source card, including its Foundry secret markup.
+        // No Item lookup or rich text in message flags, which are independent of HTML visibility.
+        const card = document.createElement("template");
+        card.innerHTML = message.content;
+        roll.systemText = card.content.querySelector(".wod20-roll > .tray-info-area > .tray-system-area")?.innerHTML ?? "";
+    }
     await DiceRoller(roll, { spellMessage: message });
 }
 
