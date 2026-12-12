@@ -21,7 +21,8 @@ for (const [object, key] of [[SelectHelper, "SetupItem"], [ActionHelper, "_getGr
     object[key] = () => ({});
 }
 
-const link = "@UUID[Item.someItem]{Reference}";
+const link = "@UUID[Item.abcdefghijklmnop]{Reference}";
+const inlineRoll = "[[1d10]]";
 const secret = '<section class="secret"><p>Hidden</p></section>';
 const revealed = '<section class="secret revealed"><p>Revealed</p></section>';
 const publicText = '<p><strong>Bold</strong> <em>italics</em> ' + link + '</p>';
@@ -35,7 +36,9 @@ function fixture(type, {owner = true, editable = true, created = true, actorType
     const calls = [];
     foundry.applications.ux = { TextEditor: { implementation: { enrichHTML: async (value, options) => {
         calls.push(options);
-        return (options.secrets ? value : value.replace(secret, "")).replace(link, '<a class="content-link">Reference</a>');
+        return (options.secrets ? value : value.replace(secret, ""))
+            .replace(link, '<a class="content-link">Reference</a>')
+            .replace(inlineRoll, '<a class="inline-roll inline-result">6</a>');
     } } } };
     return { item, sheet: new WoDItemSheet(item, {editable}), calls };
 }
@@ -56,6 +59,48 @@ for (const [label, type, actorType] of [["PC Rote", "Rote", "PC"], ["Legacy Rote
         assert.deepEqual(await sheet._updateObject(null, formData), { name: "Renamed" });
     });
 }
+
+test("Item rename preserves formatted source, unrevealed secrets, UUIDs and inline rolls in both rich fields", async () => {
+    const {item, sheet, calls} = fixture("Item");
+    const before = {};
+    for (const field of fields) {
+        before[field] = `<p><strong>${field}</strong> <em>roll</em>: ${inlineRoll} — ${link}</p>\n${secret}`;
+        item.system[field] = before[field];
+    }
+
+    const edit = await sheet.getData();
+    // In v14 the template helper receives data.system, then ProseMirror initializes from the live Item.
+    const formData = {name: "Renamed"};
+    for (const field of fields) {
+        const path = "system." + field;
+        sheet.editors[path] = { instance: { isDirty: () => false } };
+        formData[path] = item.system[field];
+    }
+    const update = await sheet._updateObject(null, formData);
+    // Apply the submitted fields to a separate copy of the stored source, as a document update would.
+    const after = {...before};
+    for (const field of fields) {
+        if (Object.hasOwn(update, "system." + field)) after[field] = update["system." + field];
+    }
+    assert.deepEqual(after, before);
+    assert.deepEqual(update, {name: "Renamed"});
+    assert.equal(calls.length, 0, "editing must not enrich the source or evaluate inline rolls");
+    for (const field of fields) {
+        assert.equal(edit.data.system[field], before[field]);
+        assert.equal(item.system[field], before[field]);
+    }
+
+    sheet.locked = true;
+    item.isOwner = false;
+    const preview = await sheet.getData();
+    for (const [field, html] of [["description", preview.enrichedDescription], ["details", preview.enrichedDetails]]) {
+        assert.ok(html.includes(`<strong>${field}</strong> <em>roll</em>`));
+        assert.ok(html.includes('class="content-link"'));
+        assert.ok(html.includes('class="inline-roll inline-result"'));
+        assert.ok(!html.includes(secret));
+        assert.equal(item.system[field], before[field], "preview must leave the stored formula and UUID intact");
+    }
+});
 
 for (const [role, owner, editable] of [["GM", true, true], ["Owner", true, true], ["Observer", false, false], ["read-only Owner", true, false]]) {
     test(role + ": locked preview enriches links with Document ownership and never changes the source", async () => {
