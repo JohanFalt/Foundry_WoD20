@@ -221,6 +221,11 @@
 						</select>
 						<span class="floating-label">{{localize "wod.labels.power.level"}}</span>
 					</div>					
+
+					<div class="infobox bioInformationArea floating-label-group">
+						<input class="sheet-infoValues editable" name="system.category" type="text" value="{{data.system.category}}" data-dtype="String" autocomplete="off" />
+						<span class="floating-label">{{localize "wod.power.giftcategory"}}</span>
+					</div>
 				{{/if}}
 
 				{{#if (eq data.system.type "wod.types.rite")}}

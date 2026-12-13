@@ -1203,15 +1203,48 @@ export default class ItemHelper {
 		const giftsByRank = Object.keys(groups)
 			.map(Number)
 			.sort((a, b) => a - b)
-			.map(rank => ({
-				rank: String(rank),
-				gifts: groups[String(rank)]
-			}));
+			.map(rank => {
+				const categories = this.GroupGiftsByCategory(groups[String(rank)]);
+
+				return {
+					rank: String(rank),
+					categories,
+					gifts: categories.flatMap(group => group.gifts)
+				};
+			});
 
 		return {
 			giftsByRank,
 			flatGifts: giftsByRank.flatMap(group => group.gifts)
 		};
+	}
+
+	/**
+	 * Groups the Gifts of one rank by their optional category (system.category).
+	 * Gifts without a category come first in a group with an empty label, so the sheet
+	 * shows them as before, without a heading. Categories that differ only in case or
+	 * surrounding spaces share one group, labelled with the first spelling by name order.
+	 * @param {Item[]} gifts Gifts of one rank, already sorted by name
+	 * @returns {{category: string, gifts: Item[]}[]}
+	 */
+	static GroupGiftsByCategory(gifts) {
+		const groups = new Map();
+
+		for (const gift of gifts) {
+			const category = typeof gift.system.category === "string" ? gift.system.category.trim() : "";
+			const key = category.toLocaleLowerCase();
+
+			if (!groups.has(key)) groups.set(key, { category, gifts: [] });
+			groups.get(key).gifts.push(gift);
+		}
+
+		return [...groups.entries()]
+			.sort(([a], [b]) => {
+				if (a === "") return -1;
+				if (b === "") return 1;
+				return a.localeCompare(b);
+			})
+			.map(([, group]) => group);
 	}
 
 	static GroupCharmsByType(charmItems) {

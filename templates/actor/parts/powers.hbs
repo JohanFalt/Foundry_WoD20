@@ -36,9 +36,14 @@
                                 <div class="headlineRow splatFont" data-area="giftrank{{rankGroup.rank}}">
                                     {{localize "wod.advantages.rank"}} {{rankGroup.rank}}
                                 </div>
-                                {{#each rankGroup.gifts as |item id|}}
-                                    {{> "systems/worldofdarkness/templates/actor/parts/power_listpower.hbs" 
-                                        item=item config=../../../config actor=../../../actor locked=../../../locked showclear=false}}
+                                {{#each rankGroup.categories as |categoryGroup|}}
+                                    {{#if categoryGroup.category}}
+                                        <div class="headlineRow headlineNormal" data-area="giftcategory">{{categoryGroup.category}}</div>
+                                    {{/if}}
+                                    {{#each categoryGroup.gifts as |item id|}}
+                                        {{> "systems/worldofdarkness/templates/actor/parts/power_listpower.hbs"
+                                            item=item config=../../../../config actor=../../../../actor locked=../../../../locked showclear=false}}
+                                    {{/each}}
                                 {{/each}}
                             </div>
                         {{/each}}
