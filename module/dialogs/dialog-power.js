@@ -662,13 +662,15 @@ export class DialogPower extends FormApplication {
      * @param {Object} data - Dialog data object
      */
     _handleDice2Path(data) {
-        if (this.actor.system.advantages.path?.label === "custom") {
-            data.object.abilityName = this.actor.system.advantages.path?.custom;
+        const path = this.actor.system.advantages.path;
+        const trait = this.actor.type === "PC" ? path?.system : path;
+        if (trait?.label === "custom") {
+            data.object.abilityName = path?.custom;
         }
         else {
-            data.object.abilityName = game.i18n.localize(this.actor.system.advantages.path?.label);
+            data.object.abilityName = trait?.label && game.i18n.localize(trait.label);
         }
-        data.object.abilityValue = parseInt(this.actor.system.advantages.path?.roll ?? 0);
+        data.object.abilityValue = parseInt(trait?.roll ?? 0);
     }
 
     /**
