@@ -58,6 +58,10 @@
             <a class="pointer clearPower" title="{{localize 'wod.labels.power.clearpower'}}" data-powertype="power" data-action="powerClear" data-itemid="{{item._id}}"><i class="icon fa-solid fa-lock"></i></a>
         {{/if}}
 
+        {{#if canSyncGift}}
+            <button type="button" class="icon fa-solid fa-rotate" data-action="syncGift" data-itemid="{{item._id}}"
+                    title="{{localize 'wod.giftSync.title'}}" aria-label="{{localize 'wod.giftSync.title'}}"></button>
+        {{/if}}
         {{> "systems/worldofdarkness/templates/actor/parts/list_icons.hbs" showsendchat=true showedit=true showdelete=true showtooltip=true item=item locked=locked edittitle="wod.labels.edit.headline" deletetitle="wod.labels.remove.headline" collapseclass="power"}}
     </div>
 </div>

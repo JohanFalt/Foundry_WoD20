@@ -1424,6 +1424,19 @@
 			"spent": "Spent",
 			"experience": "Experience"
 		},
+		"giftSync": {
+			"title": "Update Gift from compendium",
+			"hint": "Select the fields to replace. Unselected fields keep their local values.",
+			"local": "On character",
+			"source": "In compendium",
+			"useSource": "Use compendium value",
+			"apply": "Update selected fields",
+			"unavailable": "Only a Gamemaster can update a Gift on an editable PC.",
+			"noSource": "This Gift has no accessible Gift source in a compendium.",
+			"changed": "The Gift or its source changed. Reopen the comparison to review the current values.",
+			"noChanges": "There are no differing source values to apply.",
+			"updated": "The selected Gift fields were updated."
+		},
 		"labels": {
 			"rolling": "Rolling",
 			"addedbonus": "Added bonuses",
