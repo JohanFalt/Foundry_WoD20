@@ -506,6 +506,13 @@ export default class SplatItemSheet extends HandlebarsApplicationMixin(WoDItemSh
                 update = true;
             }
 
+            if (droppedItem.system.type === "wod.types.aspect") {
+                itemCopy.system.placement = "power";
+                itemCopy.system.order = itemData.system.powers.length;
+                itemData.system.powers.push(itemCopy);
+                update = true;
+            }
+
             if (droppedItem.system.type === "wod.types.othertraits") {
                 if (droppedItem.system.placement === "feature") {
                     itemCopy.system.order = itemData.system.features.length;

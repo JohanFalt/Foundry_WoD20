@@ -2183,17 +2183,16 @@ input.sheet-infoWidth {
   padding-bottom: 3px;
 }
 
+/* Icon and empty placeholder share a fixed width so dots line up regardless of font metrics */
 .wod20 div.speciality-ability-icon,
 .wod20 div.speciality-attribute-icon,
-.wod20 div.speciality-magic-icon {
-  margin-right: 10px;
-  margin-left: 5px;
-}
-
+.wod20 div.speciality-magic-icon,
 .wod20 div.speciality-ability-empty-icon,
 .wod20 div.speciality-attribute-empty-icon,
 .wod20 div.speciality-magic-empty-icon {
-  margin-right: 25px;
+  width: 1.25em;
+  margin: 0 10px 0 5px;
+  text-align: center;
 }
 
 .wod20 div.rank-area {
@@ -2613,6 +2612,22 @@ input.sheet-infoWidth {
 
 .wod20 .pc-power-shapes .shape-panel:hover {
   border-color: var(--main-dim-color);
+}
+
+.wod20 .pc-power-shapes .shape-panel.drag-over {
+  border-color: var(--main-full-color);
+  box-shadow: 0 0 0 2px var(--main-full-color);
+}
+
+.wod20 .pc-power-shapes .shape-aspect-list {
+  margin-top: 8px;
+  text-align: left;
+}
+
+.wod20 .pc-power-shapes .shape-aspect-row {
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
 }
 
 .wod20 .pc-power-shapes .shape-panel.shape-panel-active {

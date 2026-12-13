@@ -57,11 +57,11 @@ test("an existing Werewolf can switch to each language's printed order and back 
     const reopened = structuredClone(actor);
     for (const lang of ["en", "pt-BR"]) {
         useLanguage(lang);
-        const middlePair = lang === "en" ? ["leadership", "intimidation"] : ["intimidation", "leadership"];
+        // The printed W20 sheet lists Intimidation before Leadership in every language.
         for (const prepare of [stats, settingsTab]) {
             const rows = (await prepare(reopened)).talents;
             assert.deepEqual(ids(rows), [
-                "alertness", "athletics", "brawl", "empathy", "expression", ...middlePair,
+                "alertness", "athletics", "brawl", "empathy", "expression", "intimidation", "leadership",
                 "primalurge", "streetwise", "subterfuge"
             ]);
             assert.equal(game.i18n.localize(rows[4].system.label), lang === "en" ? "Expression" : "Expressão");

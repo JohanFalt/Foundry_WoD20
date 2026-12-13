@@ -727,6 +727,15 @@ export const systemSettings = function() {
 		type: Boolean,
 	});
 
+    game.settings.register("worldofdarkness", "patch760", {
+		name: "patch760",
+		hint: "patch760",
+		scope: "world",
+		config: false,
+		default: false,
+		type: Boolean,
+	});
+
     /* Messages */
     game.settings.register("worldofdarkness", "readmessage01", {
 		name: "Read message01",

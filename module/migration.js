@@ -2560,6 +2560,7 @@ export  const updates = async () => {
     let patch730 = false;
     let patch740 = false;
     let patch750 = false;
+    let patch760 = false;
 
     let newfunctions = "";
 
@@ -2589,6 +2590,7 @@ export  const updates = async () => {
         patch730 = game.settings.get('worldofdarkness', 'patch730');
         patch740 = game.settings.get('worldofdarkness', 'patch740');
         patch750 = game.settings.get('worldofdarkness', 'patch750');
+        patch760 = game.settings.get('worldofdarkness', 'patch760');
     } 
     catch (e) {
     }
@@ -2809,33 +2811,39 @@ export  const updates = async () => {
         newfunctions += '<li>[PC Actor VtM/Legacy VtM] Vampires, including Kindred of the East, now take half of the bashing damage left after soak, rounded down. The chat card and the health track show the same result. <a href="https://github.com/JohanFalt/Foundry_WoD20/issues/1516">[#1516]</a>, <a href="https://github.com/JohanFalt/Foundry_WoD20/pull/1518">[PR #1518]</a></li>';       
     }
 
+    if (!patch760) {
+        game.settings.set('worldofdarkness', 'patch760', true);
+
+        newfunctions += '<li>Spirit Charms can roll bashing, lethal or aggravated damage instead of a power test. <a href="https://github.com/JohanFalt/Foundry_WoD20/issues/478">[#478]</a></li>';
+        newfunctions += '<li>An Attribute bonus can now target All Physical, All Social or All Mental Attributes. <a href="https://github.com/JohanFalt/Foundry_WoD20/issues/1275">[#1275]</a></li>';
+        newfunctions += '<li>[PC Actor] A button on the Stats tab shows the Attribute and Ability specialties under each trait. <a href="https://github.com/JohanFalt/Foundry_WoD20/issues/1339">[#1339]</a></li>';
+        newfunctions += '<li>[PC Actor] New setting "Use printed sheet order" under Settings, Abilities lists the Abilities in the order of the printed character sheet. <a href="https://github.com/JohanFalt/Foundry_WoD20/issues/1394">[#1394]</a></li>';
+        newfunctions += '<li>[PC Actor MtA/Legacy MtA] Cast Spell chat cards have a Reroll button that repeats the roll without spending more Willpower or Quintessence. <a href="https://github.com/JohanFalt/Foundry_WoD20/issues/1481">[#1481]</a></li>';
+        newfunctions += '<li>[PC Actor VtM/Legacy VtM] Vampires of the 14th to 16th generation now have a Blood Pool of 10 and the sheet shows the most blood that can be used at a full pool. <a href="https://github.com/JohanFalt/Foundry_WoD20/issues/973">[#973]</a></li>';
+        newfunctions += '<li>[PC Actor WtA] Gifts on the PC sheet can have an optional category and are grouped by that category within each rank. <a href="https://github.com/JohanFalt/Foundry_WoD20/issues/1381">[#1381]</a></li>';
+        newfunctions += '<li>[PC Actor Exalted] Aspects can be linked to a shapeform on the aspect sheet and turn on or off with that form.</li>';
+
+        newfunctions += '<li>Flat movement bonuses are now added before movement multipliers, so Walk 7 with +2 and x3 gives 27. <a href="https://github.com/JohanFalt/Foundry_WoD20/pull/1524">[#1524]</a></li>';
+        newfunctions += '<li>A Spray attack against a single target now applies half of the attack successes, as in the rules. <a href="https://github.com/JohanFalt/Foundry_WoD20/pull/1526">[#1526]</a></li>';
+        newfunctions += '<li>Renaming an Item no longer removes secret blocks or other rich text from its description and details. <a href="https://github.com/JohanFalt/Foundry_WoD20/issues/1532">[#1532]</a></li>';
+        newfunctions += '<li>Renaming a legacy Actor no longer changes biography and other rich-text fields that were not edited. <a href="https://github.com/JohanFalt/Foundry_WoD20/issues/1535">[#1535]</a></li>';
+        newfunctions += '<li>[PC Actor bug] Dropping a Splat with an Ability that cannot be found now shows an error and leaves the actor unchanged. <a href="https://github.com/JohanFalt/Foundry_WoD20/issues/1508">[#1508]</a></li>';
+        newfunctions += '<li>[PC Actor Exalted bug] Aspects are now listed on the Power tab.</li>';
+        newfunctions += '<li>[Creature bug] Rites are now shown on the legacy Creature sheet. <a href="https://github.com/JohanFalt/Foundry_WoD20/issues/1218">[#1218]</a></li>';
+    }
+
     if (newfunctions == "") {
         newfunctions += 'Issues fixed in version:<br />';   
     }
-        
-    if (_compareVersion(installedVersion, '7.3.1')) {
-        newfunctions += '<li>[PC Actor DtF] Fixed problem with apocalyptic forms which weren\'t added correctly to the actor.</li>';
-        newfunctions += '<li>[PC Actor DtF] Added drag and drop to fix the order of apocalyptic forms on the actor sheet.</li>';
-        newfunctions += '<li>[PC Actor DtF] Added a missed high torment apocalyptic form for the Ninsun (Fiend) template in the compendium.</li>';
-        newfunctions += '<li>[PC Actor DtF] Added the bio field Celestial name for all demon templates.</li>';
-        newfunctions += '<li>[PC Actor VtM] Corrected the ghoul templates as it had a wrong knowledge ability.</li>';
-    }
 
-    if (_compareVersion(installedVersion, '7.3.2')) {
-        newfunctions += '<li>In some cases when a actor of the old types was created it was set as incapicitated.</li>';
-        newfunctions += '<li>All attributes are now displayed as weapon attributes.</li>';
-        newfunctions += '<li>[PC Actor DtF] Demon template now hold Conviction than Self-Control.</li>';
-        newfunctions += '<li>[PC Actor WtO] Added Artifacts as gear items.</li>';
-        newfunctions += '<li>[PC Actor VtM] Fixed problem with max value of attribute and ability displays of very low generations.</li>';
+    if (_compareVersion(installedVersion, '7.6.1')) {
     }
-
-    
 
     game.settings.set('worldofdarkness', 'worldVersion', migrationVersion);
 
     const headline = "Version "+migrationVersion+" installed";
 
-    let message = 'New version of the system has been installed. All new functions, alterations and bug fixes can be read in detail at <a href="https://github.com/JohanFalt/Foundry_WoD20/wiki/Changelog#fix-of-v74">Changelog</a>.<br /><br />';
+    let message = 'New version of the system has been installed. All new functions, alterations and bug fixes can be read in detail at <a href="https://github.com/JohanFalt/Foundry_WoD20/wiki/Changelog#fix-of-v76">Changelog</a>.<br /><br />';
     message += 'If you find any problems, are missing things or just would like a feature that the System is lacking, please report these <a href="https://github.com/JohanFalt/Foundry_WoD20/issues">HERE</a><br /><br />';
     message += 'If you wish to read about the system you can do so <a href="https://github.com/JohanFalt/Foundry_WoD20/wiki">HERE</a><br /><br />';
     message += '<p>To see how the PC actor is used and how to use it, please check the Foundry tour for this purpose.</p>';

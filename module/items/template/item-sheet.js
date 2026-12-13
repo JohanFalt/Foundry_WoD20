@@ -1,5 +1,6 @@
 import ActionHelper from "../../scripts/action-helpers.js";
 import BonusHelper from "../../scripts/bonus-helpers.js"
+import AspectHelper from "../../scripts/aspect-helpers.js";
 import SelectHelper from "../../scripts/select-helpers.js"
 import { calculateTotals } from "../../scripts/totals.js";
 import { normalizeMovementInput, parseMovementInput } from "../../scripts/movement-input.js";
@@ -174,6 +175,27 @@ export default class WoDItemSheet extends foundry.appv1.sheets.ItemSheet {
 			}
 		}
 
+		if (data.item.system?.type === "wod.types.aspect") {
+			data.shapeformLinkList = {
+				"": game.i18n.localize("wod.labels.aspect.unlinked")
+			};
+			if (data.hasActor && this.actor?.items) {
+				const forms = this.actor.items.filter(item => AspectHelper.isShapeform(item));
+				forms.sort((a, b) => {
+					const orderA = a.system?.order !== undefined ? Number(a.system.order) : 999;
+					const orderB = b.system?.order !== undefined ? Number(b.system.order) : 999;
+					if (orderA !== orderB) return orderA - orderB;
+					return String(a.name || "").localeCompare(String(b.name || ""));
+				});
+				for (const form of forms) {
+					const label = form.system?.label || form.name;
+					data.shapeformLinkList[form.id] = game.i18n.localize(label) !== label
+						? game.i18n.localize(label)
+						: label;
+				}
+			}
+		}
+
 		console.log(`${data.item.name} - (${data.item.type})`);
 		console.log(data.item);
 
@@ -334,7 +356,20 @@ export default class WoDItemSheet extends foundry.appv1.sheets.ItemSheet {
 			}
 		}
 
-		return super._updateObject(event, formData);
+		const parentidChanging = AspectHelper.isAspect(this.item) && ("system.parentid" in formData);
+		const result = await super._updateObject(event, formData);
+
+		if (parentidChanging && this.actor) {
+			await AspectHelper.setAspectFormLink(this.item, this.actor, this.item.system.parentid || "");
+			if (this.actor.type === "PC") {
+				let actorData = foundry.utils.duplicate(this.actor);
+				actorData = await calculateTotals(actorData);
+				actorData.system.settings.isupdated = false;
+				await this.actor.update(actorData);
+			}
+		}
+
+		return result;
 	}
 
 	async _onToggleLocked(event) {

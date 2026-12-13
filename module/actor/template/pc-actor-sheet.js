@@ -22,7 +22,7 @@ import { OnItemCreate,
 			OnQuintessenceWheelClick, 
 			OnParadoxWheelClick, 
 			OnHandleImbalance,
-			OnFormActivate, 
+			OnFormActivate,
 			OnPowerSort, 
 			OnPowerClear, 
 			OnGenerationChange, 
@@ -30,6 +30,7 @@ import { OnItemCreate,
 			SendChat, 
 			RollDice, 
 			OnEditImage } from "../../scripts/action-helpers.js";
+import AspectHelper from "../../scripts/aspect-helpers.js";
 
 import { calculateHealth, actorHasCorpus } from "../../scripts/health.js";
 import { calculateTotals } from "../../scripts/totals.js";
@@ -793,6 +794,14 @@ export default class PCActorSheet extends HandlebarsApplicationMixin(foundry.app
 			}
 		}
 
+		// Highlight shapeform panel when linking aspects
+		const shapePanel = event.target.closest('.shape-panel[data-itemid]');
+		if (shapePanel) {
+			event.preventDefault();
+			shapePanel.classList.add('drag-over');
+			return;
+		}
+
 		// Highlight ability category drop zone
 		const abilityZone = event.target.closest('.ability-statArea[data-droparea]');
 		if (abilityZone) {
@@ -822,8 +831,27 @@ export default class PCActorSheet extends HandlebarsApplicationMixin(foundry.app
 		}
 	}
 
+	_findShapePanelAtDrop(event) {
+		const fromTarget = event.target?.closest?.(".shape-panel[data-itemid]");
+		if (fromTarget) {
+			return fromTarget;
+		}
+		if (typeof event.clientX === "number" && typeof event.clientY === "number") {
+			const hit = document.elementsFromPoint(event.clientX, event.clientY)
+				.find(el => el.closest?.(".shape-panel[data-itemid]"));
+			return hit?.closest(".shape-panel[data-itemid]") ?? null;
+		}
+		return null;
+	}
+
 	async _onDropItem(event, data) {
 		const droppedItem = await Item.implementation.fromDropData(data);
+		const shapePanel = this._findShapePanelAtDrop(event);
+		const formId = shapePanel?.dataset?.itemid;
+
+		if (AspectHelper.isAspect(droppedItem)) {
+			return this._onDropAspect(event, droppedItem, formId);
+		}
 
 		if (droppedItem.type === "Splat") {
 			// Check if actor already has a splat installed
@@ -875,6 +903,59 @@ export default class PCActorSheet extends HandlebarsApplicationMixin(foundry.app
 
 		return await this.actor.createEmbeddedDocuments('Item', [itemData]);
     }
+
+	/**
+	 * Drop an aspect onto the actor or onto a shapeform panel (sets parentid).
+	 */
+	async _onDropAspect(event, droppedItem, formId) {
+		event.preventDefault?.();
+		event.stopPropagation?.();
+
+		const form = formId ? this.actor.items.get(formId) : null;
+		if (formId && !AspectHelper.isShapeform(form)) {
+			ui.notifications.warn(game.i18n.localize("wod.labels.aspect.invalidform"));
+			return;
+		}
+
+		const onThisActor = droppedItem.isEmbedded && droppedItem.actor?.id === this.actor.id;
+
+		if (onThisActor) {
+			if (!formId) {
+				ui.notifications.info(game.i18n.localize("wod.labels.aspect.dropontoform"));
+				return;
+			}
+			const ok = await AspectHelper.setAspectFormLink(droppedItem, this.actor, formId);
+			if (!ok) {
+				ui.notifications.warn(game.i18n.localize("wod.labels.aspect.invalidform"));
+				return;
+			}
+
+			let actorData = foundry.utils.duplicate(this.actor);
+			actorData = await calculateTotals(actorData);
+			actorData.system.settings.isupdated = false;
+			await this.actor.update(actorData);
+			this.render();
+			return;
+		}
+
+		const itemData = droppedItem.toObject();
+		itemData.system = itemData.system || {};
+		itemData.system.placement = "power";
+		itemData.system.isremovable = true;
+		itemData.system.parentid = formId || "";
+		const bonusActive = form
+			? AspectHelper.shouldBonusesBeActive(itemData, form)
+			: false;
+		AspectHelper.setBonuslistActive(itemData, bonusActive);
+
+		await this.actor.createEmbeddedDocuments("Item", [itemData]);
+
+		let actorData = foundry.utils.duplicate(this.actor);
+		actorData = await calculateTotals(actorData);
+		actorData.system.settings.isupdated = false;
+		await this.actor.update(actorData);
+		this.render();
+	}
 
 	async _onReorderItem(event, data) {
 		// Validate this is the correct document
@@ -1122,12 +1203,6 @@ function printedAbilityLayout(actor) {
 	}
 	const layout = dataability[settings.variant]?.[era] ?? dataability[sheet]?.[era] ??
 		dataability[settings.splat]?.[era] ?? dataability[settings.game]?.[era] ?? {};
-	if (layout === dataability.werewolf.modern && game.i18n.lang === "en") {
-		// The English W20 sheet prints Leadership immediately before Intimidation.
-		const talents = layout.talents.filter(id => id !== "leadership");
-		talents.splice(talents.indexOf("intimidation"), 0, "leadership");
-		return { ...layout, talents };
-	}
 	return layout;
 }
 
@@ -1419,6 +1494,9 @@ export const preparePowersContext = async function (context, actor) {
 		if (orderA !== orderB) return orderA - orderB;
 		return a.name.localeCompare(b.name);
 	});
+
+	context.aspects = AspectHelper.getAllAspects(actor);
+	context.aspectsByFormId = AspectHelper.buildAspectsByFormId(actor);
 
 	// Spheres
 	context.spheres = actor.items.filter(item => item.type === "Sphere" && item.system.settings.isvisible);

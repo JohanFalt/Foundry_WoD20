@@ -1812,6 +1812,7 @@
 				"horror": "New horror",
 				"ancientsorcery": "New ancient sorcery",
 				"shapeform": "New shapeshifting form",
+				"aspect": "New aspect",
 				"description": "Select what type of item you wish want to create to the sheet by clicking on the correct button below."
 			},
 			"add": {
@@ -1926,7 +1927,16 @@
 				"numinapower": "Edit ritual/spell",
 				"horror": "Edit horror",
 				"stain": "Edit stain",
-				"realm": "Edit realm"
+				"realm": "Edit realm",
+				"aspect": "Edit aspect"
+			},
+			"aspect": {
+				"unlinked": "Not linked to a form",
+				"unlink": "Unlink from form",
+				"linkedform": "Shapeshifting form",
+				"linkhint": "Choose which shapeshifting form this aspect belongs to. Its bonuses apply only while that form is active and the aspect is toggled on.",
+				"dropontoform": "Drop the aspect onto a shapeshifting form to link it, or open the aspect and choose a form.",
+				"invalidform": "That is not a valid shapeshifting form."
 			},
 			"remove": {
 				"headline": "Remove",
@@ -1988,7 +1998,8 @@
 				"numina": "Remove numina",
 				"numinapower": "Remove ritual/spell",
 				"horror": "Remove horror",
-				"stain": "Remove stain"
+				"stain": "Remove stain",
+				"aspect": "Remove aspect"
 			},
 			"show": {
 				"background": "Show backgrounds",

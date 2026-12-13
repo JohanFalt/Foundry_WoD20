@@ -54,6 +54,21 @@
                                 {{{shapeform.system.description}}}
                             </div>
                         {{/if}}
+                        {{#if (lookup ../aspectsByFormId shapeform._id)}}
+                            <div class="shape-aspect-list">
+                                <div class="splatFont">{{localize "wod.types.aspect"}}</div>
+                                {{#each (lookup ../aspectsByFormId shapeform._id) as |aspect|}}
+                                    <div class="flex-rows shape-aspect-row" data-itemid="{{aspect._id}}">
+                                        {{#if (isChecked aspect.system.isactive)}}
+                                            <i class="item-active pointer icon fa-regular fa-square-check" title="{{localize 'wod.power.active'}}" data-itemid="{{aspect._id}}" data-type="isactive" data-action="itemActive"></i>
+                                        {{else}}
+                                            <i class="item-active pointer icon fa-regular fa-square" title="{{localize 'wod.power.active'}}" data-itemid="{{aspect._id}}" data-type="isactive" data-action="itemActive"></i>
+                                        {{/if}}
+                                        <span class="headlineNormal">{{aspect.name}}</span>
+                                    </div>
+                                {{/each}}
+                            </div>
+                        {{/if}}
                     </div>
                 </div>
             {{/each}}

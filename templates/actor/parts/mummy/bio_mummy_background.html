@@ -34,7 +34,7 @@
         <label class="headlineText splatFont" for="data.system.rebirth">{{localize "wod.bio.mummy.rebirth"}}</label>
         <div class="clearareaBox">
             {{#if locked}}
-                <div class="headlineNormal textarea {{#if (eq actor.system.rebirth '')}}small{{/if}}">{{{actor.system.rebirth}}}</div>
+                <div class="headlineNormal textarea {{#if (eq actor.system.rebirth '')}}small{{/if}}">{{{enrichedRebirth}}}</div>
             {{else}}
                 {{editor actor.system.rebirth target="system.rebirth" engine="prosemirror" button=false owner=owner editable=true}}
             {{/if}}				

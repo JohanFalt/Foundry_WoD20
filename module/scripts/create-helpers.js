@@ -2372,6 +2372,28 @@ export default class CreateHelper {
 					}
 				}
 			},
+			aspect: {
+				game: "exalted",
+				button: {
+					label: game.i18n.localize("wod.types.aspect"),
+					callback: async () => {
+						let itemData = {
+							name: game.i18n.localize("wod.labels.new.aspect"),
+							type: "Trait",
+							system: {
+								label: game.i18n.localize("wod.labels.new.aspect"),
+								iscreated: true,
+								level: 0,
+								placement: "power",
+								type: "wod.types.aspect"
+							}
+						};
+
+						await this.CreateItem(actor, itemData);
+						return;
+					}
+				}
+			},
 			apocalypticform: {
 				game: "demon",
 				button: {

@@ -1828,6 +1828,7 @@ export default class DropHelper {
             // Handle powers/spheres
             if (data.list === "system.powers") {
                 if (item.type === "Sphere" || item.type === "Power" || item.type === "Realm") return true;
+                if (item.type === "Trait" && item.system.type === "wod.types.aspect") return true;
                 return item.type === "Trait" && item.system.type === "wod.types.othertraits" && item.system.placement === "power";
             }
             // Add more types here as needed

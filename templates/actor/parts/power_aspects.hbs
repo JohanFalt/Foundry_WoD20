@@ -1,0 +1,11 @@
+{{#if (gt aspects.length 0)}}
+    <div class="sheet-area flex-columns">
+        <div class="headlineRow headlineList splatFont feature-itemlist">
+            <div class="largeBox">{{localize "wod.types.aspect"}}</div>
+        </div>
+
+        {{#each aspects as |item id|}}
+            {{> "systems/worldofdarkness/templates/actor/parts/feature_item.hbs" actor=../actor item=item locked=../locked edittitle="wod.labels.edit.aspect" deletetitle="wod.labels.remove.aspect" showtype=false}}
+        {{/each}}
+    </div>
+{{/if}}

@@ -216,7 +216,7 @@
 		<div class="clearareaBox area-box"><label class="headlineText headlineBio splatFont" for="data.system.appearance">{{localize 'wod.bio.appearance'}}</label></div>
 
 		{{#if locked}}
-			<div class="headlineNormal textarea {{#if (eq data.system.appearance '')}}small{{/if}}">{{{data.system.appearance}}}</div>
+			<div class="headlineNormal textarea {{#if (eq data.system.appearance '')}}small{{/if}}">{{{enrichedAppearance}}}</div>
 		{{else}}
 			{{editor actor.system.appearance target="system.appearance" engine="prosemirror" button=false owner=owner editable=true}}
 		{{/if}}				
@@ -226,7 +226,7 @@
 			<div class="clearareaBox area-box"><label class="headlineText headlineBio splatFont" for="data.system.background">{{localize 'wod.bio.background'}}</label></div>
 
 			{{#if locked}}				
-				<div class="headlineNormal textarea {{#if (eq data.system.background '')}}small{{/if}}">{{{data.system.background}}}</div>
+				<div class="headlineNormal textarea {{#if (eq data.system.background '')}}small{{/if}}">{{{enrichedBackground}}}</div>
 			{{else}}
 				{{editor actor.system.background target="system.background" engine="prosemirror" button=false owner=owner editable=true}}
 			{{/if}}			
@@ -236,7 +236,7 @@
 		{{#if isGM}}
 			<div class="clearareaBox area-box"><label class="headlineText headlineBio splatFont" for="data.system.roleplaytip">{{localize 'wod.bio.tips'}}</label></div>
 			{{#if locked}}
-				<div class="headlineNormal textarea {{#if (eq data.system.roleplaytip '')}}small{{/if}}">{{{data.system.roleplaytip}}}</div>
+				<div class="headlineNormal textarea {{#if (eq data.system.roleplaytip '')}}small{{/if}}">{{{enrichedRoleplaytip}}}</div>
 			{{else}}
 				{{editor actor.system.roleplaytip target="system.roleplaytip" engine="prosemirror" button=false owner=owner editable=true}}
 			{{/if}}		

@@ -7,6 +7,7 @@ import { DiceRollContainer } from "../scripts/roll-dice.js";
 import CreateHelper from "../scripts/create-helpers.js";
 import CombatHelper from "./combat-helpers.js";
 import BonusHelper from "./bonus-helpers.js";
+import AspectHelper from "./aspect-helpers.js";
 import ItemHelper from "./item-helpers.js";
 import DropHelper from "./drop-helpers.js";
 
@@ -1149,13 +1150,67 @@ export const OnItemActive = async function (event, target) {
 		active = true;
 	}
 
+	let bonusActive = active;
+	if (AspectHelper.isAspect(item) && itemtype === "isactive") {
+		bonusActive = AspectHelper.resolveBonusActiveAfterToggle(this.actor, item, active);
+	}
+
 	if (Array.isArray(itemData.system.bonuslist) && itemData.system.bonuslist.length > 0) {
 		for (let i = 0; i <= itemData.system.bonuslist.length - 1; i++) {
-			itemData.system.bonuslist[i].isactive = active;
+			itemData.system.bonuslist[i].isactive = bonusActive;
 		}
 	}
 
 	await item.update(itemData);
+
+	let actorData = foundry.utils.duplicate(this.actor);
+	actorData = await calculateTotals(actorData);
+	actorData.system.settings.isupdated = false;
+	await this.actor.update(actorData);
+	this.render();
+}
+
+/**
+ * Clear an aspect's link to a shapeform (parentid) and deactivate its bonuses.
+ */
+export const OnAspectUnlink = async function (event, target) {
+	event.preventDefault();
+	event.stopPropagation();
+
+	const itemid = target.getAttribute("data-itemid");
+	const item = this.actor.getEmbeddedDocument("Item", itemid);
+	if (!AspectHelper.isAspect(item)) {
+		return;
+	}
+
+	await AspectHelper.setAspectFormLink(item, this.actor, "");
+
+	let actorData = foundry.utils.duplicate(this.actor);
+	actorData = await calculateTotals(actorData);
+	actorData.system.settings.isupdated = false;
+	await this.actor.update(actorData);
+	this.render();
+}
+
+/**
+ * Set an aspect's linked shapeform from a select (data-itemid + value).
+ */
+export const OnAspectSetForm = async function (event, select) {
+	event.preventDefault();
+	event.stopPropagation();
+
+	const itemid = select.getAttribute("data-itemid");
+	const formId = select.value || "";
+	const item = this.actor.getEmbeddedDocument("Item", itemid);
+	if (!AspectHelper.isAspect(item)) {
+		return;
+	}
+
+	const ok = await AspectHelper.setAspectFormLink(item, this.actor, formId);
+	if (!ok) {
+		ui.notifications.warn(game.i18n.localize("wod.labels.aspect.invalidform"));
+		return;
+	}
 
 	let actorData = foundry.utils.duplicate(this.actor);
 	actorData = await calculateTotals(actorData);
@@ -1853,7 +1908,8 @@ async function _applyShapeformActivation(sheet, itemid) {
 
 	await item.update(itemData);
 
-	const forms = sheet.actor.items.filter(item => item.system.type === "wod.types.shapeform" && item._id != itemid);
+	const forms = sheet.actor.items.filter(formItem => formItem.system.type === "wod.types.shapeform" && formItem._id != itemid);
+	const aspectUpdates = [];
 
 	for (const formItem of forms) {
 		if (formItem.system.isactive) {
@@ -1868,14 +1924,20 @@ async function _applyShapeformActivation(sheet, itemid) {
 			}
 
 			await formItem.update(formData);
+			aspectUpdates.push(...AspectHelper.buildFormAspectBonusUpdates(sheet.actor, formItem._id, false));
 		}
+	}
+
+	aspectUpdates.push(...AspectHelper.buildFormAspectBonusUpdates(sheet.actor, itemid, true));
+	if (aspectUpdates.length > 0) {
+		await sheet.actor.updateEmbeddedDocuments("Item", aspectUpdates);
 	}
 
 	const activatedForm = sheet.actor.items.get(itemid);
 	await _updateShapeformTokenIcon(sheet.actor, activatedForm);
 
-	const activeForm = sheet.actor.items.find(item =>
-		item.system.type === "wod.types.shapeform" && item.system.isactive
+	const activeForm = sheet.actor.items.find(formItem =>
+		formItem.system.type === "wod.types.shapeform" && formItem.system.isactive
 	);
 
 	if (!activeForm) {
@@ -1909,13 +1971,22 @@ export const OnFormActivate = async function (event, target) {
 
 	if (this.actor.type !== "PC") return;
 
-	// Don’t activate when clicking edit or expand (whole panel is the form selector)
+	// Don’t activate when clicking edit, expand, or linked aspect controls
 	if (event?.target?.closest?.(".shape-panel-header-actions")) return;
+	if (event?.target?.closest?.(".shape-aspect-list")) return;
+	if (event?.target?.closest?.(".item-active")) return;
 
 	const itemid = target.getAttribute('data-itemid');
 	const item = await this.actor.getEmbeddedDocument("Item", itemid);
 
-	if (item.system?.isactive) return;
+	// Already active: still sync linked aspects (e.g. after linking while the form was on).
+	if (item.system?.isactive) {
+		const aspectUpdates = AspectHelper.buildFormAspectBonusUpdates(this.actor, itemid, true);
+		if (aspectUpdates.length > 0) {
+			await this.actor.updateEmbeddedDocuments("Item", aspectUpdates);
+		}
+		return;
+	}
 
 	if (_needsShapeformRoll(this.actor, item)) {
 		const success = await _promptShapeformRoll(this.actor, item);

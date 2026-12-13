@@ -8,7 +8,7 @@
 	<div class="clearareaBox area-box">
 		<div>
 			{{#if locked}}
-				<div class="sheet-gearArea headlineNormal textarea">{{{data.system.gear}}}</div>
+				<div class="sheet-gearArea headlineNormal textarea">{{{enrichedGear}}}</div>
 			{{else}}
 				{{editor actor.system.gear target="system.gear" engine="prosemirror" button=false owner=owner editable=true}}
 			{{/if}}

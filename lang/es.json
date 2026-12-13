@@ -31,7 +31,9 @@
 		"system": {
 			"world": "¡Mundo actualizado!",
 			"specialtyPreview": "Especialidades de Atributos y Habilidades",
-			"sheetlocked": "No se puede editar esta ficha, ¡está bloqueada!"
+			"sheetlocked": "No se puede editar esta ficha, ¡está bloqueada!",
+			"invalidstatvalue": "Value must be a number.",
+			"invalidstatrange": "Value must be between 0 and {max}."
 		},
 		"games": {
 			"headline": "Juegos",
@@ -66,7 +68,8 @@
 			"powers": "Poderes",
 			"equipment": "Equipamiento",
 			"sheets": "Fichas",
-			"npc": "PnJ"
+			"npc": "PnJ",
+			"exalted": "Exalted vs WoD sheet"
 		},
 		"era": {
 			"modern": "Edad Contemporánea/actual",
@@ -191,13 +194,16 @@
 			"biovisibility": "Visibilidad de la pestaña Bio",
 			"biovisibilityhint": "Elige qué campos de Bio pueden ver los jugadores Limitados y los Observadores. El Narrador y los propietarios siempre ven todos los campos.",
 			"biovisibilitylimited": "Limitado",
-			"biovisibilityobservers": "Observadores"
+			"biovisibilityobservers": "Observadores",
+			"combatsettings": "Combat settings",
+			"combatsettingshint": "The world settings regards to combat",
+			"autoammo": "Automatic ammo system",
+			"autoammohint": "If enabled, the system will automatically handle ammunition spending and keep track of available rounds."
 		},
 		"types": {
 			"mortal": "Mortal",
 			"werewolf": "Hombre Lobo",
 			"mage": "Mago",
-			
 			"background": "Trasfondo",
 			"bloodbound": "Vínculo de Sangre/Vinculum",
 			"boon": "Favor",
@@ -331,7 +337,8 @@
 				"fleash": "Encantamientos de la Carne",
 				"marrow": "Encantamientos de la Médula",
 				"soil": "Encantamientos de la Tierra Fúnebre"
-			}
+			},
+			"relic": "Relic"
 		},
 		"tab": {
 			"bio": "Biografía",
@@ -868,7 +875,6 @@
 			"notalents": "No hay Talentos seleccionados",
 			"noskills": "No hay Técnicas seleccionadas",
 			"noknowledges": "No hay Conocimientos seleccionados",
-
 			"alertness": "Alerta",
 			"art": "Arte",
 			"athletics": "Atletismo",
@@ -889,7 +895,6 @@
 			"socialize": "Socialize",
 			"artist": "Artist",
 			"instruction": "Instruction",
-
 			"animalken": "Trato con Animales",
 			"archery": "Tiro con Arco",
 			"commerce": "Comerciar",
@@ -911,7 +916,6 @@
 			"ranged": "Ranged",
 			"thievery": "Thievery",
 			"weaponry": "Weaponry",
-
 			"academics": "Academicismo",
 			"ancientmedicine": "Medicina Antigua",
 			"astrology": "Astrología",
@@ -1130,7 +1134,8 @@
 			"dharma": "Dharma",
 			"hun": "Hun",
 			"po": "P’o",
-			"demonchi": "Chi Demoníaco"
+			"demonchi": "Chi Demoníaco",
+			"bloodpooluselimit": "At full pool, max for Disciplines, healing, Attributes"
 		},
 		"combat": {
 			"conditions": {
@@ -1304,7 +1309,8 @@
 			"horrors": "Horrores",
 			"stains": "Máculas",
 			"exaltedcharm": "Encantamientos",
-			"exaltedsorcery": "Hechicería Ancestral"
+			"exaltedsorcery": "Hechicería Ancestral",
+			"giftcategory": "Gift category"
 		},
 		"spheres": {
 			"spheres": "Esferas",
@@ -1318,7 +1324,6 @@
 			"prime": "Cardinal",
 			"spirit": "Espíritu",
 			"time": "Tiempo",
-
 			"data": "Datos",
 			"entropicstate": "Control del Estado Entrópico",
 			"forcebased": "Parafísica Basada en Fuerzas",
@@ -1328,7 +1333,6 @@
 			"primal": "Teoría de la Utilidad Primordial",
 			"dimensional": "Parafísica de la Ciencia Dimensional",
 			"temporalscience": "Ciencia Temporal",
-
 			"coincidental": "coincidente",
 			"vulgar": "vulgar",
 			"coincidentalspell": "Hechizo coincidente",
@@ -1481,7 +1485,9 @@
 					"arcanoi": "Eliminar Poderes relacionados al Arcanos",
 					"hekau": "Eliminar Poderes relacionados al Hekau",
 					"numina": "Eliminar Poderes relacionados al Numen"
-				}
+				},
+				"rollresult": "Roll result",
+				"powertest": "Power test"
 			},
 			"notes": {
 				"backgrounds": "Trasfondos",
@@ -1625,7 +1631,8 @@
 				"weapondefault": "En el diálogo de ataque",
 				"weapondefaulthint": "Este bono solo cuenta al atacar con esta arma. Elige si empieza marcado en el diálogo de ataque; el jugador puede cambiar la marca para un solo ataque.",
 				"defaulton": "Marcado por defecto",
-				"defaultoff": "Desmarcado por defecto"
+				"defaultoff": "Desmarcado por defecto",
+				"bonusvalue": "Bonus value"
 			},
 			"ability": {
 				"worldname": "Item name in world",
@@ -1767,7 +1774,9 @@
 				"horror": "Nuevo Horror",
 				"ancientsorcery": "Nueva Hechicería Ancestral",
 				"shapeform": "Nueva Forma Cambiante",
-				"description": "Selecciona el tipo de objeto que deseas añadir a la ficha haciendo click en el botón inferior correspondiente."
+				"description": "Selecciona el tipo de objeto que deseas añadir a la ficha haciendo click en el botón inferior correspondiente.",
+				"relic": "New relic",
+				"aspect": "New aspect"
 			},
 			"add": {
 				"naturalweapon": "Añadir arma natural",
@@ -1881,7 +1890,9 @@
 				"numinapower": "Editar Ritual/Hechizo",
 				"horror": "Editar Horror",
 				"stain": "Editar Mácula",
-				"realm": "Edit realm"
+				"realm": "Edit realm",
+				"relic": "Edit relic",
+				"aspect": "Edit aspect"
 			},
 			"remove": {
 				"headline": "Eliminar",
@@ -1942,7 +1953,9 @@
 				"numina": "Quitar Numen",
 				"numinapower": "Quitar Ritual/Hechizo",
 				"horror": "Quitar Horror",
-				"stain": "Quitar Mácula"
+				"stain": "Quitar Mácula",
+				"relic": "Remove relic",
+				"aspect": "Remove aspect"
 			},
 			"show": {
 				"background": "Mostrar Trasfondos",
@@ -1968,12 +1981,25 @@
 				"splatinvalidability": "No se añadió la plantilla '{splat}': la habilidad '{ability}' ({uuid}) no tiene datos guardados y no se encuentra su objeto de origen. El personaje no se ha modificado. Corrige o elimina esa habilidad en la plantilla e inténtalo de nuevo.",
 				"nopermission": "No tienes permiso para añadir objetos a '{actor}'. Debes ser el propietario del personaje o el Narrador.",
 				"bonusweapontype": "Un arma solo acepta bonos de dados de ataque y de dificultad de ataque.",
-				"bonusweaponmismatch": "Este bono está configurado para otro tipo de arma."
+				"bonusweaponmismatch": "Este bono está configurado para otro tipo de arma.",
+				"bonusadded": "Bonus '{1}' added to '{2}'.",
+				"bonusincomplete": "Configure the bonus type and settings on the source bonus item before dropping it.",
+				"bonusnounsupported": "This item does not support embedded bonuses.",
+				"bonusself": "Cannot drop a bonus item onto itself."
 			},
 			"yes": "Sí",
 			"no": "No",
 			"numdices": "Número de Dados",
-			"send": "Enviar al chat"
+			"send": "Enviar al chat",
+			"ok": "OK",
+			"aspect": {
+				"unlinked": "Not linked to a form",
+				"unlink": "Unlink from form",
+				"linkedform": "Shapeshifting form",
+				"linkhint": "Choose which shapeshifting form this aspect belongs to. Its bonuses apply only while that form is active and the aspect is toggled on.",
+				"dropontoform": "Drop the aspect onto a shapeshifting form to link it, or open the aspect and choose a form.",
+				"invalidform": "That is not a valid shapeshifting form."
+			}
 		},
 		"info": {
 			"spendexp": "Si gastaste Experiencia o no",
@@ -2209,7 +2235,44 @@
 				"info": "Esta opción establece qué variante de hoja de personaje se usa.",
 				"description": "Estas opciones pueden editarse en la configuración de ficha",
 				"lostbreeds": "Tribus Perdidas"
+			},
+			"shapeform": {
+				"failed": "Shape change failed — form not activated."
 			}
+		},
+		"attributeaugmentation": {
+			"title": "Augment Attributes",
+			"description": "Spend Blood Points to temporarily increase Strength, Dexterity or Stamina. Track blood expenditure manually.",
+			"physicalattributes": "Physical Attributes",
+			"increase": "Increase",
+			"decrease": "Decrease",
+			"increaseattribute": "Increase {attribute}",
+			"decreaseattribute": "Decrease {attribute}",
+			"augmentationof": "{attribute} augmentation",
+			"total": "Total {total}",
+			"stored": "Stored +{value} (inactive)",
+			"resetall": "Reset all",
+			"saving": "Saving…",
+			"notice": {
+				"conflict": "Managed Bonus items conflict or are duplicated. Ask the GM to inspect them; no automatic repair is available.",
+				"nobloodpool": "Blood Pool is unavailable. You can still decrease or reset existing bonuses."
+			},
+			"error": {
+				"conflict": "A managed Bonus is conflicting or duplicated. Ask the GM to inspect it; nothing was repaired or deleted.",
+				"totalsnotsaved": "The Actor totals did not save. Inspect the Bonus and totals below before another change.",
+				"concurrent": "Another change was detected. Review the current values before trying again.",
+				"totalsinvalid": "The calculated totals are invalid. Inspect the current values before another change.",
+				"unavailable": "Augment Attributes is not available for this character.",
+				"default": "Augment Attributes could not complete the change.",
+				"applied": "A managed Item change was observed locally; do not repeat a relative change without checking it.",
+				"uncertain": "The Item write result is uncertain; inspect the current values before another change.",
+				"notattempted": "No managed Item write was attempted."
+			}
+		}
+	},
+	"TYPES": {
+		"Actor": {
+			"PC": "PC"
 		}
 	}
 }

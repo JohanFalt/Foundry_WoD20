@@ -59,35 +59,43 @@ export default class MortalActorSheet extends foundry.appv1.sheets.ActorSheet {
 		data.graphicsettings = ActionHelper._getGraphicSettings();
 		data.listData = SelectHelper.SetupItem(this.actor, true);
 
-		data.locked = this.locked;
+		data.locked = this.locked || !data.editable;
 		data.isCharacter = this.isCharacter;
 		data.isGM = this.isGM;		
 
 		await ItemHelper.sortActorItems(data.actor, data.config);
 
-		data.actor.system.appearance = await foundry.applications.ux.TextEditor.implementation.enrichHTML(data.actor.system.appearance, {async: true});
-		data.actor.system.background = await foundry.applications.ux.TextEditor.implementation.enrichHTML(data.actor.system.background, {async: true});
-		data.actor.system.gear = await foundry.applications.ux.TextEditor.implementation.enrichHTML(data.actor.system.gear, {async: true});
+		// Foundry's editor reads its initial value from the live Actor. Enrich only the read-only preview.
+		if (data.locked) {
+			const options = {secrets: this.actor.isOwner, relativeTo: this.actor};
+			const editor = foundry.applications.ux.TextEditor.implementation;
+			const system = this.actor.system;
 
-		if (data.actor.type == CONFIG.worldofdarkness.sheettype.mage) {
-			data.actor.system.focus.paradigm = await foundry.applications.ux.TextEditor.implementation.enrichHTML(data.actor.system.focus.paradigm, {async: true});
-			data.actor.system.focus.practice = await foundry.applications.ux.TextEditor.implementation.enrichHTML(data.actor.system.focus.practice, {async: true});
-			data.actor.system.focus.instruments = await foundry.applications.ux.TextEditor.implementation.enrichHTML(data.actor.system.focus.instruments, {async: true});
-		}
+			data.enrichedAppearance = await editor.enrichHTML(system.appearance ?? "", options);
+			data.enrichedBackground = await editor.enrichHTML(system.background ?? "", options);
+			data.enrichedGear = await editor.enrichHTML(system.gear ?? "", options);
+			data.enrichedRoleplaytip = await editor.enrichHTML(system.roleplaytip ?? "", options);
 
-		if (data.actor.type == CONFIG.worldofdarkness.sheettype.changeling) {
-			data.actor.system.threshold = await foundry.applications.ux.TextEditor.implementation.enrichHTML(data.actor.system.threshold, {async: true});
-			data.actor.system.legacyseelie = await foundry.applications.ux.TextEditor.implementation.enrichHTML(data.actor.system.legacyseelie, {async: true});
-			data.actor.system.legacyunseelie = await foundry.applications.ux.TextEditor.implementation.enrichHTML(data.actor.system.legacyunseelie, {async: true});
-		}
+			if (data.actor.type == CONFIG.worldofdarkness.sheettype.mage) {
+				data.enrichedParadigm = await editor.enrichHTML(system.focus?.paradigm ?? "", options);
+				data.enrichedPractice = await editor.enrichHTML(system.focus?.practice ?? "", options);
+				data.enrichedInstruments = await editor.enrichHTML(system.focus?.instruments ?? "", options);
+			}
 
-		if (data.actor.type == CONFIG.worldofdarkness.sheettype.mummy) {
-			data.actor.system.rebirth = await foundry.applications.ux.TextEditor.implementation.enrichHTML(data.actor.system.rebirth, {async: true});
-		}
+			if (data.actor.type == CONFIG.worldofdarkness.sheettype.changeling) {
+				data.enrichedThreshold = await editor.enrichHTML(system.threshold ?? "", options);
+				data.enrichedLegacySeelie = await editor.enrichHTML(system.legacyseelie ?? "", options);
+				data.enrichedLegacyUnseelie = await editor.enrichHTML(system.legacyunseelie ?? "", options);
+			}
 
-		if (data.actor.type == CONFIG.worldofdarkness.sheettype.exalted) {
-			data.actor.system.intimacy = await foundry.applications.ux.TextEditor.implementation.enrichHTML(data.actor.system.intimacy, {async: true});
-			data.actor.system.animapowers = await foundry.applications.ux.TextEditor.implementation.enrichHTML(data.actor.system.animapowers, {async: true});
+			if (data.actor.type == CONFIG.worldofdarkness.sheettype.mummy) {
+				data.enrichedRebirth = await editor.enrichHTML(system.rebirth ?? "", options);
+			}
+
+			if (data.actor.type == CONFIG.worldofdarkness.sheettype.exalted) {
+				data.enrichedIntimacy = await editor.enrichHTML(system.intimacy ?? "", options);
+				data.enrichedAnimaPowers = await editor.enrichHTML(system.animapowers ?? "", options);
+			}
 		}
 
 		data.actor.system.listdata.health = await calculateHealth(data.actor, data.config.sheettype.mortal);
@@ -119,7 +127,19 @@ export default class MortalActorSheet extends foundry.appv1.sheets.ActorSheet {
 		// }
 
 		return data;
-	}	
+	}
+
+	/** @override */
+	async _updateObject(event, formData) {
+		// V1 serializes every mounted ProseMirror editor, even on a name-only submit.
+		for (const field of Object.keys(this.editors ?? {})) {
+			if (field in formData && this.editors[field]?.instance?.isDirty() === false) {
+				delete formData[field];
+			}
+		}
+
+		return super._updateObject(event, formData);
+	}
 
 	/** @override */
 	activateListeners(html) {

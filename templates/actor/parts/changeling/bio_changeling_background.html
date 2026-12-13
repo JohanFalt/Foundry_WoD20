@@ -128,7 +128,7 @@
             <label class="headlineText splatFont" for="data.system.threshold">{{localize "wod.bio.changeling.threshold"}}</label>
         {{/if}}
         {{#if locked}}
-            <div class="smallbox headlineNormal textarea {{#if (eq actor.system.threshold '')}}small{{/if}}">{{{actor.system.threshold}}}</div>
+            <div class="smallbox headlineNormal textarea {{#if (eq actor.system.threshold '')}}small{{/if}}">{{{enrichedThreshold}}}</div>
         {{else}}
             {{editor actor.system.threshold target="system.threshold" engine="prosemirror" button=false owner=owner editable=true}}
         {{/if}}
@@ -181,7 +181,7 @@
         {{/if}}
         <div class="clearareaBox">
             {{#if locked}}
-                <div class="headlineNormal textarea {{#if (eq actor.system.legacyseelie '')}}small{{/if}}">{{{actor.system.legacyseelie}}}</div>
+                <div class="headlineNormal textarea {{#if (eq actor.system.legacyseelie '')}}small{{/if}}">{{{enrichedLegacySeelie}}}</div>
             {{else}}
                 {{editor actor.system.legacyseelie target="system.legacyseelie" engine="prosemirror" button=false owner=owner editable=true}}
             {{/if}}				
@@ -208,7 +208,7 @@
     {{/if}}
     <div class="clearareaBox">
         {{#if locked}}
-            <div class="headlineNormal textarea {{#if (eq actor.system.legacyunseelie '')}}small{{/if}}">{{{actor.system.legacyunseelie}}}</div>
+            <div class="headlineNormal textarea {{#if (eq actor.system.legacyunseelie '')}}small{{/if}}">{{{enrichedLegacyUnseelie}}}</div>
         {{else}}
             {{editor actor.system.legacyunseelie target="system.legacyunseelie" engine="prosemirror" button=false owner=owner editable=true}}
         {{/if}}				
