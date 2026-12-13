@@ -113,6 +113,12 @@ test("legacy Road retains its custom name and rating in either slot", async () =
     await checkRoll(legacy, "combination", "path", "", 7, "QA Road (7)");
 });
 
+test("legacy Humanity in dice2 shows the localized Path label on the chat card", async () => {
+    const legacy = vampire("Vampire");
+    legacy.system.advantages.path = { roll: 7, label: "wod.advantages.path.humanity", custom: "" };
+    await checkRoll(legacy, "combination", "manipulation", "path", 10, "Humanity (7)");
+});
+
 test("primary PC Path and Virtues in either slot retain their ratings", async () => {
     await checkRoll(vampire("PC"), "combination", "path", "", 7, "QA Road (7)");
     for (const actor of [vampire("PC"), vampire("Vampire")]) {
