@@ -23,7 +23,11 @@
 
 							<!-- description -->
 							<div class="bioInformationArea floating-label-group">
-								<input class="sheet-infoValues editable" name="system.description" type="text" value="{{data.system.description}}" data-dtype="String" autocomplete="off" autofocus required />
+								{{#if locked}}
+									<div class="headlineNormal textarea">{{{enrichedDescription}}}</div>
+								{{else}}
+									<input class="sheet-infoValues editable" name="system.description" type="text" value="{{data.system.description}}" data-dtype="String" autocomplete="off" autofocus required />
+								{{/if}}
 								<span class="floating-label">{{localize "wod.labels.description"}}</span>
 							</div>
 						</div>	
