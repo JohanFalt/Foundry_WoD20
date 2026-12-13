@@ -44,6 +44,16 @@
     cursor: pointer;
 }
 
+/* Foundry sizes ui-control for icons; allow room for the localized label. */
+.wod20-roll button.wod20-spell-reroll {
+    width: auto;
+}
+
+.wod20-roll button.wod20-spell-reroll:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
+}
+
 /* dice rolling */
 
 img.wod-svg {

@@ -2040,6 +2040,8 @@
 			"dicepool": "Riserva di dadi",
 			"nonelisted": "Nessuna",
 			"aretecasting": {
+				"reroll": "Ritira",
+				"rerollResources": "Si applicano i modificatori di Forza di Volontà e Quintessenza del tiro originale. Non si spendono altri punti.",
 				"castspell": "Lancia incantesimo",
 				"castingspell": "Lancio di incantesimo",
 				"casting": "Lancio",

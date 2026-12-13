@@ -2040,6 +2040,8 @@
 			"dicepool": "Parada de Dados",
 			"nonelisted": "Nenhuma listada",
 			"aretecasting": {
+				"reroll": "Rolar novamente",
+				"rerollResources": "Os modificadores de Força de Vontade e Quintessência da rolagem original continuam valendo. Nenhum ponto adicional é gasto.",
 				"castspell": "Conjurar magia",
 				"castingspell": "Conjurando magia",
 				"casting": "Conjurando",

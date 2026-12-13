@@ -2040,6 +2040,8 @@
 			"dicepool": "Réserve de dés",
 			"nonelisted": "Rien de listé",
 			"aretecasting": {
+				"reroll": "Relancer",
+				"rerollResources": "Les modificateurs de Volonté et de Quintessence du jet initial sont conservés. Aucun point supplémentaire n’est dépensé.",
 				"castspell": "Lancer un Sort",
 				"castingspell": "Sort Lancé",
 				"casting": "Lancement",
