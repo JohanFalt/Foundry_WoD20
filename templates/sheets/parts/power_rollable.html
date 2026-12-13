@@ -44,4 +44,18 @@
             <span class="floating-label">{{localize "wod.labels.difficulty"}}</span>
         </div>					
     </div>
+
+    {{#if (eq data.system.type "wod.types.charm")}}
+        <div class="infobox">
+            <div class="bioInformationArea floating-label-group">
+                <select class="sheet-infoValues smallbox editable" name="system.rollresult">
+                    <option value="power" {{#if (eq data.system.rollresult "power")}}selected{{/if}}>{{localize "wod.labels.power.powertest"}}</option>
+                    <option value="bashing" {{#if (eq data.system.rollresult "bashing")}}selected{{/if}}>{{localize "wod.health.bashing"}} {{localize "wod.dialog.weapon.damage"}}</option>
+                    <option value="lethal" {{#if (eq data.system.rollresult "lethal")}}selected{{/if}}>{{localize "wod.health.lethal"}} {{localize "wod.dialog.weapon.damage"}}</option>
+                    <option value="aggravated" {{#if (eq data.system.rollresult "aggravated")}}selected{{/if}}>{{localize "wod.health.aggravated"}} {{localize "wod.dialog.weapon.damage"}}</option>
+                </select>
+                <span class="floating-label">{{localize "wod.labels.power.rollresult"}}</span>
+            </div>
+        </div>
+    {{/if}}
 </div>

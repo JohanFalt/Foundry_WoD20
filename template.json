@@ -1567,6 +1567,7 @@
 				"bonus": 0,
 				"difficulty": 0,
 				"isrollable": false,				
+				"rollresult": "power",
 				"spendwillpower": false,
 				"spendrage": false,
 				"spendgnosis": false,
