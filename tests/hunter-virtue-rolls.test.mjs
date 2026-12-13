@@ -41,9 +41,9 @@ function advantage(actor, id = "zeal", overrides = {}) {
         id, label: id, group: "huntervirtue", settings: {useroll: false, isvisible: true},
         permanent: 4, temporary: 2, max: 10, roll: 1, ...overrides
     }};
-    const item = {...raw, parent: actor, toObject: () => structuredClone(raw),
+    const item = {...raw, parent: actor, _source: raw, toObject() { return structuredClone(this._source); },
         update() { assert.fail("Preparing the test Item requested a database write"); }};
-    item.system = Object.assign(new Advantage(), structuredClone(raw.system), {parent: item});
+    item.system = Object.assign(new Advantage(), structuredClone(raw.system), {parent: item, _source: raw.system});
     actor?.items.push(item);
     return item;
 }
@@ -75,6 +75,7 @@ for (const id of virtues) {
         const item = advantage(pc, id);
         await prepare(pc);
         assert.equal(item.system.roll, 4);
+        assert.equal(item._source.system.roll, 1);
         assert.equal(item.toObject().system.roll, 1);
         assert.equal(pc.system.advantages[id].system.roll, 4);
         assert.equal((await roll(pc, "edge", "wits", id)).count, 7);
@@ -93,6 +94,7 @@ test("owner and observer independently prepare zero and repeat ratings without w
             await prepare(pc);
             assert.equal(item.system.roll, permanent);
             assert.equal(pc.system.advantages.zeal.system.roll, permanent);
+            assert.equal(item._source.system.roll, 8);
             assert.equal(item.toObject().system.roll, 8);
             assert.equal((await roll(pc, "edge", "wits", "zeal")).count, 3 + permanent);
         }
