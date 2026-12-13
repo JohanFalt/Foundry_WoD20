@@ -47,6 +47,17 @@ export default class AdvantageDataModel extends foundry.abstract.TypeDataModel {
         return schema;
     }
 
+    get usesHunterVirtueRating() {
+        return this.parent?.parent?.type === "PC" && this.group === "huntervirtue" &&
+            ["mercy", "vision", "zeal"].includes(this.id) && this.settings.useroll === false;
+    }
+
+    prepareDerivedData() {
+        super.prepareDerivedData();
+        // These virtues contribute their permanent dots to a pool even without a standalone roll.
+        if (this.usesHunterVirtueRating) this.roll = this.permanent;
+    }
+
     static async initialize() {
     }
 
