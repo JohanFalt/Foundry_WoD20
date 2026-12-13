@@ -61,7 +61,7 @@ Portions of the materials are the copyrights and trademarks of Paradox Interacti
 
 This material is NOT an official World of Darkness material.
 
-[<img src="https://github.com/JohanFalt/Foundry_WoD20/blob/main/doc/darkpack_logo2.png" width="300px" height="300px">](https://www.worldofdarkness.com/dark-pack)
+[<img src="https://github.com/JohanFalt/Foundry_WoD20/blob/main/docs/darkpack_logo2.png" width="300px" height="300px">](https://www.worldofdarkness.com/dark-pack)
 
 
 # Contributions
