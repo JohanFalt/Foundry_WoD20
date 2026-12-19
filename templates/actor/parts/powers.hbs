@@ -42,7 +42,7 @@
                                     {{/if}}
                                     {{#each categoryGroup.gifts as |item id|}}
                                         {{> "systems/worldofdarkness/templates/actor/parts/power_listpower.hbs"
-                                            item=item config=../../../../config actor=../../../../actor locked=../../../../locked showclear=false}}
+                                            item=item config=../../../../config actor=../../../../actor locked=../../../../locked showclear=false canSyncGift=@root.canSyncGift}}
                                     {{/each}}
                                 {{/each}}
                             </div>
