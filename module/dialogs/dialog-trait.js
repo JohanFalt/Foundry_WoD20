@@ -1,3 +1,4 @@
+import { resolvePCRenownTrait } from "../scripts/renown-helpers.js";
 import { DiceRoller } from "../scripts/roll-dice.js";
 import { DiceRollContainer } from "../scripts/roll-dice.js";
 
@@ -131,7 +132,12 @@ export class DialogRoll extends FormApplication {
         // is dice1 an Advantage
         else if ((this.actor.type == "PC") && this.actor.api) {
             const advantage = this.actor.api.getAdvantage(data.object.dice1);
-            if (advantage && advantage.system?.roll != undefined) {
+            const renown = resolvePCRenownTrait(advantage);
+            if (renown) {
+                data.object.attributeValue = renown.value;
+                data.object.attributeName = game.i18n.localize(renown.label);
+            }
+            else if (advantage && advantage.system?.roll != undefined) {
                 data.object.attributeValue = parseInt(advantage.system.roll);
                 data.object.attributeName = game.i18n.localize(advantage.system.label);
 
