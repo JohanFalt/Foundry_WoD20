@@ -264,8 +264,10 @@ export class WoDActor extends Actor {
             for (const adv of advantages) {
                 const key = adv.system.slug ?? adv.system.id ?? adv.name.toLowerCase();
                 actorData.system.advantages[key] = adv.toObject();
-
-                
+                // toObject() copies the source, which can still contain the compendium's roll value.
+                if (adv.system.usesHunterVirtueRating) {
+                    actorData.system.advantages[key].system.roll = adv.system.roll;
+                }
 
                 if ((adv.system.id === "willpower") && (adv.system.settings.isvisible)) {
                     actorData.system.settings.haswillpower = true;
