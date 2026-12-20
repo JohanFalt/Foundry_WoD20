@@ -10,6 +10,7 @@
  * rollable Advantage items whose `system.id` is not already in the list.
  */
 
+import { appendVirtues, retainSavedTrait, virtueLabel } from "./virtue-labels.js";
 import { selectPlaceholder } from "./utils.js";
 
 export function getPowerDice1List(itemData) {
@@ -29,7 +30,7 @@ export function getPowerDice1List(itemData) {
     list.push({ value: "rage", label: game.i18n.localize("wod.advantages.rage") });
     list.push({ value: "gnosis", label: game.i18n.localize("wod.advantages.gnosis") });
     list.push({ value: "willpower", label: game.i18n.localize("wod.advantages.willpower") });
-    return list;
+    return retainSavedTrait(list, itemData, "dice1");
   }
 
   // Attributes
@@ -95,7 +96,7 @@ export function getPowerDice1List(itemData) {
     if (actor.type === "PC") {
       const advantages = actor.items.filter(item => item.type === "Advantage" && item.system.settings.isvisible);
       advantages.forEach(advantage => {
-        list.push({ value: advantage.system.id, label: game.i18n.localize(advantage.system.label), group: advGroup });
+        list.push({ value: advantage.system.id, label: virtueLabel(actor, advantage.system.id, "dice1", type) ?? game.i18n.localize(advantage.system.label), group: advGroup });
       });
     }
     else {
@@ -123,12 +124,7 @@ export function getPowerDice1List(itemData) {
       list.push({ value: "path", label: game.i18n.localize("wod.advantages.path.headline"), group: advGroup });
 
     if (actor.system?.settings?.hasvirtue) {
-      const virtueGroup = game.i18n.localize("wod.advantages.virtue.headline");
-      list.push({ value: "conscience", label: game.i18n.localize("wod.advantages.virtue.conscience"), group: virtueGroup });
-      list.push({ value: "conscience", label: game.i18n.localize("wod.advantages.virtue.conviction"), group: virtueGroup });
-      list.push({ value: "selfcontrol", label: game.i18n.localize("wod.advantages.virtue.selfcontrol"), group: virtueGroup });
-      list.push({ value: "selfcontrol", label: game.i18n.localize("wod.advantages.virtue.instinct"), group: virtueGroup });
-      list.push({ value: "courage", label: game.i18n.localize("wod.advantages.virtue.courage"), group: virtueGroup });
+      appendVirtues(list, itemData, "dice1");
     }
   }
 
@@ -159,12 +155,7 @@ export function getPowerDice1List(itemData) {
   if (type === "wod.types.disciplinepower" || type === "wod.types.power") {
     list.push({ value: "path", label: game.i18n.localize("wod.advantages.path.headline"), group: advGroup });
 
-    const virtueGroup = game.i18n.localize("wod.advantages.virtue.headline");
-    list.push({ value: "conscience", label: game.i18n.localize("wod.advantages.virtue.conscience"), group: virtueGroup });
-    list.push({ value: "conscience", label: game.i18n.localize("wod.advantages.virtue.conviction"), group: virtueGroup });
-    list.push({ value: "selfcontrol", label: game.i18n.localize("wod.advantages.virtue.selfcontrol"), group: virtueGroup });
-    list.push({ value: "selfcontrol", label: game.i18n.localize("wod.advantages.virtue.instinct"), group: virtueGroup });
-    list.push({ value: "courage", label: game.i18n.localize("wod.advantages.virtue.courage"), group: virtueGroup });
+    appendVirtues(list, itemData, "dice1");
   }
 
   // Owned by a PC: append rollable advantages on the actor that are not already selectable
@@ -180,14 +171,14 @@ export function getPowerDice1List(itemData) {
 
       list.push({
         value: id,
-        label: game.i18n.localize(advantage.system.label) || advantage.name,
+        label: virtueLabel(actor, id, "dice1", type) ?? (game.i18n.localize(advantage.system.label) || advantage.name),
         group: advGroup
       });
       existingValues.add(id);
     }
   }
 
-  return list;
+  return retainSavedTrait(list, itemData, "dice1");
 }
 
 export function getPowerDice2List(itemData) {
@@ -202,7 +193,7 @@ export function getPowerDice2List(itemData) {
   const attrSetting = CONFIG.worldofdarkness.attributeSettings;
 
   // Charms do not use dice2
-  if (type === "wod.types.charm") return list;
+  if (type === "wod.types.charm") return retainSavedTrait(list, itemData, "dice2");
 
   list.push({ value: "custom", label: selectPlaceholder("wod.labels.usesecondary") });
 
@@ -263,17 +254,12 @@ export function getPowerDice2List(itemData) {
 
     list.push({ value: "path", label: game.i18n.localize("wod.advantages.path.headline") });
 
-    const virtueGroup = game.i18n.localize("wod.advantages.virtue.headline");
-    list.push({ value: "conscience", label: game.i18n.localize("wod.advantages.virtue.conscience"), group: virtueGroup });
-    list.push({ value: "conscience", label: game.i18n.localize("wod.advantages.virtue.conviction"), group: virtueGroup });
-    list.push({ value: "selfcontrol", label: game.i18n.localize("wod.advantages.virtue.selfcontrol"), group: virtueGroup });
-    list.push({ value: "selfcontrol", label: game.i18n.localize("wod.advantages.virtue.instinct"), group: virtueGroup });
-    list.push({ value: "courage", label: game.i18n.localize("wod.advantages.virtue.courage"), group: virtueGroup });
+    appendVirtues(list, itemData, "dice2");
   }
 
   // keep `attrSetting` to preserve signature parity (even if not used beyond above)
   void attrSetting;
-  return list;
+  return retainSavedTrait(list, itemData, "dice2");
 }
 
 

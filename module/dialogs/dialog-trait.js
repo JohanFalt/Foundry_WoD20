@@ -1,6 +1,8 @@
 import { DiceRoller } from "../scripts/roll-dice.js";
 import { DiceRollContainer } from "../scripts/roll-dice.js";
 
+import { virtueLabel } from "../scripts/select/virtue-labels.js";
+
 export class Resonance {
     constructor(item) {
         this.attributeValue = parseInt(item.system["value"]);
@@ -42,6 +44,7 @@ export class OtherTrait {
 
         this.name = item["name"];
         this.type = item["type"];
+        this.traitType = item.system.type;
         this.dice1 = item.system["dice1"];
         this.dice2 = item.system["dice2"];
         this.bonus = parseInt(item.system["bonus"]);
@@ -113,6 +116,9 @@ export class DialogRoll extends FormApplication {
         if (CONFIG.worldofdarkness.alwaysspeciality[actortype] == undefined) {
             actortype = CONFIG.worldofdarkness.sheettype.vampire.toLowerCase();
         }
+
+        const label = virtueLabel(this.actor, data.object.dice1, "dice1", data.object.traitType);
+        if (label !== undefined) data.object.attributeName = label;
 
         // is dice1 an Attributes
         if ((this.actor.system?.attributes != undefined) && (this.actor.system.attributes[data.object.dice1]?.value != undefined)) {

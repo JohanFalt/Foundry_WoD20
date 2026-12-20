@@ -1,6 +1,7 @@
 import { DiceRoller } from "../scripts/roll-dice.js";
 import { DiceRollContainer } from "../scripts/roll-dice.js";
 
+import { virtueLabel } from "../scripts/select/virtue-labels.js";
 import CombatHelper from "../scripts/combat-helpers.js";
 import BonusHelper from "../scripts/bonus-helpers.js";
 
@@ -326,6 +327,15 @@ export class DialogPower extends FormApplication {
         }        
         
         const actortype = this._getActorType();
+
+        for (const [slot, name] of [["dice1", "attributeName"], ["dice2", "abilityName"]]) {
+            const key = data.object[slot];
+            const label = virtueLabel(this.actor, key, slot, data.object.type);
+            // A PC Ability in dice1 is displayed by the existing ability handler.
+            if (label !== undefined && !(slot === "dice1" && this.actor.type === "PC" && this.actor.api?.getAbility(key))) {
+                data.object[name] = label;
+            }
+        }
 
         // Handle dice1 (attribute/primary dice)
         if ((this.actor.type == "PC") && (data.object.dice1 == "path")) {
