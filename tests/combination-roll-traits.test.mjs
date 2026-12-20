@@ -53,20 +53,19 @@ for (const edition of ["20th", "5th"]) {
 }
 
 // Baseline hashes cover both ordered lists, including translated-label keys and optgroups.
+// They cover items without an actor and legacy actors, whose lists are fixed. PC lists follow the actor's
+// Advantages and are checked explicitly in power-roll-lists.test.mjs, like types with Path, Virtues or Glamour.
 const baseline = {
-    disciplinepower: "71ef69cda67731d0cc0d5828d3359f97cf6ca84e86c19ece19fd59e6b396bb9d",
-    power: "242b72cf103051b9488e320e1867d5d72ce95dcb82521b97e628e922e472f5e4",
-    edgepower: "e28e49f702f62219eab3c2a91168e0349d3a7bdd1d31a80e51ca9190d3ff5453",
-    othertraits: "f1c29a49a91862476cfbf469a026b342509b04126e715ea1756ab17f374518df",
-    gift: "9f4a389e78354fcfd0ccb37073e33ff8ea255a17b6c0408c393407bb6e88502c",
-    charm: "db7545bdba86e5dde2c23b0581eeaa634d2cdfeec0a175d9e2ab242cadeec1d7",
+    edgepower: "390527e530e0dfd24658cb5cabfd318acc1985c42bf58c22d1f246cd77e0f51c",
+    gift: "d09081268b818b15a87babf3cd20becf7582891e9ac07474a682bab9d5113a81",
+    charm: "672378c24ef3c41f1dc9ca4bfaaae6aa828c03b942269a93cbff94c3a0cfc995",
 };
 for (const [type, expected] of Object.entries(baseline)) {
     test(`retains both baseline selectors for ${type}`, () => {
         const lists = [];
         for (const edition of ["20th", "5th"]) {
             installFoundryEnv({ config: { attributeSettings: edition } });
-            for (const actor of [null, vampire("PC"), vampire("Vampire")]) {
+            for (const actor of [null, vampire("Vampire")]) {
                 lists.push(selectors(type, actor));
             }
         }

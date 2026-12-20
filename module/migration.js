@@ -3,6 +3,112 @@ import BonusHelper from "./scripts/bonus-helpers.js";
 import MigrationWizard from "./ui/migration-wizard-helper.js";
 
 /**
+ * The newest version that changed the data of actors, items or compendiums (see updateActor, updateItem and updatePCActor).
+ * Worlds installed at or above this version skip the scan of all world documents when the system is updated.
+ * Raise this when a new data migration is added to those functions.
+ */
+const DATA_MIGRATION_VERSION = "7.3.1";
+
+/**
+ * Checks whether the installed version is older than the last data migration.
+ * @param installedVersion   The version that is installed
+ */
+function _needsDataMigration(installedVersion) {
+    return _compareVersion(installedVersion, DATA_MIGRATION_VERSION);
+}
+
+/**
+ * Runs the data migrations on all world actors, items and compendiums.
+ * @param installedVersion   The version that is installed
+ * @param migrationVersion   The version that is being pushed at the world
+ * @returns {Promise<boolean>}  true if any document failed to migrate
+ */
+async function _migrateWorldData(installedVersion, migrationVersion) {
+    let isError = false;
+
+    ui.notifications.warn(`Updating World from version ${installedVersion} to ${migrationVersion} do not close your game or shut down your server. Please wait this can take a while...`, {permanent: true});
+
+    MessageHelper.printMessage("Updating World", "As you update the world each entity within it will be updated to the newest version. Depending on how large your world is this can take some time.<br />First is all Actors, then all Items and last any Compendium that are installed.");
+    MessageHelper.printMessage("Starting with Actors", "");
+
+    for (const id of game.actors.invalidDocumentIds) {
+        try {
+            const actor = game.actors.getInvalid(id);
+            console.error(`Actor ${actor.name} is of a not valid type ${actor.type} and have been removed from the system`);
+            //if (actor.type === "Spirit")
+            // await actor.delete()
+        }
+        catch(err) {
+            console.error(`invalidDocumentIds ${actor.name}: ${err.message}`);
+            console.error(err);
+        }
+    }
+
+    for (const id of game.items.invalidDocumentIds) {
+        try {
+            const item = game.items.getInvalid(id);
+            console.error(`Item ${item.name} is of a not valid type ${item.type} and have been removed from the system`);
+            await item.delete()
+        }
+        catch(err) {
+            console.error(`invalidDocumentIds ${item.name}: ${err.message}`);
+            console.error(err);
+        }
+    }
+
+    //World Actors
+    for (const actor of game.actors) {
+        try {
+            await updateActor(actor, migrationVersion);
+        } catch(err) {
+            err.message = `Failed migration for Actor ${actor.name}: ${err.message}`;
+            console.error(err);
+            isError = true;
+        }
+
+        for (const item of actor.items) {
+            try {
+                await updateItem(item);
+            } catch(err) {
+                console.error(`Failed migration for Actor ${actor.name} | Item ${item.name}: ${err.message}`);
+                console.error(err);
+                isError = true;
+            }
+        }
+    }
+
+    MessageHelper.printMessage("Starting with World Items", "");
+
+    //World Items
+    for (const item of game.items) {
+        try {
+            await updateItem(item);
+        } catch(err) {
+            console.error(`Failed migration for World Item ${item.name}: ${err.message}`);
+            console.error(err);
+            isError = true;
+        }
+    }
+
+    MessageHelper.printMessage("Starting with World Compendiums", "");
+
+    // World Compendiums
+    for ( let pack of game.packs ) {
+        try {
+            if ( pack.metadata.packageType !== "world" ) continue;
+            if ( !["Actor", "Item", "Scene"].includes(pack.documentName) ) continue;
+            await updateCompendium(pack, migrationVersion);
+        } catch(err) {
+            console.error(`Failed migration forCompendium ${pack.collection}: ${err.message}`);
+            console.error(err);
+            isError = true;
+        }
+    }
+
+    return isError;
+}
+
+/**
  * Time to update the entire world and patch it correctly
  * @param installedVersion   The version that is installed
  * @param migrationVersion   The version that is being pushed at the world
@@ -13,86 +119,14 @@ export const UpdateWorld = async function (installedVersion, migrationVersion) {
 
     if (_compareVersion(installedVersion, migrationVersion)) {
         updateWorld = true;
-
-        ui.notifications.warn(`Updating World from version ${installedVersion} to ${migrationVersion} do not close your game or shut down your server. Please wait this can take a while...`, {permanent: true});
         console.log(`WoD Migration | Updating from ${installedVersion} to ${migrationVersion}`);
 
-        MessageHelper.printMessage("Updating World", "As you update the world each entity within it will be updated to the newest version. Depending on how large your world is this can take some time.<br />First is all Actors, then all Items and last any Compendium that are installed.");
-        MessageHelper.printMessage("Starting with Actors", "");
-
-        for (const id of game.actors.invalidDocumentIds) {
-            try {
-                const actor = game.actors.getInvalid(id);
-                console.error(`Actor ${actor.name} is of a not valid type ${actor.type} and have been removed from the system`);
-                //if (actor.type === "Spirit") 
-                // await actor.delete()
-            }
-            catch(err) {
-                console.error(`invalidDocumentIds ${actor.name}: ${err.message}`);
-                console.error(err);
-            }
+        if (_needsDataMigration(installedVersion)) {
+            isError = await _migrateWorldData(installedVersion, migrationVersion);
         }
-
-        for (const id of game.items.invalidDocumentIds) {
-            try {
-                const item = game.items.getInvalid(id);
-                console.error(`Item ${item.name} is of a not valid type ${item.type} and have been removed from the system`);
-                await item.delete()
-            }
-            catch(err) {
-                console.error(`invalidDocumentIds ${item.name}: ${err.message}`);
-                console.error(err);
-            }
-        }        
-
-        //World Actors
-        for (const actor of game.actors) {
-            try {
-                await updateActor(actor, migrationVersion);
-            } catch(err) {
-                err.message = `Failed migration for Actor ${actor.name}: ${err.message}`;
-                console.error(err);
-                isError = true;
-            }
-
-            for (const item of actor.items) {
-                try {
-                    await updateItem(item);
-                } catch(err) {
-                    console.error(`Failed migration for Actor ${actor.name} | Item ${item.name}: ${err.message}`);
-                    console.error(err);
-                    isError = true;
-                }
-            }
+        else {
+            console.log(`WoD Migration | No actor, item or compendium data has changed since ${DATA_MIGRATION_VERSION}, skipping the world scan`);
         }
-
-        MessageHelper.printMessage("Starting with World Items", "");
-
-        //World Items
-        for (const item of game.items) {
-            try {
-                await updateItem(item);
-            } catch(err) {
-                console.error(`Failed migration for World Item ${item.name}: ${err.message}`);
-                console.error(err);
-                isError = true;
-            }
-        }
-
-        MessageHelper.printMessage("Starting with World Compendiums", "");
-
-        // World Compendiums
-        for ( let pack of game.packs ) {
-            try {
-                if ( pack.metadata.packageType !== "world" ) continue;
-                if ( !["Actor", "Item", "Scene"].includes(pack.documentName) ) continue;
-                await updateCompendium(pack, migrationVersion);
-            } catch(err) {
-                console.error(`Failed migration forCompendium ${pack.collection}: ${err.message}`);
-                console.error(err);
-                isError = true;
-            }
-        }        
     }
 
     try {
@@ -156,6 +190,7 @@ export  const updates = async () => {
         let totalinit = -1;
 
         const actorData = foundry.utils.duplicate(actor);
+        const systemBefore = JSON.stringify(actorData.system);
 
         if (actor.type != CONFIG.worldofdarkness.sheettype.spirit) {
             if (attributeSettings == "20th") {
@@ -247,7 +282,10 @@ export  const updates = async () => {
         totalinit = parseInt(actor.system.initiative.base) + parseInt(actor.system.initiative.bonus);
         actorData.system.initiative.total = parseInt(totalinit);
 
-        await actor.update(actorData);
+        // Runs on every GM login. Only write when something changed, since every write adds to the world database log.
+        if (JSON.stringify(actorData.system) !== systemBefore) {
+            await actor.update(actorData);
+        }
 
         // TODO: this should not be needed any longer or just add a patch.
         if (actor.type == CONFIG.worldofdarkness.sheettype.werewolf) {
@@ -2837,6 +2875,20 @@ export  const updates = async () => {
     }
 
     if (_compareVersion(installedVersion, '7.6.1')) {
+        newfunctions += '<li>Updating the system no longer scans every Actor, Item and compendium in the world when nothing in them needs to change, which keeps the world database from growing after an update. <a href="https://github.com/JohanFalt/Foundry_WoD20/issues/1546">[#1546]</a></li>';
+        newfunctions += '<li>Legacy Actors are no longer rewritten every time the GM logs in, only when the system has something to change in them. <a href="https://github.com/JohanFalt/Foundry_WoD20/issues/1546">[#1546]</a></li>';
+        newfunctions += '<li>[PC Actor] Powers of every type except Charms can use any rollable Advantage of the character, including custom ones, as well as Renown and the Hunter Virtues, in either dice slot. <a href="https://github.com/JohanFalt/Foundry_WoD20/issues/831">[#831]</a></li>';
+
+        newfunctions += '<li>Numina powers no longer show an unused Ability field on the item sheet when another module replaces the Handlebars "and" helper.</li>';
+        newfunctions += '<li>Power roll selectors show each Virtue and Glamour once with the correct name, and Path is listed under Advantages in both selectors. <a href="https://github.com/JohanFalt/Foundry_WoD20/issues/831">[#831]</a>, <a href="https://github.com/JohanFalt/Foundry_WoD20/pull/1542">[#1542]</a></li>';
+        newfunctions += '<li>The roll dialogs for magic items and Other Traits list each specialty once instead of repeating it when an option is changed.</li>';
+        newfunctions += '<li>[PC Actor bug] Abilities no longer all show the missing specialty warning when another module replaces the Handlebars "and" helper.</li>';
+        newfunctions += '<li>[PC Actor bug] Power rolls can use the Conviction of a Demon, power rows and roll dialogs show the Virtue names of the character, and saving a Power no longer resets a dice choice that is not offered for its owner. <a href="https://github.com/JohanFalt/Foundry_WoD20/pull/1547">[#1547]</a></li>';
+        newfunctions += '<li>[PC Actor bug] Power rows show the name of a custom Advantage or Renown used in the roll instead of its id, and so do magic items in Gear.</li>';
+        newfunctions += '<li>[PC Actor bug] The roll dialog opens again for Other Traits that use an Ability with a specialty.</li>';
+        newfunctions += '<li>[PC Actor HtR bug] Mercy, Vision and Zeal now add their permanent rating to Edge and Other Trait rolls instead of a single die. <a href="https://github.com/JohanFalt/Foundry_WoD20/issues/1540">[#1540]</a></li>';
+        newfunctions += '<li>[PC Actor MtR bug] Hekau powers with an Ability in the first dice slot now add the dice from that Ability to the roll.</li>';
+        newfunctions += '<li>[PC Actor WtA bug] Other Trait rolls using Renown, including the Changing Breed Renown traits, now roll the permanent Renown rating. <a href="https://github.com/JohanFalt/Foundry_WoD20/issues/1543">[#1543]</a></li>';
     }
 
     game.settings.set('worldofdarkness', 'worldVersion', migrationVersion);

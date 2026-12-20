@@ -1,7 +1,6 @@
 import { virtueLabel } from "./scripts/select/virtue-labels.js";
 import BonusHelper from "./scripts/bonus-helpers.js";
 import ItemHelper from "./scripts/item-helpers.js";
-import Functions from "./functions.js";
 import { getCorpusDamageStates, getCorpusPermanent } from "./scripts/health.js";
 import { getBioViewer, isBioFieldVisible } from "./scripts/bio-visibility.js";
 
@@ -12,6 +11,11 @@ function displayBonusValue(bonus) {
 	return value < 0 ? String(value) : `+${value}`;
 }
 
+function getSpecialityLevel() {
+	const level = parseInt(CONFIG.worldofdarkness?.specialityLevel);
+	return (level >= 1 && level <= 5) ? level : 4;
+}
+
 function getMeaningfulBonuses(bonuslist) {
 	return BonusHelper.asBonuslist(bonuslist).filter(bonus => bonus?.type);
 }
@@ -20,6 +24,24 @@ function getMeaningfulBonuses(bonuslist) {
  * Registers all Handlebars helpers used throughout the system.
  * This function registers over 50 Handlebars helpers for various template operations.
  */
+/**
+ * Name of a PC actor's Advantage, for example Renown or a custom one, that is not in CONFIG.
+ * Attributes and Abilities with the same id come first, as in the roll dialog.
+ */
+function getPCAdvantageLabel(actor, id) {
+	if (!id || actor?.type !== "PC" || actor.system?.attributes?.[id] !== undefined) {
+		return undefined;
+	}
+
+	const find = type => actor.items?.find(item => item.type === type && item.system?.id === id);
+	if (find("Ability")) {
+		return undefined;
+	}
+
+	const advantage = find("Advantage");
+	return advantage ? game.i18n.localize(advantage.system.label) || advantage.name : undefined;
+}
+
 export const registerHandlebarsHelpers = function () {
 	Handlebars.registerHelper("displayBonusValue", displayBonusValue);
 		
@@ -721,10 +743,11 @@ export const registerHandlebarsHelpers = function () {
 	});
 
 	Handlebars.registerHelper("powerTraitLabel", function (item, actor, slot, fallback) {
-        return virtueLabel(actor, item.system[slot], slot, item.system.type) ?? game.i18n.localize(fallback);
-    });
+		const trait = item.system[slot];
+		return virtueLabel(actor, trait, slot, item.system.type) ?? getPCAdvantageLabel(actor, trait) ?? game.i18n.localize(fallback);
+	});
 
-    Handlebars.registerHelper("getAttributes", function (attribute) {
+	Handlebars.registerHelper("getAttributes", function (attribute) {
 		return getAttributes(attribute);
 	});
 
@@ -998,72 +1021,66 @@ export const registerHandlebarsHelpers = function () {
 
 	// Check if an ability should show the speciality icon (application_v1)
 	Handlebars.registerHelper("hasSpeciality" , function (ability, type) {
-		// opens in dialog to edit speciality
-		if (ability.typeform == "attribute") {
-			return true;
-		}
-
-		let hasSpeciality = false;
-		let id = ability._id;
-		let specialityLevel = 4;
-
-		if (ability.id != undefined) {
-			id = ability.id;
-		}
-
-		if ((CONFIG.worldofdarkness.specialityLevel != undefined) && (Functions.isNumber(CONFIG.worldofdarkness.specialityLevel))) {
-			specialityLevel = parseInt(CONFIG.worldofdarkness.specialityLevel);
-		}
-
-		if (ability?.type === "Ability") {
-			if (ability.system.value >= specialityLevel) {
-				hasSpeciality = true;
+		try {
+			if (!ability) {
+				return false;
 			}
-			else if (ability.system.value >= 1) {
-				hasSpeciality = ability.system.settings.alwaysspeciality;
-			}
-		}
-		// legacy
-		else {
-			if (ability.value >= specialityLevel) {
-				hasSpeciality = true;
-			}
-			else if (ability.value >= 1) {
-				type = type.toLowerCase();
 
-				if (CONFIG.worldofdarkness.alwaysspeciality[type] == undefined) {
-					type = "vampire";
+			// opens in dialog to edit speciality
+			if (ability.typeform == "attribute") {
+				return true;
+			}
+
+			const specialityLevel = getSpecialityLevel();
+
+			if (ability.type === "Ability") {
+				const value = Number(ability.system?.value) || 0;
+
+				if (value >= specialityLevel) {
+					return true;
 				}
 
-				hasSpeciality = CONFIG.worldofdarkness.alwaysspeciality[type].includes(id); 							
+				return (value >= 1) && (ability.system?.settings?.alwaysspeciality === true);
 			}
-		}
-				
 
-		return hasSpeciality;
+			// legacy
+			const value = Number(ability.value) || 0;
+
+			if (value >= specialityLevel) {
+				return true;
+			}
+			if (value < 1) {
+				return false;
+			}
+
+			// without a type argument, type is the Handlebars options object
+			const lists = CONFIG.worldofdarkness?.alwaysspeciality ?? {};
+			const key = (typeof type === "string") ? type.toLowerCase() : "";
+			const list = lists[key] ?? lists.vampire ?? [];
+
+			return list.includes(ability.id ?? ability._id);
+		}
+		catch (err) {
+			console.warn("WoD | hasSpeciality failed", err);
+			return false;
+		}
 	});
 
 	Handlebars.registerHelper("getSpecialityIcon" , function (ability) {
-		let specialityLevel = 4;
+		try {
+			const value = Number(ability?.system?.value) || 0;
+			const alwaysSpeciality = (value >= 1) && (ability?.system?.settings?.alwaysspeciality === true);
 
-		if ((CONFIG.worldofdarkness.specialityLevel != undefined) && (Functions.isNumber(CONFIG.worldofdarkness.specialityLevel))) {
-			specialityLevel = parseInt(CONFIG.worldofdarkness.specialityLevel);
-		}
+			if ((value < getSpecialityLevel()) && !alwaysSpeciality) {
+				return "";
+			}
 
-		if ((ability.system.settings.alwaysspeciality) && (ability.system.speciality !== "") && (ability.system.value >= 1)) {
-			return 'item-notice';
+			return (ability?.system?.speciality ?? "") !== "" ? 'item-notice' : 'item-warning';
 		}
-		if ((ability.system.settings.alwaysspeciality) && (ability.system.speciality === "") && (ability.system.value >= 1)) {
-			return 'item-warning';
+		catch (err) {
+			console.warn("WoD | getSpecialityIcon failed", err);
+			return "";
 		}
-		if ((ability.system.value >= specialityLevel) && (ability.system.speciality !== "")) {
-			return 'item-notice';
-		}
-		if ((ability.system.value >= specialityLevel) && (ability.system.speciality === "")) {
-			return 'item-warning';
-		}
-
-		return "";
 	});
 
 	/**

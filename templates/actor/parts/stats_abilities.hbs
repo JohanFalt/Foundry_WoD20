@@ -28,8 +28,10 @@
 					<label for="data.system.abilities.{{ability.system.id}}.system.value" class="{{#if ../useroll}}vrollable{{/if}} headlineNormal"
 						data-type="{{../config.sheettype.mortal}}" data-key="{{ability._id}}"
 						{{#if ../useroll}}data-action="rollDice"{{/if}} data-ability="true">{{localize ability.system.label}}</label>
-					{{#if (and ../showvalues ../locked (hasSpeciality ability))}}
-						{{> "systems/worldofdarkness/templates/actor/parts/stat_specialty_marker.hbs" specialty=ability.system.speciality}}
+					{{#if (and ../showvalues ../locked)}}
+						{{#if (hasSpeciality ability)}}
+							{{> "systems/worldofdarkness/templates/actor/parts/stat_specialty_marker.hbs" specialty=ability.system.speciality}}
+						{{/if}}
 					{{/if}}
 				</div>
 
@@ -103,8 +105,10 @@
 					<label for="data.system.abilities.{{ability.system.id}}.system.value" class="{{#if ../useroll}}vrollable{{/if}} headlineNormal"
 						data-type="{{../config.sheettype.mortal}}" data-key="{{ability._id}}"
 						{{#if ../useroll}}data-action="rollDice"{{/if}} data-ability="true">{{localize ability.system.label}}</label>
-					{{#if (and ../showvalues ../locked (hasSpeciality ability))}}
-						{{> "systems/worldofdarkness/templates/actor/parts/stat_specialty_marker.hbs" specialty=ability.system.speciality}}
+					{{#if (and ../showvalues ../locked)}}
+						{{#if (hasSpeciality ability)}}
+							{{> "systems/worldofdarkness/templates/actor/parts/stat_specialty_marker.hbs" specialty=ability.system.speciality}}
+						{{/if}}
 					{{/if}}
 				</div>
 
@@ -175,8 +179,10 @@
 					<label for="data.system.abilities.{{ability.system.id}}.system.value" class="{{#if ../useroll}}vrollable{{/if}} headlineNormal"
 						data-type="{{../config.sheettype.mortal}}" data-key="{{ability._id}}"
 						{{#if ../useroll}}data-action="rollDice"{{/if}} data-ability="true">{{localize ability.system.label}}</label>
-					{{#if (and ../showvalues ../locked (hasSpeciality ability))}}
-						{{> "systems/worldofdarkness/templates/actor/parts/stat_specialty_marker.hbs" specialty=ability.system.speciality}}
+					{{#if (and ../showvalues ../locked)}}
+						{{#if (hasSpeciality ability)}}
+							{{> "systems/worldofdarkness/templates/actor/parts/stat_specialty_marker.hbs" specialty=ability.system.speciality}}
+						{{/if}}
 					{{/if}}
 				</div>
 

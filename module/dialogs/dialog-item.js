@@ -80,6 +80,9 @@ export class DialogItem extends FormApplication {
             actortype = CONFIG.worldofdarkness.sheettype.vampire.toLowerCase();
         }
 
+        // The text is built again on every render
+        data.object.specialityText = "";
+
         // is dice1 an Attributes
         if ((this.actor.system?.attributes != undefined) && (this.actor.system.attributes[data.object.dice1]?.value != undefined)) {
             data.object.attributeValue = parseInt(this.actor.system.attributes[data.object.dice1].total);
@@ -181,6 +184,10 @@ export class DialogItem extends FormApplication {
                 if ((parseInt(abilityItem.system.value) >= parseInt(CONFIG.worldofdarkness.specialityLevel)) || 
                     (CONFIG.worldofdarkness.alwaysspeciality[actortype].includes(abilityItem.system.id))) {
                     data.object.hasSpeciality = true;
+
+                    if (data.object.specialityText != "") {
+                        data.object.specialityText += ", ";
+                    }
                     data.object.specialityText += abilityItem.system.speciality;
                 }
             }

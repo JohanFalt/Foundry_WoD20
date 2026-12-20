@@ -15,7 +15,7 @@
         </div>		
         
         <!-- Not using dice2 in their powers -->
-        {{#if (and (ne data.system.type "wod.types.arcanoipower") (ne data.system.type "wod.types.hekaupower") (ne data.system.type "wod.types.numinapower"))}}
+        {{#if (and (ne data.system.type "wod.types.arcanoipower") (and (ne data.system.type "wod.types.hekaupower") (ne data.system.type "wod.types.numinapower")))}}
 
             <div class="pullLeft" style="margin-right: 10px;">
                 <div class="bioInformationArea floating-label-group">

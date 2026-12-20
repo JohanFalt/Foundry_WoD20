@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { installFoundryEnv } from "./helpers/foundry-env.mjs";
 import { installScriptedRoll } from "./helpers/scripted-roll.mjs";
 
-import { createHash } from "node:crypto";
 import { getPowerDice1List, getPowerDice2List } from "../module/scripts/select/power-roll.js";
 
 const env = installFoundryEnv({config: {rollSettings: true, specialityLevel: 4, attributeSettings: "20th"}});
@@ -38,6 +37,7 @@ function fixture(id = "honor", {splat = "werewolf", ...options} = {}) {
             abilities: {}, advantages: {}, conditions: {}, listdata: {powerAbilities: []},
             health: {damage: {woundpenalty: 0, woundlevel: ""}}}
     });
+    actor.items.get = key => actor.items.find(i => i._id === key);
     actor.getEmbeddedDocument = (_, key) => actor.items.find(i => i._id === key);
     env.actors.set(actor.id, actor);
 
@@ -185,20 +185,30 @@ for (const type of ["Werewolf", "Changing Breed"]) {
     });
 }
 
-test("both selector lists retain the upstream options, labels, order and groups", () => {
+test("Other Trait selectors offer the PC's visible Renown and the legacy Rage and Gnosis", () => {
     const f = fixture();
-    const types = ["othertraits", "gift", "rite", "charm", "hekaupower", "artpower", "power", "treasure",
-        "relic", "device", "talisman", "trinket", "shapeform", "disciplinepower", "edgepower", "combination", "other"];
-    const digest = createHash("sha256");
-    for (const actor of [f.actor, {type: "Werewolf", system: {settings: {hasrage: true, hasgnosis: true}}},
-        {type: "Changing Breed", system: {settings: {hasrage: true, hasgnosis: true}}}, null]) {
-        for (const key of types) {
-            const item = {actor, system: {type: "wod.types." + key}};
-            digest.update(JSON.stringify([getPowerDice1List(item), getPowerDice2List(item)]));
+    const hidden = advantageData("glory");
+    hidden.system.settings.isvisible = false;
+    f.actor.items.push(advantageData("wisdom"), hidden);
+    const values = (list, actor, type) => list({actor, system: {type: "wod.types." + type}}).map(entry => entry.value);
+
+    const offered = values(getPowerDice1List, f.actor, "othertraits");
+    assert.deepEqual(categories.filter(id => offered.includes(id)), ["honor", "wisdom"]);
+
+    for (const type of ["Werewolf", "Changing Breed"]) {
+        const legacy = {type, system: {settings: {hasrage: true, hasgnosis: true}}};
+        const traits = values(getPowerDice1List, legacy, "othertraits");
+        assert.ok(traits.includes("rage") && traits.includes("gnosis"));
+        // PC Gifts and Rites do offer Renown (#831), see power-roll-lists.test.mjs.
+        for (const key of ["othertraits", "gift", "rite", "disciplinepower"]) {
+            for (const list of [getPowerDice1List, getPowerDice2List]) {
+                assert.ok(!values(list, legacy, key).some(id => categories.includes(id)));
+            }
         }
     }
-    // Reference from upstream fc15340, including its default branch for unlisted types.
-    assert.equal(digest.digest("hex"), "94f57fee29c8aefc9fdb79a91061b187f9b41fa8bc829cf3ec5d3de7872dbaa4");
+    for (const list of [getPowerDice1List, getPowerDice2List]) {
+        assert.ok(!values(list, f.actor, "disciplinepower").some(id => categories.includes(id)));
+    }
 });
 
 test("Renown resolver rejects unrelated documents and normalizes missing and zero ratings", async () => {

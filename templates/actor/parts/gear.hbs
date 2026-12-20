@@ -92,7 +92,7 @@
 												{{localize "wod.advantages.willpower"}}
 											{{/if}}
 										{{else}}
-											{{#if (ne item.system.dice1 "")}}{{localize (getAttributes item.system.dice1)}}{{/if}}
+											{{#if (ne item.system.dice1 "")}}{{powerTraitLabel item ../actor "dice1" (getAttributes item.system.dice1)}}{{/if}}
 											{{#if (ne item.system.dice2 "")}} + {{localize (getAbility item.system.dice2  ../actor)}}{{/if}}
 											{{#if (gt item.system.bonus 0)}} + {{item.system.bonus}}{{/if}}
 										{{/if}}

@@ -44,6 +44,7 @@ Keep the quotes around the glob. Without them the shell may not expand the patte
 | `drop-splat.test.mjs` | `DropHelper.DropSplatToActor`: replacing an existing Splat after confirmation, cancelling the replacement, dropping on an actor without a Splat, and finishing the install when a source compendium is missing or cannot be read. |
 | `drop-splat-flow.test.mjs` | `DropHelper.OnDropItem` with Splats from an empty PC (TEST-010): first install embeds exactly one Splat; replacing it asks first, No keeps actor and Item ids, Yes leaves one new Splat with its components; missing source compendium; hand-embedded Splat control; a PC installed before the Splat Item was kept (settings.splat set, no Splat Item). |
 | `gift-categories.test.mjs` | `ItemHelper.GroupGiftsByRank` on the PC sheet: rank groups and name order unchanged for Gifts without a category, grouping by `system.category` inside each rank with uncategorised Gifts first, case and space differences, and non-text values. |
+| `speciality-helpers.test.mjs` | The `hasSpeciality` and `getSpecialityIcon` template helpers for PC and legacy abilities, with invalid levels and missing data, and that no template calls `and`/`or` with more than two arguments. |
 
 Not covered: full sheets and dialogs in a running Foundry instance. Those still need to be checked by hand.
 

@@ -118,6 +118,9 @@ export class DialogRoll extends FormApplication {
             actortype = CONFIG.worldofdarkness.sheettype.vampire.toLowerCase();
         }
 
+        // The text is built again on every render
+        data.object.specialityText = "";
+
         const label = virtueLabel(this.actor, data.object.dice1, "dice1", data.object.traitType);
         if (label !== undefined) data.object.attributeName = label;
 
@@ -228,7 +231,11 @@ export class DialogRoll extends FormApplication {
                 if ((parseInt(abilityItem.system.value) >= parseInt(CONFIG.worldofdarkness.specialityLevel)) || 
                     (CONFIG.worldofdarkness.alwaysspeciality[actortype].includes(abilityItem.system.id))) {
                     data.object.hasSpeciality = true;
-                    abilitySpeciality = abilityItem.system.speciality;
+
+                    if (data.object.specialityText != "") {
+                        data.object.specialityText += ", ";
+                    }
+                    data.object.specialityText += abilityItem.system.speciality;
                 }
             }
         }

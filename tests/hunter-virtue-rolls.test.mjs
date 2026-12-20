@@ -122,7 +122,7 @@ test("other advantages keep their own roll and the map still copies source data"
     }
 });
 
-test("legacy Hunter keeps its permanent pool and PC editors keep their existing choices", async () => {
+test("legacy Hunter keeps its permanent pool and PC editors offer the Virtues", async () => {
     const legacy = hunter("Hunter");
     legacy.system.primaryvirtue = "zeal";
     legacy.system.advantages.virtues = Object.fromEntries(virtues.map(id =>
@@ -134,9 +134,9 @@ test("legacy Hunter keeps its permanent pool and PC editors keep their existing 
     await prepare(pc);
     for (const actor of [pc, legacy, null]) {
         for (const type of ["edgepower", "othertraits"]) {
-            const item = {actor, system: {type: "wod.types." + type}};
+            const item = {type: type === "edgepower" ? "Power" : "Trait", actor, system: {type: "wod.types." + type}};
             for (const id of virtues) {
-                assert.equal(getPowerDice1List(item).some(row => row.value === id), actor === pc && type === "othertraits");
+                assert.equal(getPowerDice1List(item).some(row => row.value === id), actor === pc);
                 assert.equal(getPowerDice2List(item).some(row => row.value === id), type === "edgepower");
             }
         }

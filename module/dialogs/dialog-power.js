@@ -4,6 +4,7 @@ import { DiceRollContainer } from "../scripts/roll-dice.js";
 import { virtueLabel } from "../scripts/select/virtue-labels.js";
 import CombatHelper from "../scripts/combat-helpers.js";
 import BonusHelper from "../scripts/bonus-helpers.js";
+import { resolvePCRenownTrait } from "../scripts/renown-helpers.js";
 
 export class BasePower {
     constructor(item) {
@@ -356,11 +357,12 @@ export class DialogPower extends FormApplication {
         else if ((this.actor.type == "PC") && this.actor.api && data.object.dice1 && data.object.dice1 !== "") {
             const abilityItem = this.actor.api.getAbility(data.object.dice1);
             if (abilityItem) {
-                this._handleDice1AbilityPC(data, actortype, abilitySpeciality);
+                this._handleDice1AbilityPC(data, actortype, attributeSpeciality);
             }
             else {
                 const advantage = this.actor.api.getAdvantage(data.object.dice1);
-                if (advantage && advantage.system?.roll != undefined) {
+                const isRenown = this._applyPCRenown(data, "attribute", advantage);
+                if (!isRenown && advantage && advantage.system?.roll != undefined) {
                     this._handleDice1AdvantagePC(data, attributeSpeciality);
                 }
             }
@@ -399,8 +401,9 @@ export class DialogPower extends FormApplication {
                 }
                 else {
                     const advantage = this.actor.api.getAdvantage(data.object.dice2);
-                    if (advantage && advantage.system?.roll != undefined) {
-                        this._handleDice2VirtuePC(data);
+                    const isRenown = this._applyPCRenown(data, "ability", advantage);
+                    if (!isRenown && advantage && advantage.system?.roll != undefined) {
+                        this._handleDice2AdvantagePC(data, abilitySpeciality);
                     }
                 }
             }
@@ -443,6 +446,25 @@ export class DialogPower extends FormApplication {
         }
 
         return actortype;
+    }
+
+    /**
+     * Use the permanent rating when the advantage is Renown (PC actors).
+     * Renown has no standalone roll, so its stored `system.roll` is not kept up to date.
+     * @param {Object} data - Dialog data object
+     * @param {string} slot - "attribute" for dice1 or "ability" for dice2
+     * @param {Object} advantage - Advantage item
+     * @returns {boolean} True when the advantage was Renown
+     */
+    _applyPCRenown(data, slot, advantage) {
+        const renown = resolvePCRenownTrait(advantage);
+        if (!renown) {
+            return false;
+        }
+
+        data.object[`${slot}Value`] = renown.value;
+        data.object[`${slot}Name`] = game.i18n.localize(renown.label);
+        return true;
     }
 
     /**
@@ -540,9 +562,9 @@ export class DialogPower extends FormApplication {
      * Handle dice1 when it's an Ability (PC actors)
      * @param {Object} data - Dialog data object
      * @param {string} actortype - Actor type
-     * @param {string} abilitySpeciality - Reference to ability speciality string
+     * @param {string} attributeSpeciality - Reference to attribute speciality string
      */
-    _handleDice1AbilityPC(data, actortype, abilitySpeciality) {
+    _handleDice1AbilityPC(data, actortype, attributeSpeciality) {
         if (!data.object.dice1 || data.object.dice1 === "" || !this.actor.api) {
             return;
         }
@@ -551,13 +573,13 @@ export class DialogPower extends FormApplication {
             return;
         }
 
-        data.object.abilityValue = parseInt(abilityItem.system.value);
-        data.object.abilityName = game.i18n.localize(abilityItem.system.label);
+        data.object.attributeValue = parseInt(abilityItem.system.value);
+        data.object.attributeName = game.i18n.localize(abilityItem.system.label);
 
         if ((parseInt(abilityItem.system.value) >= parseInt(CONFIG.worldofdarkness.specialityLevel)) || 
             (CONFIG.worldofdarkness.alwaysspeciality[actortype].includes(abilityItem.system.id))) {
             data.object.hasSpeciality = true;
-            abilitySpeciality.value = abilityItem.system.speciality;
+            attributeSpeciality.value = abilityItem.system.speciality;
         }
     }
 
@@ -796,6 +818,26 @@ export class DialogPower extends FormApplication {
         if ((parseInt(this.actor.system.abilities[data.object.dice2].value) >= parseInt(CONFIG.worldofdarkness.specialityLevel)) || (hasSpeciality)) {
             data.object.hasSpeciality = true;
             abilitySpeciality.value = this.actor.system.abilities[data.object.dice2].speciality;
+        }
+    }
+
+    /**
+     * Handle dice2 when it's an Advantage (PC actors)
+     * @param {Object} data - Dialog data object
+     * @param {string} abilitySpeciality - Reference to ability speciality string
+     */
+    _handleDice2AdvantagePC(data, abilitySpeciality) {
+        const advantage = this.actor.api?.getAdvantage(data.object.dice2);
+        if (!advantage) {
+            return;
+        }
+        data.object.abilityValue = parseInt(advantage.system.roll ?? 0);
+        data.object.abilityName = game.i18n.localize(advantage.system.label);
+
+        // Handle willpower speciality for 5th edition
+        if ((advantage.system.label == "wod.advantages.willpower") &&
+            (CONFIG.worldofdarkness.attributeSettings == "5th")) {
+            this._handleWillpowerSpeciality(data, abilitySpeciality);
         }
     }
 

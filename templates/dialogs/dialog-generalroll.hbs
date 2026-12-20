@@ -6,7 +6,7 @@
         </label>
     {{/if}}
 {{/inline}}
-<form class="{{cssClass}} {{object.sheettype}}{{#if (or (eq object.type "attribute") (eq object.type "ability") (eq object.type "noability"))}} compact-roll{{/if}}" autocomplete="off">
+<form class="{{cssClass}} {{object.sheettype}}{{#if (or (eq object.type "attribute") (or (eq object.type "ability") (eq object.type "noability")))}} compact-roll{{/if}}" autocomplete="off">
 
     {{#if (eq object.type "dice")}}
 
