@@ -28,7 +28,7 @@
                 {{else if (eq item.system.dice1 "custom")}}
                     {{getSecondaryAbility item.system.dice1 actor item.system.secondaryabilityid}}
                 {{else}}
-                    {{localize (getAttributes item.system.dice1)}}
+                    {{powerTraitLabel item actor "dice1" (getAttributes item.system.dice1)}}
                 {{/if}}
             </div>
             <div class="width-abilitybox">
@@ -37,7 +37,7 @@
                 {{else if (eq item.system.dice2 'custom')}}
                     {{getSecondaryAbility item.system.dice2 actor item.system.secondaryabilityid}}
                 {{else}}
-                    {{localize (getAbility item.system.dice2  actor)}}
+                    {{powerTraitLabel item actor "dice2" (getAbility item.system.dice2  actor)}}
                 {{/if}}</div>
             <div class="width-smallbox centerText">
                 {{#if (eq item.system.difficulty "-1")}}

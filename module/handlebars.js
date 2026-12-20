@@ -1,3 +1,4 @@
+import { virtueLabel } from "./scripts/select/virtue-labels.js";
 import BonusHelper from "./scripts/bonus-helpers.js";
 import ItemHelper from "./scripts/item-helpers.js";
 import Functions from "./functions.js";
@@ -719,7 +720,11 @@ export const registerHandlebarsHelpers = function () {
 		return list.length > 0;
 	});
 
-	Handlebars.registerHelper("getAttributes", function (attribute) {
+	Handlebars.registerHelper("powerTraitLabel", function (item, actor, slot, fallback) {
+        return virtueLabel(actor, item.system[slot], slot, item.system.type) ?? game.i18n.localize(fallback);
+    });
+
+    Handlebars.registerHelper("getAttributes", function (attribute) {
 		return getAttributes(attribute);
 	});
 

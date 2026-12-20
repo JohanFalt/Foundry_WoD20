@@ -36,8 +36,8 @@
         {{/if}}
 
         {{#if item.system.isrollable}}
-            <div class="width-namebox">{{shorten (localize (getAttributes item.system.dice1)) 10}}</div>
-            <div class="width-abilitybox">{{shorten (localize (getAbility item.system.dice2 actor)) 10}}</div>
+            <div class="width-namebox">{{powerTraitLabel item actor "dice1" (shorten (localize (getAttributes item.system.dice1)) 10)}}</div>
+            <div class="width-abilitybox">{{powerTraitLabel item actor "dice2" (shorten (localize (getAbility item.system.dice2 actor)) 10)}}</div>
             <div class="width-valuebox">
                 {{#if (eq item.system.difficulty "-1")}}
                     {{localize "wod.labels.varies"}}
