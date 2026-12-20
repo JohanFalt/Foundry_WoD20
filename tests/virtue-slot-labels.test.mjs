@@ -114,3 +114,101 @@ test("Other Trait's primary selector retains one copy of each actual virtue",()=
             assert.equal(first(item(a,"","","othertraits")).filter(e=>e.label===l).length,1);
     }
 });
+
+const canonical = key => "wod.advantages.virtue." + key;
+
+async function strictCast(actor, slot, key, {
+    other = "wits", bonus = 2, strict = true, change, count, label, wp = false, type = "power"
+}) {
+    const env = installFoundryEnv({actors: [actor]});
+    const power = item(actor, slot === "dice1" ? key : other, slot === "dice2" ? key : other, type);
+    power.flags = {worldofdarkness: {strictVirtue: {[slot]: strict}}};
+    power.system.bonus = bonus;
+    power.system.secondaryabilityid = "custom-item";
+
+    const writes = [];
+    actor.update = update => writes.push(update);
+    const willpower = {id: "willpower", temporary: 3, roll: 3, settings: {useroll: true}};
+    actor.system.advantages.willpower = willpower;
+    actor.items.push({type: "Advantage", system: willpower});
+    for (const document of actor.items) document.update = update => writes.push(update);
+    power.update = update => writes.push(update);
+    actor.getEmbeddedDocument = (_, id) => id === "custom-item" ? {system: {value: 3, label: "Secondary"}} : power;
+
+    const dialog = new DialogPower(actor, new Power(power));
+    await dialog.getData();
+    dialog.object.useWillpower = wp;
+    change?.();
+    const dice = installScriptedRoll(Array(24).fill(7));
+    await dialog._rollPower();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(writes, []);
+    assert.equal(willpower.temporary, 3);
+    if (count === undefined) {
+        assert.equal(env.warnings.length, 1);
+        assert.ok(env.warnings[0].includes(canonical(key)));
+        assert.equal(env.chatMessages.length, 0);
+        assert.equal(env.renderedTemplates.length, 0);
+        assert.equal(dice.rolls.length, 0);
+    } else {
+        assert.deepEqual(env.warnings, []);
+        assert.equal(env.chatMessages.length, 1);
+        assert.equal(dice.rolls.length, count);
+        const rolls = env.chatMessages[0].rolls;
+        assert.equal(rolls.length, count);
+        assert.ok(rolls.every(r => r.formula === "1d10" && r.terms[0].results.length === 1));
+        assert.ok(env.renderedTemplates.at(-1).data.data.title.includes(label));
+    }
+}
+
+for (const slot of ["dice1", "dice2"]) {
+    test(slot + ": four exact Virtues resolve by identity on PC and legacy", async () => {
+        for (const model of ["PC", "Vampire"]) {
+            for (const [id, key, value] of [
+                ["conscience", "conscience", 0], ["conscience", "conviction", 4],
+                ["selfcontrol", "selfcontrol", 2], ["selfcontrol", "instinct", 1]
+            ]) {
+                const actor = subject(model, [[id, canonical(key), value]]);
+                await strictCast(actor, slot, key, {count: 5 + value, label: canonical(key) + " (" + value + ")"});
+            }
+            const road = subject(model, [["conscience", canonical("conviction"), 4]]);
+            await strictCast(road, slot, "conscience", {wp: true});
+            await strictCast(road, slot, "conscience", {strict: false, count: 9, label: canonical("conviction") + " (4)"});
+        }
+    });
+    test(slot + ": named Demon Virtue and legacy Demon storage", async () => {
+        for (const bonus of [0, 2]) {
+            await strictCast(subject("PC", [["conviction", "Wiara", 5]]), slot, "conviction",
+                {bonus, count: 8 + bonus, label: "Wiara (5)", type: "combination"});
+            await strictCast(subject("Demon", [["selfcontrol", canonical("conviction"), 5]]), slot, "conviction",
+                {bonus, count: 8 + bonus, label: canonical("conviction") + " (5)", type: "disciplinepower"});
+        }
+    });
+    test(slot + ": Hunter resource cannot spend Willpower or save a secondary choice", async () => {
+        for (const other of ["wits", "custom"]) for (const model of ["PC", "Hunter"]) {
+            const hunter = subject(model, []);
+            const resource = {id: "conviction", label: canonical("conviction"), roll: 2, group: "", settings: {isvisible: true}};
+            if (model === "PC") hunter.items.push({type: "Advantage", system: resource});
+            else hunter.system.advantages.conviction = resource;
+            await strictCast(hunter, slot, "conviction", {other, wp: true});
+        }
+    });
+    test(slot + ": reread a changed virtue at confirmation, reject hidden or ambiguous matches", async () => {
+        const actor = subject("PC", [["conscience", canonical("conscience"), 2]]);
+        const virtue = actor.items[0].system;
+        await strictCast(actor, slot, "conscience", {change: () => { virtue.roll = 4; }, count: 9, label: canonical("conscience") + " (4)"});
+        await strictCast(actor, slot, "conscience", {change: () => { virtue.label = canonical("conviction"); }, wp: true});
+        virtue.settings.isvisible = false;
+        await strictCast(actor, slot, "conviction", {});
+        virtue.settings.isvisible = true;
+        actor.items.push({type: "Advantage", system: {...virtue, id: "conviction"}});
+        await strictCast(actor, slot, "conviction", {});
+        virtue.label = "My oath";
+        await strictCast(actor, slot, "conscience", {});
+    });
+    test(slot + ": stale flags leave custom IDs and ordinary attributes alone", async () => {
+        const actor = subject("PC", [["virtue:conviction", "Oath", 6]]);
+        await strictCast(actor, slot, "virtue:conviction", {count: 11, label: "Oath (6)"});
+        await strictCast(actor, slot, "wits", {other: "", count: 5, label: "Wits (3)"});
+    });
+}

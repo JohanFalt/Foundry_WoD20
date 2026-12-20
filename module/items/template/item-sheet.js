@@ -1,3 +1,4 @@
+import { exactVirtues, strictVirtueKey, supportsStrictVirtues } from "../../scripts/select/virtue-labels.js";
 import ActionHelper from "../../scripts/action-helpers.js";
 import BonusHelper from "../../scripts/bonus-helpers.js"
 import AspectHelper from "../../scripts/aspect-helpers.js";
@@ -87,6 +88,12 @@ export default class WoDItemSheet extends foundry.appv1.sheets.ItemSheet {
 		data.userpermissions = ActionHelper._getUserPermissions(game.user);
 		data.graphicsettings = ActionHelper._getGraphicSettings();
 		data.listData = SelectHelper.SetupItem(this.item);
+		if (supportsStrictVirtues(this.item)) {
+			data.exactVirtues = exactVirtues.map(key => ({
+				key, label: game.i18n.format("wod.dialog.power.exactvirtue", {virtue: game.i18n.localize("wod.advantages.virtue." + key)})
+			}));
+			data.exactChoice = {dice1: strictVirtueKey(this.item, "dice1"), dice2: strictVirtueKey(this.item, "dice2")};
+		}
 
 		data.locked = this.locked || !data.editable;
 		data.isCharacter = this.isCharacter;
@@ -338,6 +345,24 @@ export default class WoDItemSheet extends foundry.appv1.sheets.ItemSheet {
 	}
 
 	/** @override */
+	_getSubmitData(updateData) {
+		const data = super._getSubmitData(updateData);
+		if (supportsStrictVirtues(this.item)) {
+			for (const slot of ["dice1", "dice2"]) {
+				const field = "system." + slot;
+				const option = this.form.elements.namedItem(field)?.selectedOptions?.[0];
+				if (!option || !(field in data)) continue;
+				// The selected option carries the mode; custom Advantage IDs remain unrestricted.
+				if (option.hasAttribute("data-exact-virtue") && option.value === data[field]) {
+					data["flags.worldofdarkness.strictVirtue." + slot] = true;
+				} else if (Object.hasOwn(this.item.flags.worldofdarkness?.strictVirtue ?? {}, slot)) {
+					data["flags.worldofdarkness.strictVirtue.-=" + slot] = null;
+				}
+			}
+		}
+		return data;
+	}
+
 	async _updateObject(event, formData) {
 		// V1 serializes every mounted ProseMirror editor, even on a name-only submit.
 		for (const field of ["system.description", "system.details"]) {

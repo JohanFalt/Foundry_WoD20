@@ -1,13 +1,14 @@
 import { DiceRoller } from "../scripts/roll-dice.js";
 import { DiceRollContainer } from "../scripts/roll-dice.js";
 
-import { virtueLabel } from "../scripts/select/virtue-labels.js";
+import { missingVirtueLabel, resolveStrictVirtue, strictVirtueKey, virtueLabel } from "../scripts/select/virtue-labels.js";
 import CombatHelper from "../scripts/combat-helpers.js";
 import BonusHelper from "../scripts/bonus-helpers.js";
 import { resolvePCRenownTrait } from "../scripts/renown-helpers.js";
 
 export class BasePower {
     constructor(item) {
+        this.strictVirtues = {dice1: strictVirtueKey(item, "dice1"), dice2: strictVirtueKey(item, "dice2")};
         this.attributeValue = 0;
         this.attributeName = "";
 
@@ -339,7 +340,10 @@ export class DialogPower extends FormApplication {
         }
 
         // Handle dice1 (attribute/primary dice)
-        if ((this.actor.type == "PC") && (data.object.dice1 == "path")) {
+        if (this.object.strictVirtues?.dice1) {
+            this._readStrictVirtue("dice1");
+        }
+        else if ((this.actor.type == "PC") && (data.object.dice1 == "path")) {
             await this._handleDice1PathPC(data);
         }
         else if ((this.actor.type != "PC") && (data.object.dice1 == "path")) {
@@ -382,7 +386,10 @@ export class DialogPower extends FormApplication {
 
         // Handle dice2 (ability/secondary dice)
         if (data.object.dice2 != "") {
-            if (data.object.dice2 == "path") {
+            if (this.object.strictVirtues?.dice2) {
+                this._readStrictVirtue("dice2");
+            }
+            else if (data.object.dice2 == "path") {
                 this._handleDice2Path(data);
             }
             else if (data.object.dice2 == "custom") {
@@ -425,7 +432,7 @@ export class DialogPower extends FormApplication {
         // Combine specialities and apply final calculations
         data.object.specialityText = this._combineSpecialityText(data, attributeSpeciality.value, abilitySpeciality.value);
         this._handleNightmareDice(data);
-        await this._applyAbilityBuffs(data);
+        if (!this.object.strictVirtues?.dice2) await this._applyAbilityBuffs(data);
 
         return data;
     }
@@ -1105,6 +1112,15 @@ export class DialogPower extends FormApplication {
     // pool. The character can accumulate multiple Nightmare points
     // during a single roll, but the Nightmare rating never exceeds 10.
     
+    _readStrictVirtue(slot) {
+        const key = this.object.strictVirtues[slot];
+        const virtue = resolveStrictVirtue(this.actor, key);
+        const prefix = slot === "dice1" ? "attribute" : "ability";
+        this.object[prefix + "Name"] = virtue?.label ?? missingVirtueLabel(key);
+        this.object[prefix + "Value"] = virtue?.value ?? 0;
+        return virtue;
+    }
+
     async _rollPower(event) {
         if (this.object.close) {
             this.close();
@@ -1123,6 +1139,14 @@ export class DialogPower extends FormApplication {
         if (!this.object.canRoll) {
             ui.notifications.warn(game.i18n.localize("wod.dialog.missingdifficulty"));
             return;
+        }
+
+        for (const slot of ["dice1", "dice2"]) {
+            const key = this.object.strictVirtues?.[slot];
+            if (key && !this._readStrictVirtue(slot)) {
+                ui.notifications.warn(missingVirtueLabel(key));
+                return;
+            }
         }
 
         if ((this.object.dice1 == "custom") || (this.object.dice2 == "custom")) {

@@ -8,7 +8,14 @@
         <div class="pullLeft" style="margin-right: 10px;">
             <div class="bioInformationArea floating-label-group">
                 <select class="sheet-infoValues smallbox editable" name="system.dice1">
-                    {{selectOptions listData.Dice1List selected=data.system.dice1 localize=false}}
+                    {{#if exactChoice.dice1}}
+                        {{selectOptions listData.Dice1List localize=false}}
+                    {{else}}
+                        {{selectOptions listData.Dice1List selected=data.system.dice1 localize=false}}
+                    {{/if}}
+                    {{#each exactVirtues}}
+                        <option value="{{key}}" data-exact-virtue {{#if (eq ../exactChoice.dice1 key)}}selected{{/if}}>{{label}}</option>
+                    {{/each}}
                 </select>
                 <span class="floating-label">{{localize "wod.combat.weapon.attribute"}}</span>
             </div>	
@@ -20,7 +27,14 @@
             <div class="pullLeft" style="margin-right: 10px;">
                 <div class="bioInformationArea floating-label-group">
                     <select class="sheet-infoValues smallbox editable" name="system.dice2">
-                        {{selectOptions listData.Dice2List selected=data.system.dice2 localize=false}}
+                        {{#if exactChoice.dice2}}
+                            {{selectOptions listData.Dice2List localize=false}}
+                        {{else}}
+                            {{selectOptions listData.Dice2List selected=data.system.dice2 localize=false}}
+                        {{/if}}
+                        {{#each exactVirtues}}
+                            <option value="{{key}}" data-exact-virtue {{#if (eq ../exactChoice.dice2 key)}}selected{{/if}}>{{label}}</option>
+                        {{/each}}
                     </select>
                     <span class="floating-label">{{localize "wod.combat.weapon.ability"}}</span>
                 </div>	
