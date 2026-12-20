@@ -1663,6 +1663,11 @@ input.sheet-infoWidth {
   align-items: center; 
 }
 
+.wod20 .gift-sync-unavailable > button {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
 .wod20 .power-itemlist {
   line-height: 23px;
   height: 26px;
