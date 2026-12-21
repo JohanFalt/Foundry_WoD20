@@ -59,8 +59,14 @@
         {{/if}}
 
         {{#if canSyncGift}}
-            <button type="button" class="icon fa-solid fa-rotate" data-action="syncGift" data-itemid="{{item._id}}"
-                    title="{{localize 'wod.giftSync.title'}}" aria-label="{{localize 'wod.giftSync.title'}}"></button>
+            {{#if item._stats.compendiumSource}}
+                <button type="button" class="icon fa-solid fa-rotate" data-action="syncGift" data-itemid="{{item._id}}"
+                        title="{{localize 'wod.giftSync.title'}}" aria-label="{{localize 'wod.giftSync.title'}}"></button>
+            {{else}}
+                <span class="gift-sync-unavailable" data-tooltip="wod.giftSync.noCompendiumSource">
+                    <button type="button" class="icon fa-solid fa-rotate" disabled aria-label="{{localize 'wod.giftSync.noCompendiumSource'}}"></button>
+                </span>
+            {{/if}}
         {{/if}}
         {{> "systems/worldofdarkness/templates/actor/parts/list_icons.hbs" showsendchat=true showedit=true showdelete=true showtooltip=true item=item locked=locked edittitle="wod.labels.edit.headline" deletetitle="wod.labels.remove.headline" collapseclass="power"}}
     </div>
