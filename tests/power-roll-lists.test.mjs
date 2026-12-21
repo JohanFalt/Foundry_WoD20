@@ -252,7 +252,27 @@ test("a saved Renown is kept once, also where Renown is not offered", () => {
     }
 });
 
-test("Renown is not offered to legacy actors or to items without an actor", () => {
+test("only compendium Gifts add the three Garou Renown choices to both pool fields", () => {
+    const ids = ["glory", "honor", "wisdom"];
+    for (const edition of ["20th", "5th"]) {
+        installFoundryEnv({ config: { attributeSettings: edition } });
+        for (const type of TYPES) {
+            const item = { type: "Power", system: { type: "wod.types." + type } };
+            for (const select of [getPowerDice1List, getPowerDice2List]) {
+                const catalog = select({ ...item, pack: "world.powers" });
+                if (type !== "gift") {
+                    assert.deepEqual(catalog, select(item), type);
+                    continue;
+                }
+                assert.deepEqual(valuesIn(catalog, RENOWN), ids);
+                for (const id of ids) assert.equal(only(catalog, id).label, "wod.advantages." + id);
+                assert.deepEqual(catalog.filter(entry => entry.group !== RENOWN), select(item));
+            }
+        }
+    }
+});
+
+test("Renown is not offered to legacy actors or to unowned world items", () => {
     installFoundryEnv();
     // Even a legacy actor that carries Renown items is left alone.
     const withItems = { ...ACTORS["legacy Werewolf"], items: werewolf.items };

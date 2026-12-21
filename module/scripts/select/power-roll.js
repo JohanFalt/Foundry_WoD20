@@ -66,8 +66,15 @@ function addAdvantageOptions(list, itemData, slot, virtues) {
   }
 }
 
-/** Adds the visible Renown of a PC actor (never Rank) to a Power. */
+/** Compendium Gifts offer Garou Renown; owned Powers use the PC's visible tracks. */
 function addRenownOptions(list, itemData) {
+  if (itemData?.pack && !itemData.actor && itemData.type === "Power" && itemData.system.type === "wod.types.gift") {
+    const group = game.i18n.localize("wod.advantages.renown");
+    for (const value of ["glory", "honor", "wisdom"]) {
+      list.push({ value, label: game.i18n.localize("wod.advantages." + value), group });
+    }
+    return;
+  }
   if (!isPCPower(itemData)) return;
 
   const actor = itemData.actor;
