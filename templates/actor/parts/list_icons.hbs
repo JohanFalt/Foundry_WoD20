@@ -2,6 +2,14 @@
     <a class="pointer send-chat" title="{{localize 'wod.labels.send'}}" data-itemid="{{item._id}}" data-action="sendChat"><i class="icon fa-solid fa-comment-dots"></i></a>
 {{/if}}
 
+{{#if (and showsync @root.canSyncPower)}}
+    {{#if (powerSyncSource item)}}
+        <a class="pointer" title="{{localize 'wod.powerSync.title'}}" data-itemid="{{item._id}}" data-action="syncPower"><i class="icon fa-solid fa-rotate"></i></a>
+    {{else}}
+        <span class="power-sync-unavailable" data-tooltip="wod.powerSync.noCompendiumSource"><i class="icon fa-solid fa-rotate" aria-label="{{localize 'wod.powerSync.noCompendiumSource'}}"></i></span>
+    {{/if}}
+{{/if}}
+
 {{#if (eq locked false)}} 
     {{#if showedit}}
         <a class="pointer item-edit" title="{{localize edittitle}}" data-type="{{item.type}}" data-itemid="{{item._id}}" data-action="itemEdit"><i class="icon fa-solid fa-pen-to-square"></i></a>

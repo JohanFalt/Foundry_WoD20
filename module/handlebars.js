@@ -3,6 +3,7 @@ import BonusHelper from "./scripts/bonus-helpers.js";
 import ItemHelper from "./scripts/item-helpers.js";
 import { getCorpusDamageStates, getCorpusPermanent } from "./scripts/health.js";
 import { getBioViewer, isBioFieldVisible } from "./scripts/bio-visibility.js";
+import { getPowerSourceUuid } from "./scripts/power-sync-helpers.js";
 
 function displayBonusValue(bonus) {
 	if (bonus?.type !== "movement_buff") return bonus?.value;
@@ -745,6 +746,11 @@ export const registerHandlebarsHelpers = function () {
 	Handlebars.registerHelper("powerTraitLabel", function (item, actor, slot, fallback) {
 		const trait = item.system[slot];
 		return virtueLabel(actor, trait, slot, item.system.type) ?? getPCAdvantageLabel(actor, trait) ?? game.i18n.localize(fallback);
+	});
+
+	/* TRUE if a Power has a compendium source that power-sync can update it from */
+	Handlebars.registerHelper("powerSyncSource", function (item) {
+		return Boolean(getPowerSourceUuid(item));
 	});
 
 	Handlebars.registerHelper("getAttributes", function (attribute) {

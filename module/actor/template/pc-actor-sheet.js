@@ -30,7 +30,7 @@ import { OnItemCreate,
 			SendChat, 
 			RollDice, 
 			OnEditImage } from "../../scripts/action-helpers.js";
-import { canSyncGifts, syncGiftFromCompendium } from "../../ui/gift-sync.js";
+import { canSyncPowers, syncPowerFromCompendium } from "../../ui/power-sync.js";
 import AspectHelper from "../../scripts/aspect-helpers.js";
 
 import { calculateHealth, actorHasCorpus } from "../../scripts/health.js";
@@ -107,8 +107,8 @@ export default class PCActorSheet extends HandlebarsApplicationMixin(foundry.app
 
 			itemCreate: OnItemCreate,
 			itemEdit: OnItemEdit,
-			syncGift(event, button) {
-				return syncGiftFromCompendium(this.actor.uuid, button.dataset.itemid);
+			syncPower(event, button) {
+				return syncPowerFromCompendium(this.actor.uuid, button.dataset.itemid);
 			},
 			itemActive: OnItemActive,
 			itemSwitch: OnItemSwitch,
@@ -327,7 +327,7 @@ export default class PCActorSheet extends HandlebarsApplicationMixin(foundry.app
 		data.showSpecialties = this.showSpecialties;
 		data.isCharacter = this.isCharacter;
 		data.isGM = this.isGM;
-		data.canSyncGift = canSyncGifts(actor);
+		data.canSyncPower = canSyncPowers(actor);
 		
 		data.actor = actor;
 		data.showAttributeAugmentation = augmentationAccess(actor).showIcon;

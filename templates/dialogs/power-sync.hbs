@@ -1,0 +1,39 @@
+<div class="wod-power-sync">
+    <p>{{localize "wod.powerSync.hint"}}</p>
+    <p>{{localize "wod.powerSync.local"}}: {{localName}}<br>
+        {{localize "wod.powerSync.source"}}: {{sourceName}} ({{sourceUuid}})</p>
+    {{#each differences}}
+        <fieldset>
+            <legend>{{localize label}}</legend>
+            {{#if isDescription}}
+                <p class="notification warning">{{localize "wod.powerSync.descriptionWarning"}}</p>
+            {{/if}}
+            <label><input type="checkbox" name="group" value="{{key}}">
+                {{localize "wod.powerSync.useSource"}} ({{localize label}})</label>
+            <div class="power-sync-values">
+                <div>
+                    <strong>{{localize "wod.powerSync.local"}}</strong>
+                    {{#if isDescription}}
+                        <div class="power-sync-description">{{{local.html}}}</div>
+                        <details><summary>{{localize "wod.powerSync.showSource"}}</summary><pre>{{local.raw}}</pre></details>
+                    {{else if isPool}}
+                        <p>{{local.pool}}<br>{{local.rollable}}</p>
+                    {{else}}
+                        <pre>{{local.text}}</pre>
+                    {{/if}}
+                </div>
+                <div>
+                    <strong>{{localize "wod.powerSync.source"}}</strong>
+                    {{#if isDescription}}
+                        <div class="power-sync-description">{{{source.html}}}</div>
+                        <details><summary>{{localize "wod.powerSync.showSource"}}</summary><pre>{{source.raw}}</pre></details>
+                    {{else if isPool}}
+                        <p>{{source.pool}}<br>{{source.rollable}}</p>
+                    {{else}}
+                        <pre>{{source.text}}</pre>
+                    {{/if}}
+                </div>
+            </div>
+        </fieldset>
+    {{/each}}
+</div>

@@ -25,7 +25,7 @@
             <a class="pointer clearPower" title="{{localize 'wod.labels.power.clearpower'}}" data-action="powerClear" data-powertype="main" data-itemid="{{mainpower._id}}"><i class="icon fa-solid fa-lock"></i></a>
         {{/if}}
 
-        {{> "systems/worldofdarkness/templates/actor/parts/list_icons.hbs" showsendchat=true showedit=true showdelete=true showtooltip=true item=mainpower locked=locked edittitle="wod.labels.edit.headline" deletetitle="wod.labels.remove.headline" collapseclass="power"}}
+        {{> "systems/worldofdarkness/templates/actor/parts/list_icons.hbs" showsendchat=true showsync=true showedit=true showdelete=true showtooltip=true item=mainpower locked=locked edittitle="wod.labels.edit.headline" deletetitle="wod.labels.remove.headline" collapseclass="power"}}
     </div>
 </div>
 <div class="description" data-itemid="{{mainpower._id}}">

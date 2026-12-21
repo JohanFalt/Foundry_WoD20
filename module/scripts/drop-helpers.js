@@ -68,6 +68,12 @@ export default class DropHelper {
         const droppedItem = await Item.implementation.fromDropData(data);
         const itemData = foundry.utils.duplicate(droppedItem);
 
+        // duplicate() copies compendiumSource: null from the pack document. Record where the copy came from
+        // so power-sync can find it again. A drop from the world keeps its own _stats.
+        if (droppedItem.pack) {
+            foundry.utils.setProperty(itemData, "_stats.compendiumSource", droppedItem.uuid);
+        }
+
         if ((actor.type != "PC") && 
             ((droppedItem.type === "Ability") || 
                 (droppedItem.type === "Advantage") ||
