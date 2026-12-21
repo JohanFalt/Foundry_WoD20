@@ -1424,19 +1424,23 @@
 			"spent": "Spent",
 			"experience": "Experience"
 		},
-		"giftSync": {
-			"title": "Update Gift from compendium",
-			"hint": "Select the fields to replace. Unselected fields keep their local values.",
+		"powerSync": {
+			"title": "Update power from compendium",
+			"hint": "Select the groups to replace. Unselected groups keep their local values.",
 			"local": "On character",
 			"source": "In compendium",
 			"useSource": "Use compendium value",
-			"apply": "Update selected fields",
-			"unavailable": "Only a Gamemaster can update a Gift on an editable PC.",
+			"apply": "Update selected",
+			"unavailable": "Only a Gamemaster can update a power on an editable PC.",
 			"noCompendiumSource": "No compendium source",
-			"noSource": "This Gift has no accessible Gift source in a compendium.",
-			"changed": "The Gift or its source changed. Reopen the comparison to review the current values.",
+			"noSource": "This power has no accessible source of the same type in a compendium.",
+			"changed": "The power or its source changed. Reopen the comparison to review the current values.",
 			"noChanges": "There are no differing source values to apply.",
-			"updated": "The selected Gift fields were updated."
+			"updated": "The selected fields were updated.",
+			"pool": "Dice pool",
+			"notRollable": "Not rollable",
+			"descriptionWarning": "Replaces the entire description, including secrets and local notes.",
+			"showSource": "Show raw HTML"
 		},
 		"labels": {
 			"rolling": "Rolling",
