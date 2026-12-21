@@ -1,5 +1,8 @@
+import { isRenownTrack } from "./renown-helpers.js";
+
 export async function getInstalledPowers(items, includeCompendiums = true) {
     let powers = [];
+    powers.renown = [];
     let disciplines = [];
     //let disciplinepaths = [];
     let arts = [];
@@ -53,6 +56,9 @@ export async function getInstalledPowers(items, includeCompendiums = true) {
             compendiumPromises.push(
                 pack.getDocuments().then((compendiumItems) => {
                     const items = Array.isArray(compendiumItems) ? compendiumItems : Array.from(compendiumItems || []);
+                    if (pack.collection === "worldofdarkness.advantages") {
+                        powers.renown = items.filter(isRenownTrack);
+                    }
                     let powerCount = 0;
                     for (const item of items) {
                         if (!item || item.type !== "Power" || !item.name || !item.system) continue;

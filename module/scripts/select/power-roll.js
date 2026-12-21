@@ -18,7 +18,7 @@
 
 import { appendVirtues, retainSavedTrait, virtueLabel } from "./virtue-labels.js";
 import { selectPlaceholder } from "./utils.js";
-import { resolvePCRenownTrait } from "../renown-helpers.js";
+import { isRenownTrack, resolvePCRenownTrait } from "../renown-helpers.js";
 
 /** One option for Glamour and Mana, which share the same stored value. */
 function glamourOption(group) {
@@ -52,6 +52,7 @@ function addAdvantageOptions(list, itemData, slot, virtues) {
 
     const { id, label, settings, group: itemGroup } = item.system ?? {};
     if (!id || existingValues.has(id)) continue;
+    if (itemData.system.type === "wod.types.gift" && itemGroup === "renown") continue;
     if ((itemGroup === "virtue" || itemGroup === "huntervirtue") !== virtues) continue;
 
     const isHunterVirtue = itemGroup === "huntervirtue" && HUNTER_VIRTUES.includes(id) && settings?.isvisible;
@@ -66,24 +67,23 @@ function addAdvantageOptions(list, itemData, slot, virtues) {
   }
 }
 
-/** Compendium Gifts offer Garou Renown; owned Powers use the PC's visible tracks. */
+/** An embedded Gift always uses its owner, including a PC stored in a pack. */
 function addRenownOptions(list, itemData) {
-  if (itemData?.pack && !itemData.actor && itemData.type === "Power" && itemData.system.type === "wod.types.gift") {
-    const group = game.i18n.localize("wod.advantages.renown");
-    for (const value of ["glory", "honor", "wisdom"]) {
-      list.push({ value, label: game.i18n.localize("wod.advantages." + value), group });
-    }
+  const actor = itemData?.actor;
+  const type = itemData?.system?.type;
+  let tracks;
+  if (isPCPower(itemData)) {
+    tracks = actor.items.filter(item => item.system?.settings?.isvisible &&
+      (type === "wod.types.gift" ? isRenownTrack(item) : resolvePCRenownTrait(item)));
+  } else if (itemData?.pack && !actor && itemData.type === "Power" && type === "wod.types.gift") {
+    tracks = game.worldofdarkness?.powers?.renown ?? [];
+  } else {
     return;
   }
-  if (!isPCPower(itemData)) return;
 
-  const actor = itemData.actor;
-
-  const existingValues = new Set(list.map((entry) => entry.value));
+  const existingValues = new Set(list.map(entry => entry.value));
   const group = game.i18n.localize("wod.advantages.renown");
-
-  for (const item of actor.items) {
-    if (!item.system?.settings?.isvisible || !resolvePCRenownTrait(item)) continue;
+  for (const item of tracks) {
     if (existingValues.has(item.system.id)) continue;
 
     list.push({ value: item.system.id, label: game.i18n.localize(item.system.label), group });

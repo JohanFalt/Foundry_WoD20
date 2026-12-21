@@ -457,7 +457,7 @@ export class DialogPower extends FormApplication {
      * @returns {boolean} True when the advantage was Renown
      */
     _applyPCRenown(data, slot, advantage) {
-        const renown = resolvePCRenownTrait(advantage);
+        const renown = resolvePCRenownTrait(advantage, data.object.type);
         if (!renown) {
             return false;
         }
