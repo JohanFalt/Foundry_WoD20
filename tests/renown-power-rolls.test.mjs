@@ -64,6 +64,15 @@ async function checkRoll(actor, type, dice1, dice2, count, captions) {
     }
 }
 
+test("a new PC Renown track contributes permanent dots in either Gift field", async () => {
+    const actor = werewolf();
+    const item = actor.api.getAdvantage("glory");
+    Object.assign(item.system, {id: "newtrack", label: "New track", temporary: 9});
+    await checkRoll(actor, "gift", "wits", "newtrack", 7, ["Wits (3)", "New track (4)"]);
+    await checkRoll(actor, "gift", "newtrack", "wits", 7, ["New track (4)", "Wits (3)"]);
+    await checkRoll(actor, "rite", "newtrack", "wits", 4, ["New track (1)", "Wits (3)"]);
+});
+
 for (const type of ["gift", "rite", "power"]) {
     test(`PC ${type} rolls the permanent Renown rating in either slot`, async () => {
         await checkRoll(werewolf(), type, "wits", "glory", 7, ["Wits (3)", "glory (4)"]);

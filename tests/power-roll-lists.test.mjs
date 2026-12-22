@@ -5,6 +5,8 @@ import { installFoundryEnv } from "./helpers/foundry-env.mjs";
 installFoundryEnv();
 const { getPowerDice1List, getPowerDice2List } = await import("../module/scripts/select/power-roll.js");
 
+const { getInstalledPowers } = await import("../module/scripts/wodsetup.js");
+
 const TYPES = ["othertraits", "gift", "rite", "charm", "hekaupower", "artpower", "power", "treasure", "relic",
     "device", "talisman", "trinket", "shapeform", "disciplinepower", "edgepower", "combination", "other"];
 const VAMPIRE_TYPES = ["disciplinepower", "combination", "power"];
@@ -252,7 +254,53 @@ test("a saved Renown is kept once, also where Renown is not offered", () => {
     }
 });
 
-test("Renown is not offered to legacy actors or to items without an actor", () => {
+test("compendium Gifts use tracks from the system Advantages pack in both fields", async () => {
+    const extra = renown("newtrack", {label: "New track"});
+    const systemPack = {collection: "worldofdarkness.advantages", documentName: "Item",
+        getDocuments: async () => [renown("glory"), extra, renown("newtrack", {label: "Duplicate"}),
+            renown("rank"), advantage("rage"), {...extra, type: "Trait"}, renown("")]};
+    for (const edition of ["20th", "5th"]) {
+        installFoundryEnv({config: {attributeSettings: edition}});
+        game.packs = [systemPack, {...systemPack, collection: "world.extras", getDocuments: async () => [renown("other")]}];
+        game.worldofdarkness = {powers: await getInstalledPowers([renown("worldtrack")])};
+        for (const type of TYPES) {
+            const item = {type: "Power", system: {type: "wod.types." + type}};
+            for (const select of [getPowerDice1List, getPowerDice2List]) {
+                const catalog = select({...item, pack: "world.powers"});
+                if (type !== "gift") {
+                    assert.deepEqual(catalog, select(item), type);
+                    continue;
+                }
+                assert.deepEqual(valuesIn(catalog, RENOWN), ["glory", "newtrack"]);
+                assert.equal(only(catalog, "newtrack").label, "New track");
+                assert.deepEqual(catalog.filter(entry => entry.group !== RENOWN), select(item));
+
+                const actor = pc([extra, extra, renown("hidden", {isvisible: false, useroll: true}), renown("rank")]);
+                for (const pack of [null, "world.actors"]) {
+                    const owned = select({...item, actor, pack});
+                    assert.deepEqual(valuesIn(owned, RENOWN), ["newtrack"]);
+                    assert.equal(only(owned, "newtrack").label, "New track");
+                    assert.ok(!owned.some(entry => ["hidden", "rank", "glory"].includes(entry.value)));
+                }
+            }
+        }
+    }
+});
+
+test("an unreadable Advantages pack preserves saved Gift choices in both fields", async () => {
+    installFoundryEnv();
+    game.packs = [{documentName: "Item", collection: "worldofdarkness.advantages",
+        getDocuments: async () => { throw Error("unavailable"); }}];
+    game.worldofdarkness = {powers: await getInstalledPowers([])};
+    const item = {type: "Power", pack: "world.gifts", system: {type: "wod.types.gift", dice1: "track1", dice2: "track2"}};
+    for (const [select, key] of [[getPowerDice1List, "track1"], [getPowerDice2List, "track2"]]) {
+        const list = select(item);
+        assert.deepEqual(valuesIn(list, RENOWN), []);
+        assert.equal(only(list, key).value, key);
+    }
+});
+
+test("Renown is not offered to legacy actors or to unowned world items", () => {
     installFoundryEnv();
     // Even a legacy actor that carries Renown items is left alone.
     const withItems = { ...ACTORS["legacy Werewolf"], items: werewolf.items };
