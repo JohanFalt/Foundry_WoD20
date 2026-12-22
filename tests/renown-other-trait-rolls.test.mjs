@@ -123,11 +123,24 @@ test("the same saved Honor trait follows 4 -> 0 -> 4 independently of temporary 
     assert.deepEqual(observed, [4, 0, 4, 4, 4]);
 });
 
-for (const [id, group] of [["localrenown", "renown"], ["rank", "renown"], ["honor", "custom"]]) {
+for (const [id, group] of [["rank", "renown"], ["honor", "custom"]]) {
     test(group + "/" + id + " retains its configured component", async () => {
         assert.equal(await rollTrait(fixture(id, {group, roll: 5})), 5);
     });
 }
+
+test("a Renown of its own rolls the permanent rating", async () => {
+    assert.equal(await rollTrait(fixture("localrenown", {roll: 5})), 4);
+});
+
+test("an Other Trait with a Renown the PC lacks adds no dice", async () => {
+    const f = fixture("glory");
+    f.trait.system.dice1 = "honor";
+    game.worldofdarkness = {advantageTraits: {werewolf: {renown: [{id: "honor", label: "wod.advantages.honor"}]}}};
+    try {
+        assert.equal(await rollTrait(f, "Honor (wod.dialog.power.notset)"), 0);
+    } finally { delete game.worldofdarkness; }
+});
 
 test("Honor explicitly configured to use both ratings still rolls their calculated sum", async () => {
     const f = fixture("honor", {useroll: true});
@@ -215,10 +228,12 @@ test("Renown resolver rejects unrelated documents and normalizes missing and zer
     const {resolvePCRenownTrait} = await import("../module/scripts/renown-helpers.js");
     const doc = fixture().advantage.toObject();
     for (const value of [null, {}, {...doc, type: "Trait"}, {...doc, system: {...doc.system, group: "custom"}},
-        ...["rank", "reputation"].map(id => ({...doc, system: {...doc.system, id}})),
+        {...doc, system: {...doc.system, id: "rank"}},
         {...doc, system: {...doc.system, settings: {useroll: true}}}]) {
         assert.equal(resolvePCRenownTrait(value), null);
     }
+    assert.deepEqual(resolvePCRenownTrait({...doc, system: {...doc.system, id: "reputation"}}),
+        {label: doc.system.label, value: 4});
     for (const [permanent, value] of [[0, 0], [undefined, 0], ["x", 0], ["3", 3]]) {
         assert.deepEqual(resolvePCRenownTrait({...doc, system: {...doc.system, settings: {}, permanent}}),
             {label: doc.system.label, value});

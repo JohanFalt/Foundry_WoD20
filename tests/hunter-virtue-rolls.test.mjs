@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { installFoundryEnv } from "./helpers/foundry-env.mjs";
+import { installEnvWithRegister as installFoundryEnv } from "./helpers/advantage-register.mjs";
 import { installScriptedRoll } from "./helpers/scripted-roll.mjs";
 
 const env = installFoundryEnv({config: {attributeSettings: "20th", rollSettings: true}});
@@ -103,7 +103,7 @@ test("owner and observer independently prepare zero and repeat ratings without w
 
 test("other advantages keep their own roll and the map still copies source data", async () => {
     for (const [actor, id, fields] of [[hunter("Hunter"), "zeal", {}], [null, "zeal", {}],
-        [hunter(), "zeal", {group: "virtue", max: 5}], [hunter(), "custom", {}],
+        [hunter(), "zeal", {group: "virtue", max: 5}], [hunter(), "custom", {group: "custom"}],
         [hunter(), "zeal", {settings: {useroll: true, isvisible: true}}]]) {
         const item = advantage(actor, id, fields);
         item.system.roll = 6;
@@ -120,6 +120,15 @@ test("other advantages keep their own roll and the map still copies source data"
         const calculated = await WoDItem.prototype._handleAdvantagesCalculations.call({actor: pc}, item.toObject());
         assert.equal(calculated.system.roll, 4);
     }
+});
+
+test("a Hunter Virtue of its own is offered and uses its permanent rating", async () => {
+    const pc = hunter();
+    advantage(pc, "faithful");
+    await prepare(pc);
+    const item = {type: "Power", actor: pc, system: {type: "wod.types.edgepower", game: "hunter"}};
+    assert.ok(getPowerDice2List(item).some(row => row.value === "faithful"));
+    assert.equal((await roll(pc, "edge", "wits", "faithful")).count, 7);
 });
 
 test("legacy Hunter keeps its permanent pool and PC editors offer the Virtues", async () => {

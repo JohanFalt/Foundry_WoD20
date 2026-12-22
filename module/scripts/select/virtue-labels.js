@@ -1,40 +1,11 @@
+import { findTrait, isMissingTrait, missingTraitLabel, traitsFor } from "../advantage-traits.js";
+
+// Vampire Virtues whose slot carries the other name on a Path.
 const pairs = {conscience: "conviction", selfcontrol: "instinct"};
-const keys = new Set(["conscience", "selfcontrol", "conviction", "courage"]);
 const powerTypes = new Set(["wod.types.power", "wod.types.disciplinepower", "wod.types.combination"]);
 
-export const exactVirtues = ["conscience", "conviction", "selfcontrol", "instinct"];
-
-export function supportsStrictVirtues(item) {
-    return item.type === "Power" && powerTypes.has(item.system.type);
-}
-
-export function strictVirtueKey(item, slot) {
-    if (supportsStrictVirtues(item) && item.flags?.worldofdarkness?.strictVirtue?.[slot] === true &&
-        exactVirtues.includes(item.system[slot])) return item.system[slot];
-}
-
-export function resolveStrictVirtue(actor, key) {
-    const label = "wod.advantages.virtue." + key;
-    const sharedSlot = ["conscience", "conviction"].includes(key) ? "conscience" : "selfcontrol";
-    let matches = [];
-    if (actor?.type === "PC") {
-        matches = actor.items.filter(({type, system}) => type === "Advantage" && system.group === "virtue" &&
-            system.settings?.isvisible !== false &&
-            ((system.id === sharedSlot && system.label === label) ||
-             (key === "conviction" && system.id === "conviction")));
-        matches = matches.map(item => item.system);
-    } else if (actor && actor.type !== "Hunter" && actor.system.settings?.hasvirtue === true) {
-        const virtues = actor.system.advantages?.virtues;
-        const slots = actor.type === "Demon" && key === "conviction" ? ["conscience", "selfcontrol"] : [sharedSlot];
-        matches = slots.map(slot => virtues?.[slot]).filter(system => system?.label === label);
-    }
-
-    const match = matches.length === 1 ? matches[0] : undefined;
-    if (match?.roll != null) return {label: game.i18n.localize(match.label || label), value: Number(match.roll)};
-}
-
-export function missingVirtueLabel(key) {
-    return game.i18n.localize("wod.advantages.virtue." + key) + " (" + game.i18n.localize("wod.dialog.power.notset") + ")";
+function isVirtue(key) {
+    return key in pairs || traitsFor("", "virtue").some(trait => trait.id === key);
 }
 
 function slotName(key) {
@@ -66,27 +37,32 @@ function traitSystem(actor, key, slot, otherTrait) {
 
 export function virtueLabel(actor, key, slot, type) {
     const otherTrait = type === "wod.types.othertraits" && slot === "dice1";
-    if (!keys.has(key) || !(otherTrait || powerTypes.has(type))) return;
+    if (!isVirtue(key) || !(otherTrait || powerTypes.has(type))) return;
     if (!actor) return slotName(key);
+    if (isMissingTrait(actor, key)) return missingTraitLabel(key);
     const system = traitSystem(actor, key, slot, otherTrait);
     if (system) return game.i18n.localize(system.label);
     return slotName(key) + " (" + game.i18n.localize("wod.dialog.power.notset") + ")";
 }
 
+/** The PC's own Virtues, including a Demon's Conviction. A Hunter's Conviction is not in the Virtue group. */
+export function getPCVirtues(actor) {
+    return actor.items.filter(({type, system}) => type === "Advantage" && system.group === "virtue" &&
+        system.id && system.settings?.isvisible !== false);
+}
+
+/** A PC offers its own Virtues, an unowned Power those of its game, and a legacy actor the three Vampire slots. */
 export function appendVirtues(list, item, slot) {
     const actor = item.actor;
     const type = item.system.type;
     const otherTrait = type === "wod.types.othertraits";
     const group = game.i18n.localize("wod.advantages.virtue.headline");
-    const values = ["conscience", "selfcontrol", "courage"];
-    if (actor?.type === "PC" && actor.items.some(i => i.type === "Advantage" &&
-        i.system.id === "conviction" && i.system.group === "virtue" && i.system.settings?.isvisible !== false)) {
-        values.splice(1, 0, "conviction");
-    }
-    for (const value of values) {
-        if (actor && !traitSystem(actor, value, slot, otherTrait)) continue;
-        if (!list.some(entry => entry.value === value)) {
-            list.push({value, label: virtueLabel(actor, value, slot, type), group});
+    const virtues = actor?.type === "PC" ? getPCVirtues(actor).map(({system}) => system) :
+        traitsFor(actor ? "vampire" : item.system.game, "virtue");
+    for (const {id, label} of virtues) {
+        if (actor && !traitSystem(actor, id, slot, otherTrait)) continue;
+        if (!list.some(entry => entry.value === id)) {
+            list.push({value: id, label: virtueLabel(actor, id, slot, type) ?? game.i18n.localize(label), group});
         }
     }
 }
@@ -95,7 +71,13 @@ export function appendVirtues(list, item, slot) {
 export function retainSavedTrait(list, item, slot) {
     const value = item?.system?.[slot];
     if ((item?.type === "Power" || item?.type === "Trait") && value && !list.some(entry => entry.value === value)) {
-        list.push({value, label: virtueLabel(item.actor, value, slot, item.system.type) ?? value});
+        const {actor, system} = item;
+        const missing = isMissingTrait(actor, value);
+        // Legacy actors keep the raw value.
+        const trait = missing || !actor ? findTrait(value, system.game) : undefined;
+        const label = missing ? missingTraitLabel(value, system.game) :
+            virtueLabel(actor, value, slot, system.type) ?? trait?.name ?? value;
+        list.push(trait ? {value, label, group: trait.group} : {value, label});
     }
     return list;
 }

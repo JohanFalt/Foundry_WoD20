@@ -1,4 +1,5 @@
 import { resolvePCRenownTrait } from "../scripts/renown-helpers.js";
+import { isMissingTrait, missingTraitLabel } from "../scripts/advantage-traits.js";
 import { DiceRoller } from "../scripts/roll-dice.js";
 import { DiceRollContainer } from "../scripts/roll-dice.js";
 
@@ -137,6 +138,11 @@ export class DialogRoll extends FormApplication {
                 }
                 data.object.specialityText += this.actor.system.attributes[data.object.dice1].speciality;
             }
+        }
+        // a Renown or Virtue the PC lacks adds no dice
+        else if (isMissingTrait(this.actor, data.object.dice1)) {
+            data.object.attributeValue = 0;
+            data.object.attributeName = missingTraitLabel(data.object.dice1);
         }
         // is dice1 an Advantage
         else if ((this.actor.type == "PC") && this.actor.api) {

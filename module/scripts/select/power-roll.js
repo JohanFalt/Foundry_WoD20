@@ -8,17 +8,20 @@
  * Returns arrays with optional `group` for optgroup support.
  * When the item is owned by a PC actor, Dice1List also includes that actor's
  * rollable Advantage items whose `system.id` is not already in the list.
- * For Power items both lists do, together with the actor's Renown and Hunter
- * Virtues. Charms keep their fixed list. Item and Trait documents keep the
- * fixed Dice2List, because their roll dialogs only read Abilities from dice2.
+ * For Power items both lists do, together with the actor's Renown, Virtues and
+ * Hunter Virtues. A Power without an actor offers the traits of its `system.game`
+ * from the register in `advantage-traits.js`. Charms keep their fixed list. Item
+ * and Trait documents keep the fixed Dice2List, because their roll dialogs only
+ * read Abilities from dice2.
  *
  * Every `value` must be unique within a list. `selectOptions` marks all options
  * that share the saved value as selected, and the browser then shows the last one.
  */
 
-import { appendVirtues, retainSavedTrait, virtueLabel } from "./virtue-labels.js";
+import { appendVirtues, getPCVirtues, retainSavedTrait, virtueLabel } from "./virtue-labels.js";
 import { selectPlaceholder } from "./utils.js";
-import { isRenownTrack, resolvePCRenownTrait } from "../renown-helpers.js";
+import { traitsFor } from "../advantage-traits.js";
+import { isRenownTrack } from "../renown-helpers.js";
 
 /** One option for Glamour and Mana, which share the same stored value. */
 function glamourOption(group) {
@@ -29,11 +32,17 @@ function glamourOption(group) {
   };
 }
 
-// Hunter Virtues add their permanent rating to a pool although they have no standalone roll.
-const HUNTER_VIRTUES = ["mercy", "vision", "zeal"];
+const VAMPIRE_TYPES = ["wod.types.disciplinepower", "wod.types.combination", "wod.types.power"];
+const DEMON_TYPES = ["wod.types.lore", "wod.types.lorepower", "wod.types.ritual"];
 
 function isPCPower(itemData) {
   return itemData?.type === "Power" && itemData.actor?.type === "PC";
+}
+
+/** Demon Powers offer Virtues on a PC and without an actor. Legacy actors keep their lists. */
+function usesDemonVirtues(itemData) {
+  return itemData?.type === "Power" && itemData.system?.game === "demon" && DEMON_TYPES.includes(itemData.system.type) &&
+    (!itemData.actor || isPCPower(itemData));
 }
 
 /**
@@ -52,10 +61,11 @@ function addAdvantageOptions(list, itemData, slot, virtues) {
 
     const { id, label, settings, group: itemGroup } = item.system ?? {};
     if (!id || existingValues.has(id)) continue;
-    if (itemData.system.type === "wod.types.gift" && itemGroup === "renown") continue;
+    if (isPCPower(itemData) && itemGroup === "renown") continue;
     if ((itemGroup === "virtue" || itemGroup === "huntervirtue") !== virtues) continue;
 
-    const isHunterVirtue = itemGroup === "huntervirtue" && HUNTER_VIRTUES.includes(id) && settings?.isvisible;
+    // Hunter Virtues add their permanent rating to a pool although they have no standalone roll.
+    const isHunterVirtue = itemGroup === "huntervirtue" && settings?.isvisible;
     if (!settings?.useroll && !(isHunterVirtue && isPCPower(itemData))) continue;
 
     list.push({
@@ -67,27 +77,25 @@ function addAdvantageOptions(list, itemData, slot, virtues) {
   }
 }
 
-/** An embedded Gift always uses its owner, including a PC stored in a pack. */
+/** A PC offers its own Renown for every Power, an unowned Gift or Rite the Renown of its game. */
 function addRenownOptions(list, itemData) {
-  const actor = itemData?.actor;
-  const type = itemData?.system?.type;
+  const { actor, system } = itemData ?? {};
   let tracks;
   if (isPCPower(itemData)) {
-    tracks = actor.items.filter(item => item.system?.settings?.isvisible &&
-      (type === "wod.types.gift" ? isRenownTrack(item) : resolvePCRenownTrait(item)));
-  } else if (itemData?.pack && !actor && itemData.type === "Power" && type === "wod.types.gift") {
-    tracks = game.worldofdarkness?.powers?.renown ?? [];
+    tracks = actor.items.filter(item => item.system?.settings?.isvisible && isRenownTrack(item)).map(item => item.system);
+  } else if (itemData?.type === "Power" && !actor && (system?.type === "wod.types.gift" || system?.type === "wod.types.rite")) {
+    tracks = traitsFor(system.game, "renown");
   } else {
     return;
   }
 
   const existingValues = new Set(list.map(entry => entry.value));
   const group = game.i18n.localize("wod.advantages.renown");
-  for (const item of tracks) {
-    if (existingValues.has(item.system.id)) continue;
+  for (const { id, label } of tracks) {
+    if (existingValues.has(id)) continue;
 
-    list.push({ value: item.system.id, label: game.i18n.localize(item.system.label), group });
-    existingValues.add(item.system.id);
+    list.push({ value: id, label: game.i18n.localize(label), group });
+    existingValues.add(id);
   }
 }
 
@@ -175,10 +183,8 @@ export function getPowerDice1List(itemData) {
       const advantages = actor.items.filter(item => item.type === "Advantage" && item.system.settings.isvisible);
       const existingValues = new Set(list.map((entry) => entry.value));
       if (actor.system?.settings?.hasvirtue) {
-        // Listed in the Virtue group below
-        for (const id of ["conscience", "selfcontrol", "courage"]) existingValues.add(id);
-        // Only as a Virtue (Demon). A Hunter's Conviction is a resource and stays under Advantages.
-        if (advantages.some(({ system }) => system.id === "conviction" && system.group === "virtue")) existingValues.add("conviction");
+        // Listed in the Virtue group below. A Hunter's Conviction is a resource and stays under Advantages.
+        for (const { system } of getPCVirtues(actor)) existingValues.add(system.id);
       }
 
       advantages.forEach(advantage => {
@@ -241,9 +247,10 @@ export function getPowerDice1List(itemData) {
 
   addRenownOptions(list, itemData);
 
-  if (type === "wod.types.disciplinepower" || type === "wod.types.combination" || type === "wod.types.power") {
+  if (VAMPIRE_TYPES.includes(type)) {
     list.push({ value: "path", label: game.i18n.localize("wod.advantages.path.headline"), group: advGroup });
-
+  }
+  if (VAMPIRE_TYPES.includes(type) || usesDemonVirtues(itemData)) {
     appendVirtues(list, itemData, "dice1");
   }
 
@@ -295,7 +302,7 @@ export function getPowerDice2List(itemData) {
   }
 
   // Discipline powers can use attributes + path/virtues
-  const usesVampireTraits = type === "wod.types.disciplinepower" || type === "wod.types.combination" || type === "wod.types.power";
+  const usesVampireTraits = VAMPIRE_TYPES.includes(type);
 
   if (usesVampireTraits) {
     const attrGroup = game.i18n.localize("wod.attributes.attributes");
@@ -329,15 +336,15 @@ export function getPowerDice2List(itemData) {
   if (isPCPower(itemData)) addAdvantageOptions(list, itemData, "dice2", false);
   addRenownOptions(list, itemData);
 
-  // Hunter virtues (for edges and some powers)
-  if (type === "wod.types.edgepower" || type === "wod.types.power") {
+  // Hunter virtues (for edges and some powers). A PC offers its own below.
+  if (itemData?.actor?.type !== "PC" && (type === "wod.types.edgepower" || type === "wod.types.power")) {
     const virtueGroup = game.i18n.localize("wod.advantages.virtue.headline");
-    list.push({ value: "mercy", label: game.i18n.localize("wod.advantages.virtue.mercy"), group: virtueGroup });
-    list.push({ value: "vision", label: game.i18n.localize("wod.advantages.virtue.vision"), group: virtueGroup });
-    list.push({ value: "zeal", label: game.i18n.localize("wod.advantages.virtue.zeal"), group: virtueGroup });
+    for (const { id, label } of traitsFor(itemData?.actor ? "hunter" : itemData?.system?.game, "huntervirtue")) {
+      list.push({ value: id, label: game.i18n.localize(label), group: virtueGroup });
+    }
   }
 
-  if (usesVampireTraits) {
+  if (usesVampireTraits || usesDemonVirtues(itemData)) {
     appendVirtues(list, itemData, "dice2");
   }
 

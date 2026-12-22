@@ -462,6 +462,7 @@ Hooks.once("ready", async function () {
     // Do anything once the system is ready
 	// Load installed powers (must run in "ready" when game.packs is available)
 	game.worldofdarkness.powers = await WoDSetup.getInstalledPowers(game.items.contents, true);
+	game.worldofdarkness.advantageTraits = await WoDSetup.loadAdvantageTraits();
 
 	const installedVersion = game.settings.get('worldofdarkness', 'worldVersion');
   	const systemVersion = game.system.version;	

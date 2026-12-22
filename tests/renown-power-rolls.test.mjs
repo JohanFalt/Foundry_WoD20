@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { installFoundryEnv } from "./helpers/foundry-env.mjs";
+import { installEnvWithRegister as installFoundryEnv } from "./helpers/advantage-register.mjs";
 import { installScriptedRoll } from "./helpers/scripted-roll.mjs";
 
 installFoundryEnv();
@@ -64,13 +64,32 @@ async function checkRoll(actor, type, dice1, dice2, count, captions) {
     }
 }
 
-test("a new PC Renown track contributes permanent dots in either Gift field", async () => {
+test("a new PC Renown track contributes permanent dots in either field of every Power", async () => {
     const actor = werewolf();
     const item = actor.api.getAdvantage("glory");
     Object.assign(item.system, {id: "newtrack", label: "New track", temporary: 9});
-    await checkRoll(actor, "gift", "wits", "newtrack", 7, ["Wits (3)", "New track (4)"]);
-    await checkRoll(actor, "gift", "newtrack", "wits", 7, ["New track (4)", "Wits (3)"]);
-    await checkRoll(actor, "rite", "newtrack", "wits", 4, ["New track (1)", "Wits (3)"]);
+    for (const type of ["gift", "rite", "power"]) {
+        await checkRoll(actor, type, "wits", "newtrack", 7, ["Wits (3)", "New track (4)"]);
+        await checkRoll(actor, type, "newtrack", "wits", 7, ["New track (4)", "Wits (3)"]);
+    }
+    // Set to have a roll of its own, it uses the stored roll.
+    item.system.settings.useroll = true;
+    for (const type of ["gift", "rite", "power"]) {
+        await checkRoll(actor, type, "wits", "newtrack", 4, ["Wits (3)", "New track (1)"]);
+    }
+});
+
+test("a Renown, Virtue or Hunter Virtue the PC lacks adds no dice in either slot", async () => {
+    const hidden = werewolf();
+    hidden.api.getAdvantage("glory").system.settings.isvisible = false;
+    for (const [actor, id, name] of [[werewolf(), "ferocity", "wod.advantages.ferocity"], [hidden, "glory", "wod.advantages.glory"],
+        [werewolf(), "conviction", "wod.advantages.virtue.conviction"], [werewolf(), "zeal", "wod.advantages.virtue.zeal"]]) {
+        const missing = `${name} (wod.dialog.power.notset) (0)`;
+        for (const type of ["gift", "power"]) {
+            await checkRoll(actor, type, "wits", id, 3, ["Wits (3)", missing]);
+            await checkRoll(actor, type, id, "wits", 3, [missing, "Wits (3)"]);
+        }
+    }
 });
 
 for (const type of ["gift", "rite", "power"]) {

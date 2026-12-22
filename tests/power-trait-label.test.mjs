@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { installFoundryEnv } from "./helpers/foundry-env.mjs";
+import { installEnvWithRegister as installFoundryEnv } from "./helpers/advantage-register.mjs";
 
 installFoundryEnv({ config: { attributeSettings: "20th" } });
 
@@ -47,4 +47,21 @@ test("empty slots, missing Advantages and legacy actors are shown as before", ()
 	const legacy = actor("Werewolf", [advantage("chi", "My own Chi")]);
 	assert.equal(label(legacy, "dice2", "chi"), "chi");
 	assert.equal(label(legacy, "dice1", "gnosis"), "wod.advantages.gnosis");
+});
+
+test("a PC row marks a Renown, Virtue or Hunter Virtue the PC lacks as not set, in both slots", () => {
+	const hidden = advantage("honor", "wod.advantages.honor");
+	hidden.system.settings.isvisible = false;
+	const pc = actor("PC", [advantage("ferocity", "wod.advantages.ferocity"), hidden]);
+	for (const slot of ["dice1", "dice2"]) {
+		for (const [type, id, name] of [["gift", "glory", "wod.advantages.glory"], ["gift", "honor", "wod.advantages.honor"],
+			["lorepower", "conviction", "wod.advantages.virtue.conviction"], ["edgepower", "zeal", "wod.advantages.virtue.zeal"],
+			["disciplinepower", "conscience", "wod.advantages.virtue.conscience"]]) {
+			assert.equal(label(pc, slot, id, "wod.types." + type), `${name} (wod.dialog.power.notset)`);
+		}
+		assert.equal(label(pc, slot, "ferocity"), "wod.advantages.ferocity");
+		// Not in the register, so it is shown as before.
+		assert.ok(!label(pc, slot, "instinct", "wod.types.disciplinepower").includes("notset"));
+	}
+	assert.equal(label(actor("Werewolf"), "dice2", "glory"), "glory");
 });

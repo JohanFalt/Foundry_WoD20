@@ -1,8 +1,41 @@
+import { TRAIT_GROUPS } from "./advantage-traits.js";
 import { isRenownTrack } from "./renown-helpers.js";
+
+/**
+ * Builds the register of Renown, Virtues and Hunter Virtues per game from the system's Splats.
+ * Read it through `traitsFor` in `advantage-traits.js`.
+ * @returns {Promise<Object>} `{ [game]: { renown, virtue, huntervirtue } }`, or `{}` if the pack cannot be read
+ */
+export async function loadAdvantageTraits() {
+    try {
+        const pack = game.packs.get("worldofdarkness.splats");
+        if (!pack) throw new Error("the compendium is missing");
+
+        const register = {};
+        for (const splat of await pack.getDocuments()) {
+            const gameId = splat.type === "Splat" ? splat.system.settings?.game : "";
+            if (!gameId) continue;
+
+            const groups = register[gameId] ??= Object.fromEntries(TRAIT_GROUPS.map(group => [group, []]));
+            for (const item of splat.system.advantages ?? []) {
+                const { id, label, group } = item.system ?? {};
+                if (item.type !== "Advantage" || !id || !TRAIT_GROUPS.includes(group)) continue;
+                if (group === "renown" && !isRenownTrack(item)) continue;
+                if (groups[group].some(trait => trait.id === id)) continue;
+
+                groups[group].push({ id, label: label || item.name });
+            }
+        }
+        return register;
+    }
+    catch (error) {
+        console.warn("WoD | Failed to load Advantage traits from worldofdarkness.splats:", error.message || error);
+        return {};
+    }
+}
 
 export async function getInstalledPowers(items, includeCompendiums = true) {
     let powers = [];
-    powers.renown = [];
     let disciplines = [];
     //let disciplinepaths = [];
     let arts = [];
@@ -56,9 +89,6 @@ export async function getInstalledPowers(items, includeCompendiums = true) {
             compendiumPromises.push(
                 pack.getDocuments().then((compendiumItems) => {
                     const items = Array.isArray(compendiumItems) ? compendiumItems : Array.from(compendiumItems || []);
-                    if (pack.collection === "worldofdarkness.advantages") {
-                        powers.renown = items.filter(isRenownTrack);
-                    }
                     let powerCount = 0;
                     for (const item of items) {
                         if (!item || item.type !== "Power" || !item.name || !item.system) continue;

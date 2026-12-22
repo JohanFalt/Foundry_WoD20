@@ -44,6 +44,7 @@ Keep the quotes around the glob. Without them the shell may not expand the patte
 | `drop-splat.test.mjs` | `DropHelper.DropSplatToActor`: replacing an existing Splat after confirmation, cancelling the replacement, dropping on an actor without a Splat, and finishing the install when a source compendium is missing or cannot be read. |
 | `drop-splat-flow.test.mjs` | `DropHelper.OnDropItem` with Splats from an empty PC (TEST-010): first install embeds exactly one Splat; replacing it asks first, No keeps actor and Item ids, Yes leaves one new Splat with its components; missing source compendium; hand-embedded Splat control; a PC installed before the Splat Item was kept (settings.splat set, no Splat Item). |
 | `power-sync.test.mjs` | `module/scripts/power-sync-helpers.js` and `module/ui/power-sync.js`: the compendium source (`compendiumSource`, then `itemuuid`), `compendiumSource` on a drop from a pack, the sync groups and fields that are never synced, the dice pool and secondary ability, difficulty as string or number, GM and Assistant GM access, concurrent changes and the dialog data. |
+| `power-roll-lists.test.mjs` | The dice lists on the Power sheet: unique values, the groups per Power type, the register of Renown, Virtues and Hunter Virtues per game (`loadAdvantageTraits`), what a Power without an actor, on a PC and on a legacy actor offers, and saved traits the PC lacks. |
 | `gift-categories.test.mjs` | `ItemHelper.GroupGiftsByRank` on the PC sheet: rank groups and name order unchanged for Gifts without a category, grouping by `system.category` inside each rank with uncategorised Gifts first, case and space differences, and non-text values. |
 | `speciality-helpers.test.mjs` | The `hasSpeciality` and `getSpecialityIcon` template helpers for PC and legacy abilities, with invalid levels and missing data, and that no template calls `and`/`or` with more than two arguments. |
 
@@ -53,10 +54,11 @@ Not covered: full sheets and dialogs in a running Foundry instance. Those still 
 
 ## How the tests work
 
-Foundry is not available under Node, so the tests provide the globals the code touches. Two helpers in `tests/helpers/` do most of the work:
+Foundry is not available under Node, so the tests provide the globals the code touches. The helpers in `tests/helpers/` do most of the work:
 
 - `foundry-env.mjs` exports `installFoundryEnv({ config, settings, actors, combat })`. It sets `game`, `CONFIG.worldofdarkness` (a copy of the configuration in `module/config.js`), `Hooks`, `ui`, `ChatMessage`, `canvas`, `FormApplication` and the `foundry` namespace. It returns the recorded `warnings`, `chatMessages` and `renderedTemplates` so a test can assert on them.
 - `fake-actor.mjs` builds plain actor and item objects shaped like the data model: `createPcActor`, `createBonus`, `createAdvantage` and `createAbility`. `actorDocument` adds an `items.get()` and an `update()` for code that uses them.
+- `advantage-register.mjs` exports `installEnvWithRegister(options)`, which is `installFoundryEnv` with `game.worldofdarkness.advantageTraits` built by the real loader from a small Splat compendium.
 - `scripted-roll.mjs` exports `installScriptedRoll(faces)`, which replaces `Roll` with one that returns a fixed sequence of die results.
 
 Call `installFoundryEnv()` before you import a module with a dynamic `import()`. Some modules read globals when they are first loaded. Each test file runs in its own process, so globals do not leak between files.

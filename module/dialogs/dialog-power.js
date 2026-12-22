@@ -1,14 +1,14 @@
 import { DiceRoller } from "../scripts/roll-dice.js";
 import { DiceRollContainer } from "../scripts/roll-dice.js";
 
-import { missingVirtueLabel, resolveStrictVirtue, strictVirtueKey, virtueLabel } from "../scripts/select/virtue-labels.js";
+import { virtueLabel } from "../scripts/select/virtue-labels.js";
 import CombatHelper from "../scripts/combat-helpers.js";
 import BonusHelper from "../scripts/bonus-helpers.js";
 import { resolvePCRenownTrait } from "../scripts/renown-helpers.js";
+import { isMissingTrait, missingTraitLabel } from "../scripts/advantage-traits.js";
 
 export class BasePower {
     constructor(item) {
-        this.strictVirtues = {dice1: strictVirtueKey(item, "dice1"), dice2: strictVirtueKey(item, "dice2")};
         this.attributeValue = 0;
         this.attributeName = "";
 
@@ -340,10 +340,7 @@ export class DialogPower extends FormApplication {
         }
 
         // Handle dice1 (attribute/primary dice)
-        if (this.object.strictVirtues?.dice1) {
-            this._readStrictVirtue("dice1");
-        }
-        else if ((this.actor.type == "PC") && (data.object.dice1 == "path")) {
+        if ((this.actor.type == "PC") && (data.object.dice1 == "path")) {
             await this._handleDice1PathPC(data);
         }
         else if ((this.actor.type != "PC") && (data.object.dice1 == "path")) {
@@ -363,7 +360,7 @@ export class DialogPower extends FormApplication {
             if (abilityItem) {
                 this._handleDice1AbilityPC(data, actortype, attributeSpeciality);
             }
-            else {
+            else if (!this._applyMissingTrait(data, "attribute", data.object.dice1)) {
                 const advantage = this.actor.api.getAdvantage(data.object.dice1);
                 const isRenown = this._applyPCRenown(data, "attribute", advantage);
                 if (!isRenown && advantage && advantage.system?.roll != undefined) {
@@ -386,10 +383,7 @@ export class DialogPower extends FormApplication {
 
         // Handle dice2 (ability/secondary dice)
         if (data.object.dice2 != "") {
-            if (this.object.strictVirtues?.dice2) {
-                this._readStrictVirtue("dice2");
-            }
-            else if (data.object.dice2 == "path") {
+            if (data.object.dice2 == "path") {
                 this._handleDice2Path(data);
             }
             else if (data.object.dice2 == "custom") {
@@ -406,7 +400,7 @@ export class DialogPower extends FormApplication {
                 if (abilityItem) {
                     this._handleDice2AbilityPC(data, actortype, abilitySpeciality);
                 }
-                else {
+                else if (!this._applyMissingTrait(data, "ability", data.object.dice2)) {
                     const advantage = this.actor.api.getAdvantage(data.object.dice2);
                     const isRenown = this._applyPCRenown(data, "ability", advantage);
                     if (!isRenown && advantage && advantage.system?.roll != undefined) {
@@ -432,7 +426,7 @@ export class DialogPower extends FormApplication {
         // Combine specialities and apply final calculations
         data.object.specialityText = this._combineSpecialityText(data, attributeSpeciality.value, abilitySpeciality.value);
         this._handleNightmareDice(data);
-        if (!this.object.strictVirtues?.dice2) await this._applyAbilityBuffs(data);
+        await this._applyAbilityBuffs(data);
 
         return data;
     }
@@ -464,13 +458,30 @@ export class DialogPower extends FormApplication {
      * @returns {boolean} True when the advantage was Renown
      */
     _applyPCRenown(data, slot, advantage) {
-        const renown = resolvePCRenownTrait(advantage, data.object.type);
+        const renown = resolvePCRenownTrait(advantage);
         if (!renown) {
             return false;
         }
 
         data.object[`${slot}Value`] = renown.value;
         data.object[`${slot}Name`] = game.i18n.localize(renown.label);
+        return true;
+    }
+
+    /**
+     * Name a Renown, Virtue or Hunter Virtue that the PC lacks. It adds no dice and does not stop the roll.
+     * @param {Object} data - Dialog data object
+     * @param {string} slot - "attribute" for dice1 or "ability" for dice2
+     * @param {string} id - Saved trait id
+     * @returns {boolean} True when the trait is missing
+     */
+    _applyMissingTrait(data, slot, id) {
+        if (!isMissingTrait(this.actor, id)) {
+            return false;
+        }
+
+        data.object[`${slot}Value`] = 0;
+        data.object[`${slot}Name`] = missingTraitLabel(id);
         return true;
     }
 
@@ -1112,15 +1123,6 @@ export class DialogPower extends FormApplication {
     // pool. The character can accumulate multiple Nightmare points
     // during a single roll, but the Nightmare rating never exceeds 10.
     
-    _readStrictVirtue(slot) {
-        const key = this.object.strictVirtues[slot];
-        const virtue = resolveStrictVirtue(this.actor, key);
-        const prefix = slot === "dice1" ? "attribute" : "ability";
-        this.object[prefix + "Name"] = virtue?.label ?? missingVirtueLabel(key);
-        this.object[prefix + "Value"] = virtue?.value ?? 0;
-        return virtue;
-    }
-
     async _rollPower(event) {
         if (this.object.close) {
             this.close();
@@ -1139,14 +1141,6 @@ export class DialogPower extends FormApplication {
         if (!this.object.canRoll) {
             ui.notifications.warn(game.i18n.localize("wod.dialog.missingdifficulty"));
             return;
-        }
-
-        for (const slot of ["dice1", "dice2"]) {
-            const key = this.object.strictVirtues?.[slot];
-            if (key && !this._readStrictVirtue(slot)) {
-                ui.notifications.warn(missingVirtueLabel(key));
-                return;
-            }
         }
 
         if ((this.object.dice1 == "custom") || (this.object.dice2 == "custom")) {

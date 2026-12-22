@@ -1,4 +1,5 @@
-import { missingVirtueLabel, resolveStrictVirtue, strictVirtueKey, virtueLabel } from "./scripts/select/virtue-labels.js";
+import { virtueLabel } from "./scripts/select/virtue-labels.js";
+import { isMissingTrait, missingTraitLabel } from "./scripts/advantage-traits.js";
 import BonusHelper from "./scripts/bonus-helpers.js";
 import ItemHelper from "./scripts/item-helpers.js";
 import { getCorpusDamageStates, getCorpusPermanent } from "./scripts/health.js";
@@ -744,9 +745,9 @@ export const registerHandlebarsHelpers = function () {
 	});
 
 	Handlebars.registerHelper("powerTraitLabel", function (item, actor, slot, fallback) {
-		const exact = strictVirtueKey(item, slot);
-		if (exact) return resolveStrictVirtue(actor, exact)?.label ?? missingVirtueLabel(exact);
 		const trait = item.system[slot];
+		// Checked first, because a hidden Advantage also counts as missing.
+		if (isMissingTrait(actor, trait)) return missingTraitLabel(trait, item.system.game);
 		return virtueLabel(actor, trait, slot, item.system.type) ?? getPCAdvantageLabel(actor, trait) ?? game.i18n.localize(fallback);
 	});
 

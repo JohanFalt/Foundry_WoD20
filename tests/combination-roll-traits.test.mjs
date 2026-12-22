@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { installFoundryEnv } from "./helpers/foundry-env.mjs";
+import { installEnvWithRegister } from "./helpers/advantage-register.mjs";
 import { installScriptedRoll } from "./helpers/scripted-roll.mjs";
 
 installFoundryEnv();
@@ -64,7 +65,9 @@ for (const [type, expected] of Object.entries(baseline)) {
     test(`retains both baseline selectors for ${type}`, () => {
         const lists = [];
         for (const edition of ["20th", "5th"]) {
-            installFoundryEnv({ config: { attributeSettings: edition } });
+            // Edges read the Hunter Virtues from the register. The Gift hash is the list without any Renown.
+            const install = type === "edgepower" ? installEnvWithRegister : installFoundryEnv;
+            install({ config: { attributeSettings: edition } });
             for (const actor of [null, vampire("Vampire")]) {
                 lists.push(selectors(type, actor));
             }

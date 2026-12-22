@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { installFoundryEnv } from "./helpers/foundry-env.mjs";
+import { installEnvWithRegister as installFoundryEnv, registerFrom, splat } from "./helpers/advantage-register.mjs";
 
 installFoundryEnv();
 const { getPowerDice1List, getPowerDice2List } = await import("../module/scripts/select/power-roll.js");
@@ -8,7 +8,10 @@ const { getPowerDice1List, getPowerDice2List } = await import("../module/scripts
 const { getInstalledPowers } = await import("../module/scripts/wodsetup.js");
 
 const TYPES = ["othertraits", "gift", "rite", "charm", "hekaupower", "artpower", "power", "treasure", "relic",
-    "device", "talisman", "trinket", "shapeform", "disciplinepower", "edgepower", "combination", "other"];
+    "device", "talisman", "trinket", "shapeform", "disciplinepower", "edgepower", "combination", "lore", "lorepower", "ritual", "other"];
+// `system.game` of a Power, as the type selector sets it. The generic Power has none.
+const GAMES = { disciplinepower: "vampire", combination: "vampire", gift: "werewolf", rite: "werewolf",
+    edgepower: "hunter", lore: "demon", lorepower: "demon", ritual: "demon" };
 const VAMPIRE_TYPES = ["disciplinepower", "combination", "power"];
 // Charms have a fixed list, and Other Traits list every visible Advantage in dice1.
 const GENERAL_TYPES = TYPES.filter(type => type !== "charm" && type !== "othertraits");
@@ -76,7 +79,7 @@ const ACTORS = {
 };
 
 function selectors(type, actor, saved = {}, documentType = "Power") {
-    const item = { type: documentType, actor, system: { type: "wod.types." + type, ...saved } };
+    const item = { type: documentType, actor, system: { type: "wod.types." + type, game: GAMES[type] ?? "", ...saved } };
     return { dice1: getPowerDice1List(item), dice2: getPowerDice2List(item) };
 }
 
@@ -125,9 +128,11 @@ test("the Virtue group holds each Virtue once", () => {
     for (const actor of [null, standard.PC, standard.Vampire]) {
         for (const type of VAMPIRE_TYPES) {
             const { dice1, dice2 } = selectors(type, actor);
-            assert.deepEqual(valuesIn(dice1, VIRTUE), virtues);
+            // The generic Power has no game, so without an actor it offers the Virtues of every game.
+            const offered = !actor && type === "power" ? [...virtues, "conviction"] : virtues;
+            assert.deepEqual(valuesIn(dice1, VIRTUE), offered);
             assert.deepEqual(valuesIn(dice2, VIRTUE),
-                type === "power" ? ["mercy", "vision", "zeal", ...virtues] : virtues);
+                type === "power" && actor?.type !== "PC" ? ["mercy", "vision", "zeal", ...offered] : offered);
         }
     }
     for (const actor of [standard.PC, standard.Vampire]) {
@@ -173,7 +178,9 @@ test("a Virtue the actor lacks is only listed when it is the saved value, and is
             }
             for (const id of ["conscience", "selfcontrol"]) {
                 for (const list of Object.values(selectors(type, actor, { dice1: id, dice2: id }))) {
-                    assert.equal(only(list, id).label, `${NAMES[id].join(" / ")} (wod.dialog.power.notset)`);
+                    // A PC gets the plain name from the register, a legacy actor keeps both names.
+                    const name = actor.type === "PC" ? NAMES[id][0] : NAMES[id].join(" / ");
+                    assert.equal(only(list, id).label, `${name} (wod.dialog.power.notset)`);
                 }
             }
         }
@@ -254,57 +261,129 @@ test("a saved Renown is kept once, also where Renown is not offered", () => {
     }
 });
 
-test("compendium Gifts use tracks from the system Advantages pack in both fields", async () => {
-    const extra = renown("newtrack", {label: "New track"});
-    const systemPack = {collection: "worldofdarkness.advantages", documentName: "Item",
-        getDocuments: async () => [renown("glory"), extra, renown("newtrack", {label: "Duplicate"}),
-            renown("rank"), advantage("rage"), {...extra, type: "Trait"}, renown("")]};
-    for (const edition of ["20th", "5th"]) {
-        installFoundryEnv({config: {attributeSettings: edition}});
-        game.packs = [systemPack, {...systemPack, collection: "world.extras", getDocuments: async () => [renown("other")]}];
-        game.worldofdarkness = {powers: await getInstalledPowers([renown("worldtrack")])};
-        for (const type of TYPES) {
-            const item = {type: "Power", system: {type: "wod.types." + type}};
-            for (const select of [getPowerDice1List, getPowerDice2List]) {
-                const catalog = select({...item, pack: "world.powers"});
-                if (type !== "gift") {
-                    assert.deepEqual(catalog, select(item), type);
-                    continue;
-                }
-                assert.deepEqual(valuesIn(catalog, RENOWN), ["glory", "newtrack"]);
-                assert.equal(only(catalog, "newtrack").label, "New track");
-                assert.deepEqual(catalog.filter(entry => entry.group !== RENOWN), select(item));
+test("the register holds the traits of each game once, without Rank", async () => {
+    installFoundryEnv();
+    const ids = Object.fromEntries(Object.entries(game.worldofdarkness.advantageTraits).map(([key, groups]) =>
+        [key, Object.fromEntries(Object.entries(groups).map(([group, traits]) => [group, traits.map(trait => trait.id)]))]));
+    assert.deepEqual(ids, {
+        vampire: { renown: [], virtue: ["conscience", "selfcontrol", "courage"], huntervirtue: [] },
+        demon: { renown: [], virtue: ["conscience", "conviction", "courage"], huntervirtue: [] },
+        werewolf: { renown: ["glory", "honor", "wisdom", "ferocity", "cunning"], virtue: [], huntervirtue: [] },
+        hunter: { renown: [], virtue: [], huntervirtue: ["mercy", "vision", "zeal"] }
+    });
+    assert.equal((await getInstalledPowers([], false)).renown, undefined);
 
-                const actor = pc([extra, extra, renown("hidden", {isvisible: false, useroll: true}), renown("rank")]);
-                for (const pack of [null, "world.actors"]) {
-                    const owned = select({...item, actor, pack});
-                    assert.deepEqual(valuesIn(owned, RENOWN), ["newtrack"]);
-                    assert.equal(only(owned, "newtrack").label, "New track");
-                    assert.ok(!owned.some(entry => ["hidden", "rank", "glory"].includes(entry.value)));
-                }
+    const odd = splat("werewolf", "renown", "", ["newtrack", ""]);
+    odd.system.advantages.push({ ...renown("trait"), type: "Trait" }, advantage("rage", { group: "temper" }));
+    const register = await registerFrom([odd, { ...odd, type: "Item" }, splat("", "renown", "", ["nogame"])]);
+    assert.deepEqual(register, { werewolf: { renown: [{ id: "newtrack", label: "newtrack" }], virtue: [], huntervirtue: [] } });
+});
+
+test("unowned Gifts and Rites offer all Renown of their game but not Rank, in the world and in a compendium", () => {
+    for (const edition of ["20th", "5th"]) {
+        installFoundryEnv({ config: { attributeSettings: edition } });
+        for (const type of TYPES) {
+            const item = { type: "Power", system: { type: "wod.types." + type, game: GAMES[type] ?? "" } };
+            for (const select of [getPowerDice1List, getPowerDice2List]) {
+                const list = select(item);
+                assert.deepEqual(select({ ...item, pack: "world.powers" }), list, type);
+                assert.deepEqual(valuesIn(list, RENOWN), ["gift", "rite"].includes(type) ?
+                    ["glory", "honor", "wisdom", "ferocity", "cunning"] : [], type);
+                assert.ok(!list.some(entry => entry.value === "rank"));
             }
         }
     }
 });
 
-test("an unreadable Advantages pack preserves saved Gift choices in both fields", async () => {
+test("a Power in a PC uses the PC's own Renown, also when the PC is stored in a compendium", () => {
     installFoundryEnv();
-    game.packs = [{documentName: "Item", collection: "worldofdarkness.advantages",
-        getDocuments: async () => { throw Error("unavailable"); }}];
-    game.worldofdarkness = {powers: await getInstalledPowers([])};
-    const item = {type: "Power", pack: "world.gifts", system: {type: "wod.types.gift", dice1: "track1", dice2: "track2"}};
-    for (const [select, key] of [[getPowerDice1List, "track1"], [getPowerDice2List, "track2"]]) {
-        const list = select(item);
-        assert.deepEqual(valuesIn(list, RENOWN), []);
-        assert.equal(only(list, key).value, key);
+    const extra = renown("newtrack", { label: "New track" });
+    const actor = pc([extra, extra, renown("rolled", { useroll: true }), renown("hidden", { isvisible: false, useroll: true }), renown("rank")]);
+    for (const type of GENERAL_TYPES) {
+        for (const pack of [null, "world.actors"]) {
+            for (const select of [getPowerDice1List, getPowerDice2List]) {
+                const list = select({ type: "Power", actor, pack, system: { type: "wod.types." + type, game: GAMES[type] ?? "" } });
+                assert.deepEqual(valuesIn(list, RENOWN), ["newtrack", "rolled"]);
+                assert.equal(only(list, "newtrack").label, "New track");
+                assert.equal(only(list, "rolled").group, RENOWN);
+                assert.ok(!list.some(entry => ["hidden", "rank", "glory"].includes(entry.value)));
+            }
+        }
     }
 });
 
-test("Renown is not offered to legacy actors or to unowned world items", () => {
+test("an unowned Edge offers the Hunter Virtues of the register", async () => {
+    installFoundryEnv();
+    assert.deepEqual(valuesIn(selectors("edgepower", null).dice2, VIRTUE), ["mercy", "vision", "zeal"]);
+    game.worldofdarkness.advantageTraits = await registerFrom([splat("hunter", "huntervirtue", "", ["faithful"])]);
+    assert.deepEqual(valuesIn(selectors("edgepower", null).dice2, VIRTUE), ["faithful"]);
+});
+
+test("unowned Demon Powers offer the Virtues of Demon with their own names", () => {
+    installFoundryEnv();
+    for (const type of ["lore", "lorepower", "ritual"]) {
+        for (const list of Object.values(selectors(type, null))) {
+            assert.deepEqual(list.filter(entry => entry.group === VIRTUE).map(entry => entry.label),
+                ["conscience", "conviction", "courage"].map(id => "wod.advantages.virtue." + id));
+        }
+    }
+    // A Vampire ritual has the same type.
+    for (const list of Object.values(selectors("ritual", null, { game: "vampire" }))) {
+        assert.deepEqual(valuesIn(list, VIRTUE), []);
+    }
+    for (const list of Object.values(selectors("lorepower", ACTORS["legacy Vampire"]))) {
+        assert.deepEqual(valuesIn(list, VIRTUE), []);
+    }
+});
+
+test("an unreadable or missing Splat pack gives an empty register and keeps saved choices", async () => {
+    installFoundryEnv();
+    const warn = console.warn;
+    const warnings = [];
+    console.warn = (...args) => warnings.push(args);
+    try {
+        const { loadAdvantageTraits } = await import("../module/scripts/wodsetup.js");
+        for (const pack of [undefined, { getDocuments: async () => { throw Error("unavailable"); } }]) {
+            game.packs = new Map([["worldofdarkness.splats", pack]]);
+            game.worldofdarkness.advantageTraits = await loadAdvantageTraits();
+            assert.deepEqual(game.worldofdarkness.advantageTraits, {});
+            for (const actor of [null, werewolf]) {
+                for (const [slot, list] of Object.entries(selectors("gift", actor, { dice1: "track1", dice2: "track2" }))) {
+                    const key = slot === "dice1" ? "track1" : "track2";
+                    assert.equal(only(list, key).label, key);
+                }
+            }
+        }
+        assert.equal(warnings.length, 2);
+    }
+    finally { console.warn = warn; }
+});
+
+test("a trait the PC lacks is kept in its own group and marked as not set", () => {
+    installFoundryEnv();
+    const hidden = pc([renown("glory", { isvisible: false })]);
+    for (const [type, id, label, group] of [["gift", "glory", "wod.advantages.glory", RENOWN],
+        ["lorepower", "conviction", "wod.advantages.virtue.conviction", VIRTUE],
+        ["disciplinepower", "courage", "wod.advantages.virtue.courage", VIRTUE],
+        ["edgepower", "zeal", "wod.advantages.virtue.zeal", VIRTUE]]) {
+        for (const actor of [bastet, hidden]) {
+            for (const list of Object.values(selectors(type, actor, { dice1: id, dice2: id }))) {
+                assert.deepEqual(only(list, id), { value: id, label: label + " (wod.dialog.power.notset)", group });
+            }
+        }
+    }
+    for (const id of ["imported-trait", "rank", "instinct"]) {
+        for (const list of Object.values(selectors("gift", bastet, { dice1: id, dice2: id }))) {
+            assert.deepEqual(only(list, id), { value: id, label: id });
+        }
+    }
+});
+
+test("Renown is not offered to legacy actors", () => {
     installFoundryEnv();
     // Even a legacy actor that carries Renown items is left alone.
     const withItems = { ...ACTORS["legacy Werewolf"], items: werewolf.items };
-    for (const actor of [null, withItems, ACTORS["legacy Werewolf"], ACTORS["legacy Changing Breed"]]) {
+    for (const actor of [withItems, ACTORS["legacy Werewolf"], ACTORS["legacy Changing Breed"]]) {
         for (const type of TYPES) {
             for (const list of Object.values(selectors(type, actor))) {
                 assert.ok(!list.some(entry => entry.group === RENOWN || entry.value === "glory"), type);
