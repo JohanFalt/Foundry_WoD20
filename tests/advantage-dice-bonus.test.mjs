@@ -176,6 +176,8 @@ test("Path in both slots adds its bonus once", async () => {
     const actor = pc(path, buff(path));
     actor.system.advantages.path = structuredClone(path);
     await checkPower(actor, "path", "path", 16);
+    await checkPower(actor, "path", "wits", 12);
+    await checkPower(actor, "wits", "path", 12);
 });
 
 test("a Werewolf frenzy check rolls Rage 5 plus two dice", async () => {
