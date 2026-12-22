@@ -1,3 +1,4 @@
+import { advantageTargetLabel } from "./scripts/advantage-dice-bonus.js";
 import { virtueLabel } from "./scripts/select/virtue-labels.js";
 import { isMissingTrait, missingTraitLabel } from "./scripts/advantage-traits.js";
 import BonusHelper from "./scripts/bonus-helpers.js";
@@ -1180,6 +1181,7 @@ export const registerHandlebarsHelpers = function () {
 	 * @param settingtype - the settingtype stored on the bonus
 	 * @return {String}
 	 */
+	Handlebars.registerHelper("advantageTargetLabel", advantageTargetLabel);
 	Handlebars.registerHelper("bonusSettingLabel", function (settingtype) {
 		return CONFIG.worldofdarkness.attributeCategoryBonus?.[settingtype]?.label ?? settingtype;
 	});

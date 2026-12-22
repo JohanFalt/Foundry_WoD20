@@ -1,3 +1,4 @@
+import { advantageDiceBonus } from "./advantage-dice-bonus.js";
 import { calculateTotals } from "../scripts/totals.js";
 import { BIO_VIEWERS, isBioFieldVisible } from "./bio-visibility.js";
 
@@ -413,7 +414,7 @@ export default class ActionHelper {
 		}
 		else if (dataset.noability == "true") {
 			if (dataset.key == "paradox") {
-				this.RollParadox(event, actor);
+				this.RollParadox(undefined, actor);
 
 				return;
 			}
@@ -533,14 +534,16 @@ export default class ActionHelper {
 	}
 
 	static RollParadox(event, actor) {
-		event.preventDefault();
+		event?.preventDefault();
 
 		let template = [];
 		const paradoxRoll = new DiceRollContainer(actor);		
 
 		if (actor.type === "PC") {
 			template.push(`${game.i18n.localize("wod.advantages.paradox")} (${actor.system.advantages.paradox.system.roll})`);
-			paradoxRoll.numDices = parseInt(actor.system.advantages.paradox.system.roll);
+			const track = actor.items.get(actor.system.advantages.paradox._id);
+			paradoxRoll.bonus = advantageDiceBonus(actor, track);
+			paradoxRoll.numDices = parseInt(actor.system.advantages.paradox.system.roll) + paradoxRoll.bonus;
 		}
 		else {
 			template.push(`${game.i18n.localize("wod.advantages.paradox")} (${actor.system.paradox.roll})`);
@@ -549,7 +552,6 @@ export default class ActionHelper {
 
 		paradoxRoll.action = game.i18n.localize("wod.advantages.paradox");
         paradoxRoll.dicetext = template;
-		paradoxRoll.bonus = 0;
         paradoxRoll.origin = "general";
 		paradoxRoll.woundpenalty = 0;
         paradoxRoll.difficulty = 6;      

@@ -1,3 +1,4 @@
+import { ADVANTAGE_DICE_BUFF, advantageTargetOptions } from "../../scripts/advantage-dice-bonus.js";
 import ActionHelper from "../../scripts/action-helpers.js";
 import BonusHelper from "../../scripts/bonus-helpers.js"
 import AspectHelper from "../../scripts/aspect-helpers.js";
@@ -87,6 +88,9 @@ export default class WoDItemSheet extends foundry.appv1.sheets.ItemSheet {
 		data.userpermissions = ActionHelper._getUserPermissions(game.user);
 		data.graphicsettings = ActionHelper._getGraphicSettings();
 		data.listData = SelectHelper.SetupItem(this.item);
+        if (this.item.system.type === ADVANTAGE_DICE_BUFF) {
+            data.advantageTargets = await advantageTargetOptions(this.item.actor, this.item.system.settingtype);
+        }
 
 		data.locked = this.locked || !data.editable;
 		data.isCharacter = this.isCharacter;
@@ -349,7 +353,17 @@ export default class WoDItemSheet extends foundry.appv1.sheets.ItemSheet {
 			const type = formData["system.type"] ?? this.item.system.type;
 			const settingtype = formData["system.settingtype"] ?? this.item.system.settingtype;
 
-			if (needsSingleAttribute(type, settingtype)) {
+			if (type === ADVANTAGE_DICE_BUFF && this.item.system.type !== type) {
+                formData["system.settingtype"] = "";
+            } else if (type === ADVANTAGE_DICE_BUFF && "system.settingtype" in formData) {
+                const choices = await advantageTargetOptions(this.item.actor, this.item.system.settingtype);
+                if (!choices.some(option => option.value === settingtype)) {
+                    ui.notifications.warn(game.i18n.localize("wod.labels.bonus.chooseadvantage"));
+                    return;
+                }
+            } else if (this.item.system.type === ADVANTAGE_DICE_BUFF && type !== this.item.system.type) {
+                formData["system.settingtype"] = "";
+            } else if (needsSingleAttribute(type, settingtype)) {
 				formData["system.settingtype"] = "";
 				ui.notifications.warn(game.i18n.localize("wod.labels.bonus.chooseattribute"));
 			}

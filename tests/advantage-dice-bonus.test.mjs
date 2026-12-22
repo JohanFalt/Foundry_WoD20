@@ -1,0 +1,156 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {installEnvWithRegister} from "./helpers/advantage-register.mjs";
+import {actorDocument, createPcActor, createAdvantage, createBonus} from "./helpers/fake-actor.mjs";
+import {installScriptedRoll} from "./helpers/scripted-roll.mjs";
+import {advantageDiceBonus, advantageTargetOptions, ADVANTAGE_DICE_BUFF} from "../module/scripts/advantage-dice-bonus.js";
+
+installEnvWithRegister();
+const {default: API} = await import("../module/actor/api-handler.js");
+const {default: Action} = await import("../module/scripts/action-helpers.js");
+const {Power, DialogPower} = await import("../module/dialogs/dialog-power.js");
+const {GeneralRoll, DialogGeneralRoll} = await import("../module/dialogs/dialog-generalroll.js");
+const {Rote, DialogAreteCasting} = await import("../module/dialogs/dialog-aretecasting.js");
+const {VampireFrenzy, DialogCheckFrenzy} = await import("../module/dialogs/dialog-checkfrenzy.js");
+
+function track(id, roll, group = "") {
+    const item = createAdvantage({id, permanent: roll});
+    Object.assign(item.system, {group, label: id, roll});
+    item.system.settings.useroll = true;
+    return item;
+}
+
+function buff(item, value = 2, source) {
+    const key = [item.system.group, item.system.id];
+    if (source) key.push(source);
+    return createBonus({type: ADVANTAGE_DICE_BUFF, settingtype: JSON.stringify(key), value});
+}
+
+function pc(...items) {
+    const actor = actorDocument(createPcActor({items, system: {advantages: {virtues: {}}, abilities: {}, listdata: {powerAbilities: []}}}));
+    actor.api = new API(actor);
+    actor.system.attributes.wits.total = actor.system.attributes.wits.value = 3;
+    return actor;
+}
+
+async function checkDice(actor, count, perform) {
+    const env = installEnvWithRegister({actors: [actor], config: {attributeSettings: "20th", specialityLevel: 4}});
+    game.user = {id: "qa", isGM: true};
+    installScriptedRoll(Array(30).fill(8));
+    await perform();
+    await new Promise(setImmediate);
+    assert.equal(env.chatMessages.length, 1);
+    const dice = env.chatMessages[0].rolls;
+    assert.equal(dice.length, count);
+    assert.ok(dice.every(die => die.formula === "1d10" && die.terms[0].results.length === 1));
+}
+
+function checkPower(actor, first, second, count) {
+    return checkDice(actor, count, async () => {
+        const power = new Power({name: "Power", system: {type: "wod.types.power", dice1: first, dice2: second, bonus: 0, difficulty: 6}});
+        const dialog = new DialogPower(actor, power);
+        await dialog.getData();
+        await dialog.getData();
+        await dialog._rollPower();
+    });
+}
+
+test("Willpower from sheet/API and each power slot; duplicate slots count independent entries once", async () => {
+    const wp = track("willpower", 5);
+    const actor = pc(wp, buff(wp));
+    await checkDice(actor, 7, async () => {
+        const dialog = Object.assign(Object.create(DialogGeneralRoll.prototype), {
+            actor, object: new GeneralRoll("willpower", "noability", actor), options: {classes: []},
+            isDialog: true, isFreeRole: false, render() {}, close() {}
+        });
+        await dialog.getData();
+        await dialog.getData();
+        dialog._generalRoll();
+    });
+    await checkDice(actor, 7, () => actor.api.rollAdvantage("willpower"));
+    await checkPower(actor, "willpower", "wits", 10);
+    await checkPower(actor, "wits", "willpower", 10);
+    await checkPower(actor, "willpower", "willpower", 12);
+    actor.items.push({type: "Item", system: {bonuslist: [buff(wp, 1).system]}});
+    await checkPower(actor, "willpower", "willpower", 13);
+    assert.equal(wp.system.roll, 5);
+});
+
+test("qualified target must resolve to the rolled document, including a rollable zero", async () => {
+    const virtue = track("conviction", 0, "virtue");
+    const resource = track("conviction", 2);
+    resource.system.settings.useroll = false;
+    const bonus = buff(virtue);
+    const actor = pc(virtue, resource, bonus, buff(resource));
+    assert.deepEqual((await advantageTargetOptions(actor)).map(o => o.value), [bonus.system.settingtype]);
+    assert.equal(advantageDiceBonus(actor, resource), 0);
+    assert.equal(advantageDiceBonus(actor, {type: "Ability", system: virtue.system}), 0);
+    await checkPower(actor, "wits", "conviction", 5);
+    bonus.system.isactive = false;
+    await checkPower(actor, "wits", "conviction", 3);
+    const missing = pc(bonus);
+    bonus.system.isactive = true;
+    await checkPower(missing, "wits", "conviction", 3);
+    assert.equal(advantageDiceBonus({...actor, type: "Hunter"}, virtue), 0);
+});
+
+test("ambiguous Faith is inert; both source fields can distinguish tracks until a source is shared", async () => {
+    const left = track("faith", 3);
+    const right = track("faith", 1);
+    left.system.settings.itemuuid = "Compendium.a.b.Item.first";
+    right._stats = {compendiumSource: "Compendium.a.b.Item.second"};
+    const actor = pc(left, right, buff(left));
+    assert.equal(advantageDiceBonus(actor, left), 0);
+    const options = await advantageTargetOptions(actor);
+    assert.deepEqual(new Set(options.map(o => JSON.parse(o.value)[2])), new Set([left.system.settings.itemuuid, right._stats.compendiumSource]));
+    actor.items.push(buff(right, 2, right._stats.compendiumSource));
+    assert.equal(advantageDiceBonus(actor, right), 2);
+    assert.equal(advantageDiceBonus(actor, left), 0);
+    left._stats = {...right._stats};
+    assert.equal(advantageDiceBonus(actor, right), 0);
+});
+
+test("Paradox keeps the sheet and API wound rules", async () => {
+    const paradox = track("paradox", 3);
+    const actor = pc(paradox);
+    actor.system.advantages.paradox = structuredClone(paradox);
+    const sheet = () => Action.RollParadox({preventDefault() {}}, actor);
+    const api = () => actor.api.rollAdvantage("paradox");
+    await checkDice(actor, 3, sheet);
+    await checkDice(actor, 3, api);
+    actor.items.push(buff(paradox));
+    await checkDice(actor, 5, sheet);
+    await checkDice(actor, 5, api);
+    actor.system.health.damage.woundpenalty = -2;
+    await checkDice(actor, 5, sheet);
+    await checkDice(actor, 3, api);
+});
+
+test("Arete receives dice without changing Prime or spell difficulty", async () => {
+    const arete = track("arete", 3);
+    const prime = {id: "prime", value: 2, label: "Prime", settings: {isvisible: true}};
+    const actor = pc(arete, buff(arete), {type: "Sphere", system: prime});
+    actor.system.spheres = {prime};
+    await checkDice(actor, 5, async () => {
+        const spell = Object.assign(new Rote(), {spelltype: "coincidental", selectedSpheres: {prime: 2}});
+        const dialog = new DialogAreteCasting(actor, spell);
+        dialog.close = () => {};
+        assert.equal(dialog.getData().spheres[0].system.value, 2);
+        await dialog._castSpell();
+        assert.equal(spell.totalDifficulty, 5);
+    });
+});
+
+test("frenzy applies the Self-Control bonus before the blood cap", async () => {
+    const control = track("selfcontrol", 4, "virtue");
+    const blood = track("bloodpool", 10);
+    const actor = pc(control, blood, buff(control));
+    for (const [current, dice] of [[10, 6], [3, 3]]) {
+        blood.system.temporary = current;
+        await checkDice(actor, dice, async () => {
+            const object = new VampireFrenzy({type: "Vampire"});
+            const dialog = Object.assign(Object.create(DialogCheckFrenzy.prototype), {actor, object, render() {}, close() {}});
+            await dialog._checkFrenzy({preventDefault() {}});
+        });
+    }
+});
