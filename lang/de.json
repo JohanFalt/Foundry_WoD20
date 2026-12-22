@@ -2193,6 +2193,7 @@
 				"arttype": "Kunsttyp",
 				"noarttype": "Art-Typ nicht ausgewählt bei verwendeter Art",
 				"shiftnightmaredice": "Ersetze mindestens 3 Würfel durch Albtraumwürfel.",
+				"exactvirtue": "Genaue Tugend: {virtue}",
 				"notset": "Nicht festgelegt",
 				"selectpower": "Wähle Kraft mit der verbunden wird",
 				"disciplineneeded": "Erforderliche Disziplinen",

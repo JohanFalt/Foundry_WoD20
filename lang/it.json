@@ -2193,6 +2193,7 @@
 				"arttype": "Tipo di Arte",
 				"noarttype": "Art type not selected",
 				"shiftnightmaredice": "Replace at least 3 dice with Nightmare Dice",
+				"exactvirtue": "Virtù esatta: {virtue}",
 				"notset": "Non selezionato",
 				"selectpower": "Seleziona un potere a cui collegarla.",
 				"disciplineneeded": "Disciplines needed",

@@ -2193,6 +2193,7 @@
 				"arttype": "Tipo de Arte",
 				"noarttype": "Tipo de Arte não selecionada ao usar Arte",
 				"shiftnightmaredice": "Substitua ao menos 3 dados por Dados de Pesadelo",
+				"exactvirtue": "Virtude exata: {virtue}",
 				"notset": "Não definido",
 				"selectpower": "Selecione o poder que deseja conectar",
 				"disciplineneeded": "Disciplinas necessárias",

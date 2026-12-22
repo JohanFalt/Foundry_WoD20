@@ -2,6 +2,41 @@ const pairs = {conscience: "conviction", selfcontrol: "instinct"};
 const keys = new Set(["conscience", "selfcontrol", "conviction", "courage"]);
 const powerTypes = new Set(["wod.types.power", "wod.types.disciplinepower", "wod.types.combination"]);
 
+export const exactVirtues = ["conscience", "conviction", "selfcontrol", "instinct"];
+
+export function supportsStrictVirtues(item) {
+    return item.type === "Power" && powerTypes.has(item.system.type);
+}
+
+export function strictVirtueKey(item, slot) {
+    if (supportsStrictVirtues(item) && item.flags?.worldofdarkness?.strictVirtue?.[slot] === true &&
+        exactVirtues.includes(item.system[slot])) return item.system[slot];
+}
+
+export function resolveStrictVirtue(actor, key) {
+    const label = "wod.advantages.virtue." + key;
+    const sharedSlot = ["conscience", "conviction"].includes(key) ? "conscience" : "selfcontrol";
+    let matches = [];
+    if (actor?.type === "PC") {
+        matches = actor.items.filter(({type, system}) => type === "Advantage" && system.group === "virtue" &&
+            system.settings?.isvisible !== false &&
+            ((system.id === sharedSlot && system.label === label) ||
+             (key === "conviction" && system.id === "conviction")));
+        matches = matches.map(item => item.system);
+    } else if (actor && actor.type !== "Hunter" && actor.system.settings?.hasvirtue === true) {
+        const virtues = actor.system.advantages?.virtues;
+        const slots = actor.type === "Demon" && key === "conviction" ? ["conscience", "selfcontrol"] : [sharedSlot];
+        matches = slots.map(slot => virtues?.[slot]).filter(system => system?.label === label);
+    }
+
+    const match = matches.length === 1 ? matches[0] : undefined;
+    if (match?.roll != null) return {label: game.i18n.localize(match.label || label), value: Number(match.roll)};
+}
+
+export function missingVirtueLabel(key) {
+    return game.i18n.localize("wod.advantages.virtue." + key) + " (" + game.i18n.localize("wod.dialog.power.notset") + ")";
+}
+
 function slotName(key) {
     const translate = id => game.i18n.localize("wod.advantages.virtue." + id);
     return pairs[key] ? translate(key) + " / " + translate(pairs[key]) : translate(key);

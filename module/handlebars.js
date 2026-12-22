@@ -1,4 +1,4 @@
-import { virtueLabel } from "./scripts/select/virtue-labels.js";
+import { missingVirtueLabel, resolveStrictVirtue, strictVirtueKey, virtueLabel } from "./scripts/select/virtue-labels.js";
 import BonusHelper from "./scripts/bonus-helpers.js";
 import ItemHelper from "./scripts/item-helpers.js";
 import { getCorpusDamageStates, getCorpusPermanent } from "./scripts/health.js";
@@ -744,6 +744,8 @@ export const registerHandlebarsHelpers = function () {
 	});
 
 	Handlebars.registerHelper("powerTraitLabel", function (item, actor, slot, fallback) {
+		const exact = strictVirtueKey(item, slot);
+		if (exact) return resolveStrictVirtue(actor, exact)?.label ?? missingVirtueLabel(exact);
 		const trait = item.system[slot];
 		return virtueLabel(actor, trait, slot, item.system.type) ?? getPCAdvantageLabel(actor, trait) ?? game.i18n.localize(fallback);
 	});

@@ -2249,6 +2249,7 @@
 				"arttype": "Art type",
 				"noarttype": "Art type not selected on used Art",
 				"shiftnightmaredice": "Replace at least 3 dice with Nightmare Dice",
+				"exactvirtue": "Exact virtue: {virtue}",
 				"notset": "Not set",
 				"selectpower": "Select power to connect to",
 				"disciplineneeded": "Disciplines needed",
