@@ -2599,6 +2599,7 @@ export  const updates = async () => {
     let patch740 = false;
     let patch750 = false;
     let patch760 = false;
+    let patch770 = false;
 
     let newfunctions = "";
 
@@ -2629,6 +2630,7 @@ export  const updates = async () => {
         patch740 = game.settings.get('worldofdarkness', 'patch740');
         patch750 = game.settings.get('worldofdarkness', 'patch750');
         patch760 = game.settings.get('worldofdarkness', 'patch760');
+        patch770 = game.settings.get('worldofdarkness', 'patch770');
     } 
     catch (e) {
     }
@@ -2870,11 +2872,9 @@ export  const updates = async () => {
         newfunctions += '<li>[Creature bug] Rites are now shown on the legacy Creature sheet. <a href="https://github.com/JohanFalt/Foundry_WoD20/issues/1218">[#1218]</a></li>';
     }
 
-    if (newfunctions == "") {
-        newfunctions += 'Issues fixed in version:<br />';   
-    }
+    if (!patch770) {
+        game.settings.set('worldofdarkness', 'patch770', true);
 
-    if (_compareVersion(installedVersion, '7.6.1')) {
         newfunctions += '<li>Updating the system no longer scans every Actor, Item and compendium in the world when nothing in them needs to change, which keeps the world database from growing after an update. <a href="https://github.com/JohanFalt/Foundry_WoD20/issues/1546">[#1546]</a></li>';
         newfunctions += '<li>Legacy Actors are no longer rewritten every time the GM logs in, only when the system has something to change in them. <a href="https://github.com/JohanFalt/Foundry_WoD20/issues/1546">[#1546]</a></li>';
         newfunctions += '<li>[PC Actor] Powers of every type except Charms can use any rollable Advantage of the character, including custom ones, as well as Renown and the Hunter Virtues, in either dice slot. <a href="https://github.com/JohanFalt/Foundry_WoD20/issues/831">[#831]</a></li>';
@@ -2893,11 +2893,18 @@ export  const updates = async () => {
         newfunctions += '<li>[PC Actor WtA bug] Other Trait rolls using Renown, including the Changing Breed Renown traits, now roll the permanent Renown rating. <a href="https://github.com/JohanFalt/Foundry_WoD20/issues/1543">[#1543]</a></li>';
     }
 
+    if (newfunctions == "") {
+        newfunctions += 'Issues fixed in version:<br />';   
+    }
+
+    if (_compareVersion(installedVersion, '7.7.1')) {
+    }
+
     game.settings.set('worldofdarkness', 'worldVersion', migrationVersion);
 
     const headline = "Version "+migrationVersion+" installed";
 
-    let message = 'New version of the system has been installed. All new functions, alterations and bug fixes can be read in detail at <a href="https://github.com/JohanFalt/Foundry_WoD20/wiki/Changelog#fix-of-v76">Changelog</a>.<br /><br />';
+    let message = 'New version of the system has been installed. All new functions, alterations and bug fixes can be read in detail at <a href="https://github.com/JohanFalt/Foundry_WoD20/wiki/Changelog#fix-of-v77">Changelog</a>.<br /><br />';
     message += 'If you find any problems, are missing things or just would like a feature that the System is lacking, please report these <a href="https://github.com/JohanFalt/Foundry_WoD20/issues">HERE</a><br /><br />';
     message += 'If you wish to read about the system you can do so <a href="https://github.com/JohanFalt/Foundry_WoD20/wiki">HERE</a><br /><br />';
     message += '<p>To see how the PC actor is used and how to use it, please check the Foundry tour for this purpose.</p>';

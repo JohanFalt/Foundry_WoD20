@@ -1,6 +1,6 @@
 {
 	"name": "worldofdarkness",
-	"version": "7.6.0",
+	"version": "7.7.0",
 	"private": true,
 	"type": "module",
 	"description": "World of Darkness 20th edition system for Foundry VTT (development tooling only)",
