@@ -11,7 +11,7 @@ const {default: Action} = await import("../module/scripts/action-helpers.js");
 const {Power, DialogPower} = await import("../module/dialogs/dialog-power.js");
 const {GeneralRoll, DialogGeneralRoll} = await import("../module/dialogs/dialog-generalroll.js");
 const {Rote, DialogAreteCasting} = await import("../module/dialogs/dialog-aretecasting.js");
-const {VampireFrenzy, DialogCheckFrenzy} = await import("../module/dialogs/dialog-checkfrenzy.js");
+const {VampireFrenzy, WerewolfFrenzy, DialogCheckFrenzy} = await import("../module/dialogs/dialog-checkfrenzy.js");
 
 function track(id, roll, group = "") {
     const item = createAdvantage({id, permanent: roll});
@@ -33,8 +33,8 @@ function pc(...items) {
     return actor;
 }
 
-async function checkDice(actor, count, perform) {
-    const env = installEnvWithRegister({actors: [actor], config: {attributeSettings: "20th", specialityLevel: 4}});
+async function checkDice(actor, count, perform, edition = "20th") {
+    const env = installEnvWithRegister({actors: [actor], config: {attributeSettings: edition, specialityLevel: 4}});
     game.user = {id: "qa", isGM: true};
     installScriptedRoll(Array(30).fill(8));
     await perform();
@@ -45,20 +45,18 @@ async function checkDice(actor, count, perform) {
     assert.ok(dice.every(die => die.formula === "1d10" && die.terms[0].results.length === 1));
 }
 
-function checkPower(actor, first, second, count) {
+function checkPower(actor, first, second, count, edition) {
     return checkDice(actor, count, async () => {
         const power = new Power({name: "Power", system: {type: "wod.types.power", dice1: first, dice2: second, bonus: 0, difficulty: 6}});
         const dialog = new DialogPower(actor, power);
         await dialog.getData();
         await dialog.getData();
         await dialog._rollPower();
-    });
+    }, edition);
 }
 
-test("Willpower from sheet/API and each power slot; duplicate slots count independent entries once", async () => {
-    const wp = track("willpower", 5);
-    const actor = pc(wp, buff(wp));
-    await checkDice(actor, 7, async () => {
+function checkWillpowerSheet(actor, edition) {
+    return checkDice(actor, 7, async () => {
         const dialog = Object.assign(Object.create(DialogGeneralRoll.prototype), {
             actor, object: new GeneralRoll("willpower", "noability", actor), options: {classes: []},
             isDialog: true, isFreeRole: false, render() {}, close() {}
@@ -66,7 +64,13 @@ test("Willpower from sheet/API and each power slot; duplicate slots count indepe
         await dialog.getData();
         await dialog.getData();
         dialog._generalRoll();
-    });
+    }, edition);
+}
+
+test("Willpower from sheet/API and each power slot; duplicate slots count independent entries once", async () => {
+    const wp = track("willpower", 5);
+    const actor = pc(wp, buff(wp));
+    await checkWillpowerSheet(actor);
     await checkDice(actor, 7, () => actor.api.rollAdvantage("willpower"));
     await checkPower(actor, "willpower", "wits", 10);
     await checkPower(actor, "wits", "willpower", 10);
@@ -154,3 +158,71 @@ test("frenzy applies the Self-Control bonus before the blood cap", async () => {
         });
     }
 });
+
+test("5th edition Willpower: sheet, API and both saved power slots", async () => {
+    const wp = track("willpower", 5);
+    wp.system.label = "wod.advantages.willpower";
+    const actor = pc(wp, buff(wp));
+    for (const [id, value] of [["resolve", 3], ["composure", 2]]) {
+        actor.system.attributes[id] = {value, total: value, speciality: ""};
+    }
+    await checkWillpowerSheet(actor, "5th");
+    await checkDice(actor, 7, () => actor.api.rollAdvantage("willpower"), "5th");
+    await checkPower(actor, "willpower", "willpower", 12, "5th");
+});
+
+test("Path in both slots adds its bonus once", async () => {
+    const path = track("path", 7);
+    const actor = pc(path, buff(path));
+    actor.system.advantages.path = structuredClone(path);
+    await checkPower(actor, "path", "path", 16);
+});
+
+test("a Werewolf frenzy check rolls Rage 5 plus two dice", async () => {
+    const rage = track("rage", 5);
+    const actor = pc(rage, buff(rage));
+    actor.system.bio = {splatfields: {auspice: {value: ""}}};
+    await checkDice(actor, 7, async () => {
+        const object = new WerewolfFrenzy(actor, {type: "Werewolf"});
+        object.selectedMoon = "full";
+        const dialog = Object.assign(Object.create(DialogCheckFrenzy.prototype), {actor, object, render() {}, close() {}});
+        await dialog._checkFrenzy({preventDefault() {}});
+    });
+});
+
+for (const editor of ["standalone", "embedded"]) {
+    test(editor + " editor saves only a qualified target on the owner", async () => {
+        const env = installEnvWithRegister();
+        const wp = track("willpower", 5);
+        const actor = pc(wp);
+        const item = buff(wp);
+        item.actor = actor;
+        const saved = [];
+        const valid = item.system.settingtype;
+        let submit;
+        if (editor === "standalone") {
+            foundry.appv1 = {sheets: {ItemSheet: class {
+                async _updateObject(event, form) { saved.push(form["system.settingtype"]); }
+            }}};
+            const {default: Sheet} = await import("../module/items/template/item-sheet.js");
+            const sheet = Object.assign(Object.create(Sheet.prototype), {item});
+            submit = value => sheet._updateObject({}, {"system.settingtype": value});
+        } else {
+            const {DialogBonus, Bonus} = await import("../module/dialogs/dialog-bonus.js");
+            const carrier = {system: {bonuslist: [item.system]}, update: data => saved.push(data["system.bonuslist"][0].settingtype)};
+            const object = new Bonus(actor, carrier, 0);
+            const dialog = Object.assign(Object.create(DialogBonus.prototype), {actor, object, render() {}});
+            submit = value => {
+                object.bonus.settingtype = value;
+                return dialog._saveForm({preventDefault() {}, currentTarget: {form: {
+                    querySelector: key => key.includes("bonus_name") ? {value: "Bonus"} : null
+                }}});
+            };
+        }
+        await submit(valid);
+        await submit("");
+        await submit('["","absent"]');
+        assert.deepEqual(saved, [valid]);
+        assert.equal(env.warnings.length, 2);
+    });
+}

@@ -65,3 +65,13 @@ test("a PC row marks a Renown, Virtue or Hunter Virtue the PC lacks as not set, 
 	}
 	assert.equal(label(actor("Werewolf"), "dice2", "glory"), "glory");
 });
+
+test("the PC tooltip names the Advantage targeted by the bonus", () => {
+    const pc = actor("PC", [advantage("willpower", "Willpower")]);
+    Handlebars.escapeExpression = String;
+    const html = helpers.get("getToolTip_v2")("", "", [{
+        type: "advantage_dice_buff", settingtype: '["","willpower"]', value: 2
+    }], pc);
+    assert.match(html, />Willpower<\/div>/);
+    assert.doesNotMatch(html, /\["","willpower"\]/);
+});
