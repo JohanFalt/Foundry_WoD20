@@ -10,6 +10,18 @@ function isPool(item) {
     return item?.type === "Advantage" && item.system?.id === "bloodpool";
 }
 
+function hasCapacityBonus(list) {
+    return Object.values(list ?? {}).some(entry => entry?.type === bonusType);
+}
+
+function editsCapacityInput(before, after, systemChanges = {}) {
+    const standalone = [before, after].some(item => item?.type === "Bonus" && item.system?.type === bonusType);
+    const list = [before, after].some(item => hasCapacityBonus(item?.system?.bonuslist));
+    if (!after) return standalone || list;
+    return (list && "bonuslist" in systemChanges) ||
+        (standalone && ["type", "value", "isactive"].some(field => field in systemChanges));
+}
+
 export function capacityBonus(item) {
     const value = bonus => bonus?.type === bonusType && bonus.isactive === true
         ? Number(bonus.value) || 0 : 0;
@@ -32,6 +44,12 @@ const poolOf = actor => actor?.type === "PC" && actor.items.find(isPool);
 const totalBonus = actor => actor.items.reduce((sum, item) => sum + capacityBonus(item), 0);
 const stateOf = pool => pool._source.flags?.[scope]?.[key] ?? {};
 const receiptId = revision => "BloodRev" + revision.toString(36).padStart(8, "0");
+
+function confirmsOperation(operation, result) {
+    const ids = operation.ids ?? (operation.updates ?? operation.data).map(document => document._id);
+    return Array.isArray(result) && ids.every(id => result.some(document =>
+        document?.id === id && document.documentName === operation.documentName));
+}
 
 export function initializePool(item, options) {
     const actor = options.parent;
@@ -66,10 +84,14 @@ async function transact(actor, pool, inputs, plan, options) {
         } catch (error) {
             if (!pool.effects.has(id)) throw error;
         }
-        const documents = results?.flat() ?? [];
-        if (documents.some(doc => doc.id === id && doc.documentName === "ActiveEffect" &&
+        const receipt = results?.[operations.length - 1];
+        if (Array.isArray(receipt) && receipt.some(doc => doc?.id === id && doc.documentName === "ActiveEffect" &&
             doc.parent?.uuid === pool.uuid && doc.getFlag(scope, "bloodReceipt") === nonce)) {
-            const confirmed = documents.filter(doc => doc.documentName === resultType);
+            // A refused batch can report proposed documents beside the failed operation.
+            if (!operations.every((operation, index) => confirmsOperation(operation, results[index]))) {
+                throw new Error("Blood Pool update was not fully confirmed. Reopen the sheet and try again.");
+            }
+            const confirmed = results.flat().filter(doc => doc?.documentName === resultType);
             return resultIds.map(id => confirmed.find(doc => doc.id === id)).filter(Boolean);
         }
         // Remote batch notifications can finish applying after our response.
@@ -96,8 +118,7 @@ export function writeItems(action, data, options) {
         const sys = input?.system;
         return isPool(old) || old?.system?.type === bonusType ||
             sys?.type === bonusType || input["system.type"] === bonusType ||
-            [sys?.bonuslist, input["system.bonuslist"], old?.system?.bonuslist].some(list =>
-                Object.values(list ?? {}).some(entry => entry.type === bonusType));
+            [sys?.bonuslist, input["system.bonuslist"], old?.system?.bonuslist].some(hasCapacityBonus);
     })) return;
     const pool = poolOf(actor);
     if (!pool) return;
@@ -112,26 +133,29 @@ export function writeItems(action, data, options) {
         const before = action === "create" ? null : doc;
         const after = action === "create" ? (input.toObject?.() ?? input) :
             action === "delete" || !doc ? null : editedData(doc, input);
+        const diff = before && after ? foundry.utils.diffObject(before.toObject(), after) : {};
         const difference = capacityBonus(after) - capacityBonus(before);
         delta += difference;
-        if (difference && action !== "create") inputs.push("item" + id);
+        if (action !== "create" && (difference || editsCapacityInput(before, after, diff.system))) {
+            inputs.push("item" + id);
+        }
         if (action === "update" && doc === pool) {
             poolEdit = Object.fromEntries(fields.filter(f => after.system[f] !== pool._source.system[f])
                 .map(f => [f, after.system[f]]));
             if ("temporary" in poolEdit) inputs.push("current");
             if ("max" in poolEdit || "perturn" in poolEdit) inputs.push("capacity");
         }
-        changes.push({id, before, after});
+        changes.push({id, before, after, diff});
     }
     if (!inputs.length && !delta) return;
     if (options.dryRun) throw new Error("Blood Pool changes require a revisioned operation.");
     // Freeze only the caller's edits, never replay a full Item snapshot on retry.
-    const entries = changes.map(c => {
-        if (action === "create") return {...c.after, _id: options.keepId && c.id ? c.id : foundry.utils.randomID()};
-        if (action === "delete") return c.id;
-        const diff = foundry.utils.diffObject(c.before.toObject(), c.after);
-        if (c.before === pool && diff.system) for (const f of fields) delete diff.system[f];
-        return {...diff, _id:c.id};
+    const entries = changes.flatMap(({id, before, after, diff}) => {
+        if (action === "create") return [{...after, _id: options.keepId && id ? id : foundry.utils.randomID()}];
+        if (action === "delete") return [id];
+        if (!Object.keys(diff).length && before !== pool) return [];
+        if (before === pool && diff.system) for (const f of fields) delete diff.system[f];
+        return [{...diff, _id:id}];
     });
     const resultIds = entries.map(e => e._id ?? e);
     return transact(actor, pool, inputs, state => {
@@ -151,7 +175,12 @@ export function writeItems(action, data, options) {
         const other = action === "update" && entries.find(e => e._id === pool.id);
         if (other) foundry.utils.mergeObject(update, other);
         return {operations, update, resultIds, resultType:"Item"};
-    }, options);
+    }, options).then(documents => {
+        if (action === "update" && !documents.length && resultIds.some(id => !actor.items.get(id))) {
+            throw new Error("An Item in the Blood Pool update was removed. Reopen the sheet and try again.");
+        }
+        return documents;
+    });
 }
 
 // Some sheet actions submit a whole Actor snapshot after calculating totals.
@@ -171,7 +200,7 @@ export function sheetChanges(actor, data, options) {
         if (!item) return [source];
         const diff = foundry.utils.diffObject(item.toObject(), source);
         if (!Object.keys(diff).length) return [];
-        if (capacityBonus(item) !== capacityBonus(source) ||
+        if (editsCapacityInput(item, source, diff.system) || capacityBonus(item) !== capacityBonus(source) ||
             (item === pool && fields.some(f => f in (diff.system ?? {})))) {
             throw new Error("Update the Blood Pool or its Bonus using the embedded Item.");
         }
