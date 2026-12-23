@@ -104,7 +104,16 @@
 				{{/if}}
 			</div>
 
-			{{#if (eqAny item.system.type "attribute_buff" "attribute_dice_buff" "attribute_fixed_value" "attribute_diff" "attribute_auto_buff" "ability_buff" "ability_diff")}}
+			{{#if (eq item.system.type "advantage_dice_buff")}}
+                <label class="dialog-area">{{localize "wod.labels.bonus.chooseadvantage"}}
+                    <select name="system.settingtype">
+                        <option value=""></option>
+                        {{selectOptions advantageTargets selected=item.system.settingtype}}
+                    </select>
+                </label>
+            {{/if}}
+
+            {{#if (eqAny item.system.type "attribute_buff" "attribute_dice_buff" "attribute_fixed_value" "attribute_diff" "attribute_auto_buff" "ability_buff" "ability_diff")}}
 
 				<div class="dialog-area">
 					{{#if (eqAny item.system.type "attribute_buff" "attribute_dice_buff" "attribute_fixed_value" "attribute_diff" "attribute_auto_buff")}}
@@ -214,7 +223,7 @@
 				</div>
 			{{/if}}
 
-			{{#if (eqAny item.system.type "attribute_buff" "attribute_dice_buff" "attribute_diff" "ability_buff" "ability_diff" "attack_buff" "attack_diff" "soak_diff" "frenzy_buff" "frenzy_diff" "blood_pool_capacity")}}
+			{{#if (eqAny item.system.type "attribute_buff" "attribute_dice_buff" "attribute_diff" "advantage_dice_buff" "ability_buff" "ability_diff" "attack_buff" "attack_diff" "soak_diff" "frenzy_buff" "frenzy_diff" "blood_pool_capacity")}}
 				<div class="dialog-area" style="width: 520px;">
 					<div class="infobox headline splatFont">{{localize 'wod.dialog.bonus.bonusvalue'}}</div>
 					<div class="centerText" data-area="bonusvalue">

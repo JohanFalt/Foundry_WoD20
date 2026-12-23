@@ -1,3 +1,4 @@
+import { advantageDiceBonus } from "../scripts/advantage-dice-bonus.js";
 import { DiceRoller } from "../scripts/roll-dice.js";
 import { DiceRollContainer } from "../scripts/roll-dice.js";
 
@@ -437,8 +438,9 @@ export class DialogAreteCasting extends FormApplication {
                 action = game.i18n.localize("wod.dialog.aretecasting.castingarete");
             }           
             
+            const arete = this.actor.type === "PC" && this.actor.api?.getAdvantage("arete");
+            const advantageBonus = advantageDiceBonus(this.actor, arete);
             if (this.actor.type === "PC") {
-                const arete = this.actor.api?.getAdvantage("arete");
                 template.push(`${game.i18n.localize("wod.advantages.arete")} (${arete?.system?.roll ?? 0})`);
             }
             else {
@@ -522,8 +524,7 @@ export class DialogAreteCasting extends FormApplication {
             let numDices = 0;
             
             if (this.actor.type === "PC") {
-                const arete = this.actor.api?.getAdvantage("arete");
-                numDices = parseInt(arete?.system?.roll ?? 0) + parseInt(this.object.areteModifier);
+                numDices = parseInt(arete?.system?.roll ?? 0) + parseInt(this.object.areteModifier) + advantageBonus;
             }
             else {
                 numDices = parseInt(this.actor.system.advantages.arete.roll) + parseInt(this.object.areteModifier);
@@ -533,6 +534,7 @@ export class DialogAreteCasting extends FormApplication {
             powerRoll.action = action;
             powerRoll.origin = "magic";
             powerRoll.numDices = numDices;
+            powerRoll.bonus = advantageBonus;
             powerRoll.woundpenalty = 0;
             powerRoll.difficulty = parseInt(this.object.totalDifficulty);           
             powerRoll.speciality = specialityRoll;

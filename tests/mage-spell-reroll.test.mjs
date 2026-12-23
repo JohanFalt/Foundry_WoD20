@@ -249,3 +249,19 @@ test("chat button checks visibility, authorship and ownership again on click and
     await card.button.click();
     assert.equal(env.chatMessages.length, 2);
 });
+
+test("a spell reroll retains the original Arete bonus in its caption and dice", async () => {
+    const {actor, arete, env, cast} = laboratory("PC");
+    arete.system.settings.useroll = true;
+    const bonus = {type: "Bonus", system: {type: "advantage_dice_buff",
+        settingtype: '["","arete"]', isactive: true, value: 2}};
+    actor.items.push(bonus);
+    const source = await cast({areteModifier: 0, useWillpower: false, useSpeciality: false});
+    bonus.system.value = 6;
+    installScriptedRoll(Array(5).fill(5));
+    await rerollSpell(source);
+    assert.deepEqual(env.chatMessages.map(m => m.rolls.length), [5, 5]);
+    const titles = env.renderedTemplates.map(t => t.data.data.title);
+    assert.match(titles[0], /arete \(3\) \+ 2/i);
+    assert.equal(titles[1], titles[0]);
+});

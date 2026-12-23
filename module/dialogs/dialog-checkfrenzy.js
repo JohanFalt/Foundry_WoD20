@@ -1,3 +1,4 @@
+import { advantageDiceBonus } from "../scripts/advantage-dice-bonus.js";
 import BonusHelper from "../scripts/bonus-helpers.js";
 import { DiceRoller } from "../scripts/roll-dice.js";
 import { DiceRollContainer } from "../scripts/roll-dice.js";
@@ -216,13 +217,13 @@ export class DialogCheckFrenzy extends FormApplication {
                 this.object.canRoll = this.object.totalDifficulty > -1 ? true : false;
                 template.push(`${game.i18n.localize("wod.dialog.numbersuccesses")}: ${this.object.numSuccesses}`);
                 const selfcontrol = this.actor.api?.getAdvantage("selfcontrol");
-                numDices = parseInt(selfcontrol?.system?.roll ?? 0) + frenzyBonus + parseInt(this.object.rageBonus);            
+                numDices = parseInt(selfcontrol?.system?.roll ?? 0) + advantageDiceBonus(this.actor, selfcontrol) + frenzyBonus + parseInt(this.object.rageBonus);
             }
             if (this.object.type == CONFIG.worldofdarkness.splat.werewolf) {
                 this.object.canRoll = this._calculateDifficulty(true);
                 template.push(`${game.i18n.localize("wod.dialog.neededsuccesses")}: ${this.object.successesRequired}`);            
                 const rage = this.actor.api?.getAdvantage("rage");
-                numDices = parseInt(rage?.system?.roll ?? 0) + frenzyBonus + parseInt(this.object.rageBonus);     
+                numDices = parseInt(rage?.system?.roll ?? 0) + advantageDiceBonus(this.actor, rage) + frenzyBonus + parseInt(this.object.rageBonus);
                 
                 if(this.object.numSuccesses)  {
                     extrainfo.push(`${game.i18n.localize("wod.dialog.numbersuccesses")}: ${this.object.numSuccesses}`);

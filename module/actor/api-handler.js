@@ -1,3 +1,4 @@
+import { advantageDiceBonus } from "../scripts/advantage-dice-bonus.js";
 import { DiceRoller } from "../scripts/roll-dice.js";
 import { DiceRollContainer } from "../scripts/roll-dice.js";
 import ActionHelper from "../scripts/action-helpers.js";
@@ -290,7 +291,7 @@ export default class PCActorAPI {
             difficulty = this._validateDifficulty(options.difficulty);
         }
         const useWillpower = options.useWillpower ?? false;
-        const bonus = options.bonus ?? 0;
+        const bonus = (options.bonus ?? 0) + advantageDiceBonus(this.actor, advantage);
 
         // Get advantage roll value
         // For PC actors, advantages are stored in both items and system.advantages

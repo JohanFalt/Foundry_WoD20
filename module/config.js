@@ -345,6 +345,7 @@ wod.allSpheresTechnocracy = {
 
 wod.bonus = {
     attribute_buff: "wod.labels.bonus.attributebonus",
+    advantage_dice_buff: "wod.labels.bonus.advantagedicebonus",
     attribute_dice_buff: "wod.labels.bonus.attributedicebonus",
     attribute_diff: "wod.labels.bonus.attributediff",    
     attribute_auto_buff: "wod.labels.bonus.attributesucc",

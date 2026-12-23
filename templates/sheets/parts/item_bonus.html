@@ -18,7 +18,7 @@
                             <span class="floating-label">{{localize "wod.labels.type"}}</span>						
                         </div>
                         <div class="pullLeft infobox floating-label-group">
-                            <input class="sheet-infoValues smallbox" type="text" value="{{localize (bonusSettingLabel bonus.settingtype)}}" />		
+                            <input class="sheet-infoValues smallbox" type="text" value="{{#if (eq bonus.type "advantage_dice_buff")}}{{advantageTargetLabel @root.item.actor bonus.settingtype}}{{else}}{{localize (bonusSettingLabel bonus.settingtype)}}{{/if}}" />
                             <span class="floating-label">{{localize "wod.dialog.bonus.section"}}</span>						
                         </div>
                         <div class="pullLeft infobox floating-label-group">
@@ -110,7 +110,7 @@
                             <input class="sheet-infoValues" type="text" value="{{#if bonus.isactive}}{{localize 'wod.labels.bonus.defaulton'}}{{else}}{{localize 'wod.labels.bonus.defaultoff'}}{{/if}}" readonly />
                             <span class="floating-label">{{localize "wod.labels.bonus.weapondefault"}}</span>
                         {{else}}
-                            <input class="sheet-infoValues" type="text" value="{{localize (bonusSettingLabel bonus.settingtype)}}" readonly />
+                            <input class="sheet-infoValues" type="text" value="{{#if (eq bonus.type "advantage_dice_buff")}}{{advantageTargetLabel @root.item.actor bonus.settingtype}}{{else}}{{localize (bonusSettingLabel bonus.settingtype)}}{{/if}}" readonly />
                             <span class="floating-label">{{localize "wod.dialog.bonus.section"}}</span>
                         {{/if}}
                     </div>
