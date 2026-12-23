@@ -11,14 +11,14 @@ const { rerollSpell, addSpellRerollButton } = await import("../module/ui/spell-r
 
 function laboratory(type, { bonusDice = false, wp = 1 } = {}) {
     const changes = [];
-    const sphere = { id: "forces", value: 4, speciality: "Fire", label: "wod.spheres.forces" };
+    const sphere = { id: "forces", settings: { isvisible: true }, value: 4, speciality: "Fire", label: "wod.spheres.forces" };
     const actor = actorDocument(createPcActor({ type, system: {
         settings: { splat: "mage" }, spheres: { forces: sphere },
         advantages: { arete: { roll: 3 }, willpower: { temporary: wp } }
     } }), update => changes.push(update));
-    const arete = createAdvantage({ id: "arete" });
+    const arete = createAdvantage({ id: "arete", permanent: 4 });
     arete.system.roll = 3;
-    const willpower = createAdvantage({ id: "willpower", temporary: wp });
+    const willpower = createAdvantage({ id: "willpower", permanent: 5, temporary: wp });
     willpower.update = async data => {
         changes.push(data);
         willpower.system.temporary = data["system.temporary"];

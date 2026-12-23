@@ -172,7 +172,7 @@ export class DialogBonus extends FormApplication {
         const wasWeaponLocal = !!this.object.weaponLocal
             && this.object.bonus.settingtype === this.object.weaponLocal.setting;
 
-        if (source === "type" && (value === ADVANTAGE_DICE_BUFF || this.object.bonus.type === ADVANTAGE_DICE_BUFF)) {
+        if (source === "type" && [value, this.object.bonus.type].some(type => type === ADVANTAGE_DICE_BUFF || type === "sphere_buff")) {
             this.object.bonus.settingtype = "";
         }
         this.object.bonus[source] = value;
@@ -276,6 +276,11 @@ export class DialogBonus extends FormApplication {
         // A category target only works with the plain attribute bonus; another attribute type needs one Attribute.
         if (needsSingleAttribute(this.object.bonus.type, this.object.bonus.settingtype)) {
             ui.notifications.warn(game.i18n.localize("wod.labels.bonus.chooseattribute"));
+            return;
+        }
+
+        if (this.object.bonus.type === "sphere_buff" && !Object.hasOwn(CONFIG.worldofdarkness.allSpheres, this.object.bonus.settingtype)) {
+            ui.notifications.warn(game.i18n.localize("wod.labels.bonus.choosesphere"));
             return;
         }
 
