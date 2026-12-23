@@ -1601,6 +1601,7 @@
 				"soakbonushint": "Ce bonus modifie la valeur du nombre de dés obtenus lors des jets d'absorption.",
 				"soakdiffbonus": "Soak difficulty bonus",
 				"soakdiffbonushint": "This bonus changes the difficulty to succeed with soak rolls.",
+				"bloodpoolcapacity": "Capacité de la réserve de sang",
 				"healthbuff": "Bonus points de vie",
 				"healthbuffhint": "Ce bonus s'ajoute aux points de vie perdus du personnage.",
 				"initbonus": "Bonus d'initiative",

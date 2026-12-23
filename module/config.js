@@ -352,6 +352,7 @@ wod.bonus = {
     ability_diff: "wod.labels.bonus.abilitydiff",    
     soak_buff: "wod.labels.bonus.soakbonus",
     soak_diff: "wod.labels.bonus.soakdiffbonus",
+    blood_pool_capacity: "wod.labels.bonus.bloodpoolcapacity",
     health_buff: "wod.labels.bonus.healthbuff",
     initiative_buff: "wod.labels.bonus.initbonus",
     movement_buff: "wod.labels.bonus.movebonus",

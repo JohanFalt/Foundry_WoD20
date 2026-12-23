@@ -1,3 +1,4 @@
+import { poolValues } from "../../scripts/blood-pool.js";
 import base_settings from "./base/item_base_settings.js";
 
 /**
@@ -56,6 +57,12 @@ export default class AdvantageDataModel extends foundry.abstract.TypeDataModel {
         super.prepareDerivedData();
         // These virtues contribute their permanent dots to a pool even without a standalone roll.
         if (this.usesHunterVirtueRating) this.roll = this.permanent;
+        const actor = this.parent?.parent;
+        if (this.id === "bloodpool" && actor?.type === "PC" &&
+            !this.parent._source?.flags?.worldofdarkness?.bloodPool) {
+            const generation = actor.system.bio?.splatfields?.generation;
+            if (generation) Object.assign(this, poolValues(actor, generation, this.max, 0, this.temporary, this.perturn));
+        }
     }
 
     static async initialize() {

@@ -1,3 +1,4 @@
+import { initializePool, writeItems } from "../../scripts/blood-pool.js";
 import { calculateTotals } from "../../scripts/totals.js";
 import { resolveWeaponEra } from "../../scripts/select/era.js";
 
@@ -6,6 +7,18 @@ import { resolveWeaponEra } from "../../scripts/select/era.js";
  * @extends {Item}
  */
 export class WoDItem extends Item {
+
+    static async createDocuments(data = [], options = {}) {
+        return writeItems("create", data, options) ?? super.createDocuments(data, options);
+    }
+
+    static async updateDocuments(data = [], options = {}) {
+        return writeItems("update", data, options) ?? super.updateDocuments(data, options);
+    }
+
+    static async deleteDocuments(ids = [], options = {}) {
+        return writeItems("delete", ids, options) ?? super.deleteDocuments(ids, options);
+    }
 
     /**
    * Augment the basic Item data model with additional dynamic data.
@@ -94,6 +107,7 @@ export class WoDItem extends Item {
 			err.message = `Failed _preCreate Item ${data?.name}: ${err.message}`;
 			console.error(err);
 		}
+        initializePool(this, options);
 	}
 
 	async _onCreate(data, options, userId) {

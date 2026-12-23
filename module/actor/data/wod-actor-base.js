@@ -1,3 +1,4 @@
+import { capacityBonus, poolValues, sheetChanges, writeGeneration } from "../../scripts/blood-pool.js";
 import { calculateTotals } from "../../scripts/totals.js";
 import CombatHelper from "../../scripts/combat-helpers.js";
 import CreateHelper from "../../scripts/create-helpers.js";
@@ -9,6 +10,11 @@ import PCActorAPI from "../api-handler.js";
  * @extends {Actor}
  */
 export class WoDActor extends Actor {
+    async update(data = {}, options = {}) {
+        const changes = sheetChanges(this, data, options);
+        return writeGeneration(this, changes, options) ?? super.update(changes, options);
+    }
+
     /**
      * Get the PC Actor API
      * @returns {PCActorAPI|undefined} The API instance if actor is PC, undefined otherwise
@@ -399,7 +405,7 @@ export class WoDActor extends Actor {
                 }
 
                 if (actorData.system.advantages[key].system.id === "bloodpool") {  
-                    this._applyGenerationToBloodPool(actorData, key, adv, itemList);
+                    this._applyGenerationToBloodPool(actorData, key, adv);
                     
                     continue;
                 }
@@ -1137,30 +1143,15 @@ export class WoDActor extends Actor {
      * The current blood is only lowered when it is above the new max, so raising the
      * max (e.g. 14th generation 8 -> 10) keeps the blood the character already has.
      */
-    _applyGenerationToBloodPool(actorData, key, adv, itemList) {
+    _applyGenerationToBloodPool(actorData, key, adv) {
+        if (adv._source?.flags?.worldofdarkness?.bloodPool) return;
         if (actorData.system.bio.splatfields.generation == undefined) {
             return;
         }
 
-        const generation = actorData.system.bio.splatfields.generation.value - actorData.system.bio.splatfields.generation.mod;
-        const bloodpoolMax = this._calculteMaxBlood(generation);
-        const bloodSpending = this._calculteMaxBloodSpend(generation);
-
-        if ((adv.system.max != bloodpoolMax) || (adv.system.perturn != bloodSpending)) {
-            actorData.system.advantages[key].system.max = bloodpoolMax;
-            actorData.system.advantages[key].system.perturn = bloodSpending;
-
-            if (actorData.system.advantages[key].system.temporary > bloodpoolMax) {
-                actorData.system.advantages[key].system.temporary = bloodpoolMax;
-            }
-
-            itemList.push({
-                _id: adv._id,
-                "system.max": bloodpoolMax,
-                "system.perturn": bloodSpending,
-                "system.temporary": actorData.system.advantages[key].system.temporary
-            });
-        }
+        const s = actorData.system.advantages[key].system;
+        const total = Array.from(actorData.items).reduce((sum, item) => sum + capacityBonus(item), 0);
+        Object.assign(s, poolValues(this, actorData.system.bio.splatfields.generation, s.max, total, s.temporary, s.perturn));
     }
 
     /**

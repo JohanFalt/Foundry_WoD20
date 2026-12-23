@@ -108,7 +108,7 @@ test("PC 14th generation with 8/8 keeps its 8 blood and gets max 10", () => {
 
     assert.equal(actor.system.advantages.bloodpool.system.max, 10);
     assert.equal(actor.system.advantages.bloodpool.system.temporary, 8);
-    assert.deepEqual(updates, [{ _id: "adv-bloodpool", "system.max": 10, "system.perturn": 1, "system.temporary": 8 }]);
+    assert.deepEqual(updates, [], "preparation reads the pool without scheduling a write");
     assert.equal(actor.GetBloodUseLimit(), 8);
 });
 
