@@ -2132,6 +2132,7 @@
 				"castingtype": "Spell type",
 				"witnesses": "Witnesses",
 				"availspheres": "Available spheres",
+				"reselectSpheres": "The selected rank is no longer available for {spheres}. Choose the Spheres for this spell again.",
 				"nospheres": "No selected spheres",
 				"nospelltype": "No spell type selected",
 				"increaseddifficulty": "Due to high difficulty, number of successes required to succeed goes up by",

@@ -2079,6 +2079,7 @@
 				"castingtype": "Zauberart",
 				"witnesses": "Zeugen",
 				"availspheres": "Verfügbare Sphären",
+				"reselectSpheres": "Der gewählte Rang ist für {spheres} nicht mehr verfügbar. Wähle die Sphären für diesen Zauber erneut.",
 				"nospheres": "Keine ausgewählten Sphären",
 				"nospelltype": "Kein Zaubertyp ausgewählt",
 				"increaseddifficulty": "Aufgrund des hohen Schwierigkeitsgrads erhöht sich die Anzahl der erforderlichen Erfolge um",

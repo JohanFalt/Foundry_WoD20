@@ -428,6 +428,27 @@ export class DialogAreteCasting extends FormApplication {
         let extraInfo = [];
         let action = "";
 
+        if (this.actor.type === "PC" && this.actor.system.settings.splat === "mage") {
+            const available = visibleSpheres(this.actor);
+            const invalid = [];
+            for (const [id, selected] of Object.entries(this.object.selectedSpheres)) {
+                const sphere = available.find(item => item.system.id === id);
+                const limit = sphere?.rating ?? 0;
+                if (selected > limit) {
+                    const name = game.i18n.localize(sphere?.system.label || CONFIG.worldofdarkness.allSpheres[id] || id);
+                    invalid.push(`${name} (${selected} > ${limit})`);
+                }
+            }
+            if (invalid.length) {
+                event?.preventDefault();
+                this.object.selectedSpheres = [];
+                ui.notifications.warn(game.i18n.format("wod.dialog.aretecasting.reselectSpheres", {spheres: invalid.join(", ")}));
+                this.object.canCast = false;
+                this.render();
+                return;
+            }
+        }
+
         this.object.canCast = this._calculateDifficulty(true);
 
         if (this.object.canCast) {

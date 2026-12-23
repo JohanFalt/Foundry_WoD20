@@ -2079,6 +2079,7 @@
 				"castingtype": "Tipologia di incantesimo",
 				"witnesses": "Testimoni",
 				"availspheres": "Sfere disponibili",
+				"reselectSpheres": "Il livello scelto per {spheres} non è più disponibile. Seleziona di nuovo le Sfere per questo incantesimo.",
 				"nospheres": "Nessuna Sfera selezionata",
 				"nospelltype": "Nessuna tipologia di incantesimo selezionata",
 				"increaseddifficulty": "A causa dell'alta difficoltà, il numero di successi necessari aumenta di",

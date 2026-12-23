@@ -12,7 +12,9 @@ export function effectiveSphereRating(actor, sphere) {
             }
         }
     }
-    return bonus ? Math.max(0, Math.min(value + bonus, max ?? Infinity)) : value;
+    const arete = actor.api.getAdvantage("arete")?.system?.permanent ?? 0;
+    const willpower = actor.api.getAdvantage("willpower")?.system?.permanent ?? 0;
+    return Math.max(0, Math.min(value + bonus, max ?? Infinity, arete, willpower));
 }
 
 export function visibleSpheres(actor) {

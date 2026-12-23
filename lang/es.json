@@ -2079,6 +2079,7 @@
 				"castingtype": "Tipo de hechizo",
 				"witnesses": "Testigos",
 				"availspheres": "Esferas disponibles",
+				"reselectSpheres": "El nivel elegido para {spheres} ya no está disponible. Vuelve a elegir las Esferas del hechizo.",
 				"nospheres": "Sin Esferas seleccionadas",
 				"nospelltype": "Sin tipo de hechizo seleccionado",
 				"increaseddifficulty": "Debido a la dificultad, el número de éxitos requerido es demasiado alto",

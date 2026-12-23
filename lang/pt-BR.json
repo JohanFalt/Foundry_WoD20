@@ -2079,6 +2079,7 @@
 				"castingtype": "Tipo de Magia",
 				"witnesses": "Testemunhas",
 				"availspheres": "Esferas Disponíveis",
+				"reselectSpheres": "O nível escolhido para {spheres} não está mais disponível. Selecione novamente as Esferas da magia.",
 				"nospheres": "Nenhuma esfera selecionada",
 				"nospelltype": "Nenhum tipo de magia selecionado",
 				"increaseddifficulty": "Por conta da alta dificuldade, o numero de sucessos requeridos ira aumentar por",
