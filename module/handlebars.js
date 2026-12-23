@@ -1,3 +1,4 @@
+import { ADVANTAGE_DICE_BUFF, advantageTargetLabel } from "./scripts/advantage-dice-bonus.js";
 import { virtueLabel } from "./scripts/select/virtue-labels.js";
 import { isMissingTrait, missingTraitLabel } from "./scripts/advantage-traits.js";
 import BonusHelper from "./scripts/bonus-helpers.js";
@@ -646,9 +647,12 @@ export const registerHandlebarsHelpers = function () {
 									<div class="width-valuebox">${game.i18n.localize("wod.labels.modifier")}</div>
 								</div>`;
 				for (const bonus of meaningfulBonuses) {
+					const target = bonus.type === ADVANTAGE_DICE_BUFF
+						? Handlebars.escapeExpression(advantageTargetLabel(actor, bonus.settingtype))
+						: game.i18n.localize(getAbility(actor, game.i18n.localize(getAttributes(bonus.settingtype))));
 					detailshtml += `<div class="item-row-area description-itemlist">
 										<div class="width-namebox tooltipText">${game.i18n.localize(CONFIG.worldofdarkness.bonus[bonus.type])}</div>
-										<div class="width-namebox tooltipText">${game.i18n.localize(getAbility(actor, game.i18n.localize(getAttributes(bonus.settingtype))))}</div>
+										<div class="width-namebox tooltipText">${target}</div>
 										<div class="width-valuebox tooltipText">${displayBonusValue(bonus)}</div>
 									</div>`;
 				}
@@ -1180,6 +1184,7 @@ export const registerHandlebarsHelpers = function () {
 	 * @param settingtype - the settingtype stored on the bonus
 	 * @return {String}
 	 */
+	Handlebars.registerHelper("advantageTargetLabel", advantageTargetLabel);
 	Handlebars.registerHelper("bonusSettingLabel", function (settingtype) {
 		return CONFIG.worldofdarkness.attributeCategoryBonus?.[settingtype]?.label ?? settingtype;
 	});

@@ -1,3 +1,4 @@
+import { ADVANTAGE_DICE_BUFF, advantageTargetOptions } from "../scripts/advantage-dice-bonus.js";
 import SelectHelper from "../scripts/select-helpers.js"
 import { needsSingleAttribute } from "../scripts/attribute-category.js";
 import { normalizeMovementInput, parseMovementInput } from "../scripts/movement-input.js";
@@ -58,6 +59,9 @@ export class DialogBonus extends FormApplication {
         }
 
         data.listData = SelectHelper.SetupItem(this.object.item);
+        if (this.object.bonus.type === ADVANTAGE_DICE_BUFF) {
+            data.advantageTargets = await advantageTargetOptions(this.actor ?? this.object.item.actor, this.object.bonus.settingtype);
+        }
 
         // A weapon's own entries offer only attack bonuses (see BonusHelper.EditBonus).
         // Older entries keep the full list, as in 7.4.0.
@@ -168,6 +172,9 @@ export class DialogBonus extends FormApplication {
         const wasWeaponLocal = !!this.object.weaponLocal
             && this.object.bonus.settingtype === this.object.weaponLocal.setting;
 
+        if (source === "type" && (value === ADVANTAGE_DICE_BUFF || this.object.bonus.type === ADVANTAGE_DICE_BUFF)) {
+            this.object.bonus.settingtype = "";
+        }
         this.object.bonus[source] = value;
 
         if (source == "type") {
@@ -270,6 +277,14 @@ export class DialogBonus extends FormApplication {
         if (needsSingleAttribute(this.object.bonus.type, this.object.bonus.settingtype)) {
             ui.notifications.warn(game.i18n.localize("wod.labels.bonus.chooseattribute"));
             return;
+        }
+
+        if (this.object.bonus.type === ADVANTAGE_DICE_BUFF) {
+            const choices = await advantageTargetOptions(this.actor ?? this.object.item.actor, this.object.bonus.settingtype);
+            if (!choices.some(option => option.value === this.object.bonus.settingtype)) {
+                ui.notifications.warn(game.i18n.localize("wod.labels.bonus.chooseadvantage"));
+                return;
+            }
         }
 
         const bonuslist = foundry.utils.duplicate(this.object.item.system.bonuslist);

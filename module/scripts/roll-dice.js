@@ -622,7 +622,7 @@ export async function DiceRoller(diceRoll, { recordSpell = false, spellMessage =
             version: 1, actorUuid: actor.uuid, action: diceRoll.action,
             numDices: Math.max(0, diceRoll.numDices), difficulty: numericDifficulty,
             speciality: Boolean(diceRoll.speciality), specialityText, usewillpower: Boolean(usewillpower),
-            bonusSuccesses, canBotch, dicetext: diceRoll.dicetext, extraInfo: diceRoll.extraInfo,
+            bonus: diceRoll.bonus, bonusSuccesses, canBotch, dicetext: diceRoll.dicetext, extraInfo: diceRoll.extraInfo,
             rules: {
                 willpowerBonusDice: rules.willpowerBonusDice,
                 usespecialityAddSuccess: rules.usespecialityAddSuccess,

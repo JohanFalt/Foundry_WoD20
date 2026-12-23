@@ -1215,6 +1215,10 @@ export default class SelectHelper {
             ];
         }             
 
+        if (listData.BonusLista && (!data.actor || data.actor.type === "PC")) {
+            listData.BonusLista.push({value: "advantage_dice_buff", label: game.i18n.localize("wod.labels.bonus.advantagedicebonus"), group: game.i18n.localize("wod.advantages.advantages")});
+        }
+
         // ******** VALUES 1-5, 1-9, and so on
         listData.Levelnegative3Value = [
             {

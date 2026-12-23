@@ -1577,6 +1577,7 @@ export const prepareEffectContext = async function (context, actor) {
 	bonuslist = BonusHelper.GetAllAttributeBonus(actor, bonuslist, "attribute_diff");
 	bonuslist = BonusHelper.GetAllAttributeBonus(actor, bonuslist, "attribute_buff");
 	bonuslist = BonusHelper.GetAllAttributeBonus(actor, bonuslist, "attribute_dice_buff");
+	bonuslist = BonusHelper.GetAllAttributeBonus(actor, bonuslist, "advantage_dice_buff");
 	bonuslist = BonusHelper.GetAllAttributeBonus(actor, bonuslist, "attribute_auto_buff");
 	bonuslist = BonusHelper.GetAllAttributeBonus(actor, bonuslist, "attribute_fixed_value");
 	bonuslist = BonusHelper.GetAllAttributeBonus(actor, bonuslist, "ability_buff");

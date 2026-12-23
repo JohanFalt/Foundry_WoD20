@@ -23,6 +23,7 @@ export async function rerollSpell(message) {
     roll.origin = "magic";
     roll.action = snapshot.action;
     roll.numDices = snapshot.numDices;
+    roll.bonus = Number.isFinite(snapshot.bonus) ? snapshot.bonus : 0;
     roll.difficulty = snapshot.difficulty;
     roll.speciality = snapshot.speciality;
     roll.specialityText = snapshot.specialityText;

@@ -1,3 +1,4 @@
+import { advantageDiceBonus } from "../scripts/advantage-dice-bonus.js";
 import { DiceRoller } from "../scripts/roll-dice.js";
 import { DiceRollContainer } from "../scripts/roll-dice.js";
 import CombatHelper from "../scripts/combat-helpers.js";
@@ -216,7 +217,7 @@ export class DialogGeneralRoll extends FormApplication {
                                 data.object.attributeName = game.i18n.localize(advantage.label);
                             }
 
-                            data.object.attributeValue = parseInt(advantage.roll);
+                            data.object.attributeValue = parseInt(advantage.roll) + advantageDiceBonus(this.actor, advantageItem);
                             data.object.name = data.object.attributeName;
                         }
                         else {
@@ -267,7 +268,7 @@ export class DialogGeneralRoll extends FormApplication {
                                 data.object.attributeName = game.i18n.localize(advantage.label);
                             }
                             
-                            data.object.attributeValue = parseInt(advantage.roll);
+                            data.object.attributeValue = parseInt(advantage.roll) + advantageDiceBonus(this.actor, advantageItem);
                             data.object.name = data.object.attributeName;
                         }
                         else {

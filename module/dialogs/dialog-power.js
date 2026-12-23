@@ -1,3 +1,4 @@
+import { advantageDiceBonus } from "../scripts/advantage-dice-bonus.js";
 import { DiceRoller } from "../scripts/roll-dice.js";
 import { DiceRollContainer } from "../scripts/roll-dice.js";
 
@@ -339,9 +340,11 @@ export class DialogPower extends FormApplication {
             }
         }
 
+        const usedAdvantages = [];
         // Handle dice1 (attribute/primary dice)
         if ((this.actor.type == "PC") && (data.object.dice1 == "path")) {
             await this._handleDice1PathPC(data);
+            usedAdvantages.push(this.actor.items.get?.(this.actor.system.advantages.path?._id));
         }
         else if ((this.actor.type != "PC") && (data.object.dice1 == "path")) {
             this._handleDice1PathLegacy(data);
@@ -364,6 +367,7 @@ export class DialogPower extends FormApplication {
                 const advantage = this.actor.api.getAdvantage(data.object.dice1);
                 const isRenown = this._applyPCRenown(data, "attribute", advantage);
                 if (!isRenown && advantage && advantage.system?.roll != undefined) {
+                    usedAdvantages.push(advantage);
                     this._handleDice1AdvantagePC(data, attributeSpeciality);
                 }
             }
@@ -385,6 +389,7 @@ export class DialogPower extends FormApplication {
         if (data.object.dice2 != "") {
             if (data.object.dice2 == "path") {
                 this._handleDice2Path(data);
+                if (this.actor.type === "PC") usedAdvantages.push(this.actor.items.get?.(this.actor.system.advantages.path?._id));
             }
             else if (data.object.dice2 == "custom") {
                 await this._handleDice2Custom(data, abilitySpeciality);
@@ -404,6 +409,7 @@ export class DialogPower extends FormApplication {
                     const advantage = this.actor.api.getAdvantage(data.object.dice2);
                     const isRenown = this._applyPCRenown(data, "ability", advantage);
                     if (!isRenown && advantage && advantage.system?.roll != undefined) {
+                        usedAdvantages.push(advantage);
                         this._handleDice2AdvantagePC(data, abilitySpeciality);
                     }
                 }
@@ -427,6 +433,7 @@ export class DialogPower extends FormApplication {
         data.object.specialityText = this._combineSpecialityText(data, attributeSpeciality.value, abilitySpeciality.value);
         this._handleNightmareDice(data);
         await this._applyAbilityBuffs(data);
+        data.object.advantageBonus = advantageDiceBonus(this.actor, ...usedAdvantages);
 
         return data;
     }
@@ -1190,7 +1197,8 @@ export class DialogPower extends FormApplication {
             }            
         }
 
-        const numDices = parseInt(this.object.attributeValue) + parseInt(this.object.abilityValue) + parseInt(this.object.bonus);
+        const bonus = parseInt(this.object.bonus) + (this.object.advantageBonus || 0);
+        const numDices = parseInt(this.object.attributeValue) + parseInt(this.object.abilityValue) + bonus;
         let specialityText = "";
         this.object.close = true;
 
@@ -1221,7 +1229,7 @@ export class DialogPower extends FormApplication {
         }
         powerRoll.powerType = this.object.type;
         powerRoll.numDices = numDices;
-        powerRoll.bonus = parseInt(this.object.bonus);
+        powerRoll.bonus = bonus;
         powerRoll.numSpecialDices = numSpecialDices;
         powerRoll.specialDiceText = specialDiceText;
         powerRoll.woundpenalty = parseInt(woundPenaltyVal);
@@ -1229,7 +1237,6 @@ export class DialogPower extends FormApplication {
         powerRoll.speciality = this.object.useSpeciality;
         powerRoll.specialityText = specialityText;
         powerRoll.dicetext = template;
-        powerRoll.bonus = parseInt(this.object.bonus);
         powerRoll.extraInfo = extraInfo;
         powerRoll.systemText = this.object.system;
         powerRoll.usewillpower = this.object.useWillpower;
