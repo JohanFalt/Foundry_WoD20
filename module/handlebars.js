@@ -796,6 +796,7 @@ export const registerHandlebarsHelpers = function () {
 		bonuslist = BonusHelper.GetAllAttributeBonus(actor, bonuslist, "soak_buff");
 		bonuslist = BonusHelper.GetAllAttributeBonus(actor, bonuslist, "soak_diff");
 		bonuslist = BonusHelper.GetAllAttributeBonus(actor, bonuslist, "health_buff");
+		if (actor.type === "PC") bonuslist = BonusHelper.GetAllAttributeBonus(actor, bonuslist, "blood_pool_capacity");
 		bonuslist = BonusHelper.GetAllAttributeBonus(actor, bonuslist, "initiative_buff");
 		bonuslist = BonusHelper.GetAllAttributeBonus(actor, bonuslist, "movement_buff");
 		bonuslist = BonusHelper.GetAllAttributeBonus(actor, bonuslist, "attack_buff");

@@ -1603,6 +1603,7 @@
 				"soakbonushint": "Este modificador cambia la cantidad de dados de la reserva para cualquiera tirada de absorción.",
 				"soakdiffbonus": "Modif. a la dificultad de absorción",
 				"soakdiffbonushint": "Este modificador cambia la dificultad para tener éxito con las tiradas de absorción.",
+				"bloodpoolcapacity": "Capacidad de la reserva de sangre",
 				"healthbuff": "Niveles de Salud adicionales",
 				"healthbuffhint": "Este modificador añade tantos niveles de Salud Magullado como puntuación tenga el personaje.",
 				"initbonus": "Bonus de iniciativa",

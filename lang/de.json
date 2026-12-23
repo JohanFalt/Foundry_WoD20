@@ -1603,6 +1603,7 @@
 				"soakbonushint": "Dieser Bonus verändert den Wert der gewürfelten Augenzahl, wenn du einen Absorbations-Wurf machst.",
 				"soakdiffbonus": "Schwierigkeitsbonus für das Absorbieren",
 				"soakdiffbonushint": "Dieser Bonus verändert die Schwierigkeit, mit Absorbationsswürfen erfolgreich zu sein.",
+				"bloodpoolcapacity": "Kapazität des Blutvorrats",
 				"healthbuff": "Lebenspunktebonus",
 				"healthbuffhint": "Dieser Bonus addiert die Anzahl der zerstörten Gesundheitsstufen, die der Charakter hat.",
 				"initbonus": "Initiativebonus",

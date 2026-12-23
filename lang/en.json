@@ -1658,6 +1658,7 @@
 				"soakbonushint": "This bonus changes the value of the number dice rolled when making any soak rolls.",
 				"soakdiffbonus": "Soak difficulty bonus",
 				"soakdiffbonushint": "This bonus changes the difficulty to succeed with soak rolls.",
+				"bloodpoolcapacity": "Blood Pool capacity",
 				"healthbuff": "Health level bonus",
 				"healthbuffhint": "This bonus adds the number of bruised health levels the character has.",
 				"initbonus": "Initiative bonus",

@@ -1603,6 +1603,7 @@
 				"soakbonushint": "Este bônus altera o valor do número de dados rolados ao fazer qualquer rolagem de absorção.",
 				"soakdiffbonus": "Bônus de Dificuldade de Absorção",
 				"soakdiffbonushint": "Este bônus altera a dificuldade para obter sucesso em jogadas de absorção.",
+				"bloodpoolcapacity": "Capacidade da reserva de sangue",
 				"healthbuff": "Bônus de nível de Vitalidade",
 				"healthbuffhint": "Este bônus adiciona o número de níveis de saúde machucados que o personagem tem.",
 				"initbonus": "Bônus de Iniciativa",

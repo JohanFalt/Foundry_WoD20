@@ -1213,6 +1213,13 @@ export default class SelectHelper {
                     group: game.i18n.localize("wod.labels.other")
                 }
             ];
+            if (!data.actor || data.actor.type === "PC") {
+                listData.BonusLista.push({
+                    value: "blood_pool_capacity",
+                    label: game.i18n.localize("wod.labels.bonus.bloodpoolcapacity"),
+                    group: game.i18n.localize("wod.labels.other")
+                });
+            }
         }             
 
         if (listData.BonusLista && (!data.actor || data.actor.type === "PC")) {
