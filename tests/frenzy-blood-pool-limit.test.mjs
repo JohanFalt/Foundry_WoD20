@@ -4,7 +4,7 @@ import { installFoundryEnv } from "./helpers/foundry-env.mjs";
 import { installScriptedRoll } from "./helpers/scripted-roll.mjs";
 import { actorDocument, createPcActor, createAdvantage, createBonus } from "./helpers/fake-actor.mjs";
 
-const env = installFoundryEnv();
+const env = installFoundryEnv({ config: { usehandleOnes: true } });
 
 const { DialogCheckFrenzy, VampireFrenzy, WerewolfFrenzy } = await import("../module/dialogs/dialog-checkfrenzy.js");
 
@@ -19,16 +19,11 @@ async function rollFrenzy(actor, frenzy, { dialogBonus = 0 } = {}) {
     const scripted = installScriptedRoll(FACES);
     const before = env.renderedTemplates.length;
 
-    const dialog = {
-        actor,
-        object: frenzy,
-        close() {},
-        render() {},
-        _calculateDifficulty() { return true; }
-    };
-    Object.setPrototypeOf(dialog, DialogCheckFrenzy.prototype);
+    const dialog = new DialogCheckFrenzy(actor, frenzy);
+    dialog.close = () => {};
+    dialog._calculateDifficulty = () => true;
 
-    await DialogCheckFrenzy.prototype._checkFrenzy.call(dialog, { preventDefault() {} });
+    await dialog._checkFrenzy({ preventDefault() {} });
 
     return { dice: scripted.rolls.length, chat: env.renderedTemplates.slice(before) };
 }
@@ -141,4 +136,76 @@ test("werewolf Rage frenzy is not limited by blood", async () => {
 
     const { dice } = await rollFrenzy(actor, new WerewolfFrenzy(actor, { type: "Werewolf" }));
     assert.equal(dice, 6);
+});
+
+const rollEvent = { preventDefault() {} };
+
+test("PC vampire rolls again after one success and resists at five cumulative successes", async () => {
+    const actor = pcVampire({ blood: 10 });
+    const frenzy = vampireFrenzy();
+    const dialog = new DialogCheckFrenzy(actor, frenzy);
+    let closed = 0;
+    dialog.close = () => { closed += 1; };
+
+    installScriptedRoll([10, 1, 9, 2, 8, 7, 2, 2, 6, 6, 2, 2]);
+    await dialog._checkFrenzy(rollEvent);
+    assert.equal(frenzy.numSuccesses, 1);
+    assert.equal(closed, 0);
+    assert.equal(frenzy.turnsResisted, 1);
+
+    await dialog._checkFrenzy(rollEvent);
+    assert.equal(frenzy.numSuccesses, 3);
+    assert.equal(frenzy.turnsResisted, 2);
+    assert.equal(closed, 0);
+
+    await dialog._checkFrenzy(rollEvent);
+    assert.equal(frenzy.numSuccesses, 5);
+    assert.equal(closed, 1);
+    assert.equal(actor.system.conditions.isfrenzy, false);
+});
+
+for (const [result, faces] of [["fail", [2, 2, 2, 2]], ["botch", [1, 2, 2, 2]]]) {
+    test(`legacy vampire enters frenzy after a ${result} despite previous successes`, async () => {
+        const actor = legacyVampire({ blood: 10 });
+        const frenzy = vampireFrenzy();
+        const dialog = new DialogCheckFrenzy(actor, frenzy);
+        dialog.close = () => {};
+
+        installScriptedRoll([6, 6, 2, 2, ...faces]);
+        await dialog._checkFrenzy(rollEvent);
+        assert.equal(frenzy.close, false);
+
+        await dialog._checkFrenzy(rollEvent);
+        assert.equal(frenzy.close, true);
+        assert.equal(actor.system.conditions.isfrenzy, true);
+        const chat = env.renderedTemplates.at(-1);
+        assert.equal(chat.data.data.multipleresult[0].rollResult, result);
+    });
+}
+
+test("the next frenzy roll uses current blood and applies the difficulty bonus once", async () => {
+    const bonus = createBonus({ type: "frenzy_diff", value: 1 });
+    const actor = pcVampire({ blood: 10, items: [bonus] });
+    const dialog = new DialogCheckFrenzy(actor, vampireFrenzy());
+    dialog.close = () => {};
+
+    const rolls = installScriptedRoll([7, 7, 7, 2, 7, 7]);
+    await dialog._checkFrenzy(rollEvent);
+    assert.equal(dialog.object.numSuccesses, 3);
+
+    actor.api.getAdvantage("bloodpool").system.temporary = 2;
+    await dialog._checkFrenzy(rollEvent);
+    assert.equal(dialog.object.numSuccesses, 5);
+    assert.equal(rolls.rolls.length, 6);
+});
+
+test("a second click while a frenzy roll is pending does not roll again", async () => {
+    const dialog = new DialogCheckFrenzy(pcVampire({ blood: 10 }), vampireFrenzy());
+    const rolls = installScriptedRoll([6, 2, 2, 2]);
+
+    await Promise.all([dialog._checkFrenzy(rollEvent), dialog._checkFrenzy(rollEvent)]);
+
+    assert.equal(rolls.rolls.length, 4);
+    assert.equal(dialog.object.numSuccesses, 1);
+    assert.equal(dialog.object.close, false);
 });
