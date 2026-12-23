@@ -164,6 +164,22 @@ test("PC vampire rolls again after one success and resists at five cumulative su
     assert.equal(actor.system.conditions.isfrenzy, false);
 });
 
+test("partial resistance clears an existing Vampire Frenzy condition and keeps the dialog open", async () => {
+    const actor = pcVampire({ selfcontrol: 5, blood: 9 });
+    await actor.update({ "system.conditions.isfrenzy": true });
+    const frenzy = vampireFrenzy();
+    const dialog = new DialogCheckFrenzy(actor, frenzy);
+    dialog.close = () => assert.fail("partial resistance closed the dialog");
+
+    installScriptedRoll([9, 8, 2, 2, 2]);
+    await dialog._checkFrenzy(rollEvent);
+
+    assert.equal(frenzy.numSuccesses, 2);
+    assert.equal(frenzy.turnsResisted, 2);
+    assert.equal(frenzy.close, false);
+    assert.equal(actor.system.conditions.isfrenzy, false);
+});
+
 for (const [result, faces] of [["fail", [2, 2, 2, 2]], ["botch", [1, 2, 2, 2]]]) {
     test(`legacy vampire enters frenzy after a ${result} despite previous successes`, async () => {
         const actor = legacyVampire({ blood: 10 });

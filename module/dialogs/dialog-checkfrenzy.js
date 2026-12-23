@@ -308,13 +308,12 @@ export class DialogCheckFrenzy extends FormApplication {
             if (this.object.type == CONFIG.worldofdarkness.splat.vampire) {
                 // V20 p. 298: partial successes buy turns. Five in total end the check.
                 const failed = rollSuccesses <= 0;
+                await this._setFrenzyCondition(failed);
                 if (!failed && this.object.numSuccesses < this.object.successesRequired) {
                     this.object.turnsResisted = rollSuccesses;
                     this.render();
                     return;
                 }
-
-                await this._setFrenzyCondition(failed);
                 this.object.close = true;
                 this.close();
             }
