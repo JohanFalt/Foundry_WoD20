@@ -1,5 +1,9 @@
 // The revision receipt lives on the pool, so it travels with the pool on export.
-// Keep past receipts: deleting one would allow a delayed batch to reuse its ID.
+// Every write deletes the current token and creates the next one under a random ID. A delayed batch
+// then asks to delete a token which no longer exists, and the server refuses the whole batch.
+// The first write has no token to delete, so it creates a lock instead. Never delete the lock: it
+// stops a delayed first batch, and every batch of the earlier BloodRev protocol, for which
+// "revision" stays frozen while "serial" counts.
 const scope = "worldofdarkness";
 const key = "bloodPool";
 const bonusType = "blood_pool_capacity";
@@ -43,7 +47,9 @@ const generationOf = actor => actor.system.bio?.splatfields?.generation;
 const poolOf = actor => actor?.type === "PC" && actor.items.find(isPool);
 const totalBonus = actor => actor.items.reduce((sum, item) => sum + capacityBonus(item), 0);
 const stateOf = pool => pool._source.flags?.[scope]?.[key] ?? {};
-const receiptId = revision => "BloodRev" + revision.toString(36).padStart(8, "0");
+const serialOf = state => state.serial ?? state.revision ?? 0;
+const lockId = state => "BloodRev" + ((state.revision ?? 0) + 1).toString(36).padStart(8, "0");
+const tokenOf = pool => Array.from(pool.effects.values()).find(effect => effect.getFlag(scope, "bloodToken"));
 
 function confirmsOperation(operation, result) {
     const ids = operation.ids ?? (operation.updates ?? operation.data).map(document => document._id);
@@ -69,37 +75,45 @@ async function transact(actor, pool, inputs, plan, options) {
     for (let attempt = 0; attempt < 8; attempt++) {
         const state = stateOf(pool);
         if (inputs.some(lane => state.inputs?.[lane] !== initialInputs[lane])) return [];
-        const revision = (state.revision ?? 0) + 1;
-        const id = receiptId(revision);
+        const serial = serialOf(state) + 1;
+        const token = tokenOf(pool);
+        const id = foundry.utils.randomID();
         const {operations, update, resultIds, resultType} = plan(state);
-        update[`${flagPath}.revision`] = revision;
-        for (const lane of inputs) update[`${flagPath}.inputs.${lane}`] = revision;
+        update[`${flagPath}.serial`] = serial;
+        for (const lane of inputs) update[`${flagPath}.inputs.${lane}`] = serial;
         operations.push({action:"update", documentName:"Item", parent:actor, updates:[update]});
-        operations.push({action:"create", documentName:"ActiveEffect", parent:pool, keepId:true,
-            data:[{_id:id, name:"Blood Pool revision " + revision, disabled:true, transfer:false,
-                flags:{[scope]:{bloodReceipt:nonce}}}]});
+        const marker = (_id, name, flags) => ({_id, name, disabled:true, transfer:false, flags:{[scope]:flags}});
+        if (token) operations.unshift({action:"delete", documentName:"ActiveEffect", parent:pool, ids:[token.id]});
+        operations.push({action:"create", documentName:"ActiveEffect", parent:pool, keepId:true, data:[
+            ...(token ? [] : [marker(lockId(state), "Blood Pool lock", {bloodLock:true})]),
+            marker(id, "Blood Pool revision " + serial, {bloodToken:nonce})
+        ]});
+        // Another client's write has replaced the token this attempt was built on.
+        const superseded = () => {
+            const current = tokenOf(pool);
+            return !!current && current.id !== token?.id && current.id !== id;
+        };
         let results;
         try {
             results = await foundry.documents.modifyBatch(operations.map(op => ({...options, ...op, bloodPoolOperation:true})));
         } catch (error) {
-            if (!pool.effects.has(id)) throw error;
+            if (!superseded()) throw error;
         }
+        // A refused batch can report proposed documents beside the failed operation, our own token
+        // included. Only a batch with every operation confirmed was saved.
         const receipt = results?.[operations.length - 1];
         if (Array.isArray(receipt) && receipt.some(doc => doc?.id === id && doc.documentName === "ActiveEffect" &&
-            doc.parent?.uuid === pool.uuid && doc.getFlag(scope, "bloodReceipt") === nonce)) {
-            // A refused batch can report proposed documents beside the failed operation.
-            if (!operations.every((operation, index) => confirmsOperation(operation, results[index]))) {
-                throw new Error("Blood Pool update was not fully confirmed. Reopen the sheet and try again.");
-            }
+            doc.parent?.uuid === pool.uuid && doc.getFlag(scope, "bloodToken") === nonce) &&
+            operations.every((operation, index) => confirmsOperation(operation, results[index]))) {
             const confirmed = results.flat().filter(doc => doc?.documentName === resultType);
             return resultIds.map(id => confirmed.find(doc => doc.id === id)).filter(Boolean);
         }
         // Remote batch notifications can finish applying after our response.
-        for (let i = 0; i < 100 && !pool.effects.has(id); i++) {
+        for (let i = 0; i < 100 && !superseded(); i++) {
             await new Promise(resolve => setTimeout(resolve, 25));
         }
-        if (!pool.effects.has(id) || (stateOf(pool).revision ?? 0) < revision) {
-            throw new Error("Blood Pool update was not confirmed. Reopen the sheet and try again.");
+        if (!superseded()) {
+            throw new Error("Blood Pool update was not fully confirmed. Reopen the sheet and try again.");
         }
     }
     throw new Error("Blood Pool kept changing. Try again.");
@@ -192,7 +206,7 @@ export function sheetChanges(actor, data, options) {
     const pool = poolOf(actor);
     if (!pool) return data;
     const stored = data.items.find(item => item._id === pool.id);
-    if (stored && stored.flags?.[scope]?.[key]?.revision !== stateOf(pool).revision) {
+    if (stored && serialOf(stored.flags?.[scope]?.[key] ?? {}) !== serialOf(stateOf(pool))) {
         throw new Error("Blood Pool changed while the sheet was saving. Try the action again.");
     }
     const items = data.items.flatMap(source => {
