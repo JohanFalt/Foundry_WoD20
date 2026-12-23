@@ -27,16 +27,16 @@
                     {{/each}}
                     <!-- PC Actor -->
                     {{#each spheres as |sphere key|}}
-                        <div class="attribute-rowheight {{#if (eq sphere.value 0)}}hide{{/if}}">
+                        <div class="attribute-rowheight {{#if (eq sphere.rating 0)}}hide{{/if}}">
                             <label for="{{key}}" class="pullLeft spheres-headlineWidth headlineNormal">{{localize sphere.system.label}}</label>
                             <div class="resource-value pullLeft" id="{{key}}" data-name="{{sphere.system.id}}">
-                                {{#numLoop sphere.system.value}}
+                                {{#numLoop sphere.rating}}
                                 
                                     <span class="resource-value-step" data-type="{{../config.sheettype.mage}}" data-index="{{this}}"></span>
                                 
                                 {{/numLoop}}
                             </div>
-                            {{#if (gte sphere.system.value 4)}}
+                            {{#if (gte sphere.rating 4)}}
 							    <div class="pullRight speciality-attribute-icon">
 									<i class="fa-solid fa-circle-exclamation {{#if (eq sphere.system.speciality '')}}item-warning{{else}}item-notice{{/if}}" title="{{sphere.system.speciality}}"></i>
 								</div>

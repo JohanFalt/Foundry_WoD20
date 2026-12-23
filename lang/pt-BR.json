@@ -1587,6 +1587,8 @@
 				"allmental": "Todos os Mentais",
 				"chooseattribute": "Escolha um Atributo: este tipo de bônus precisa de um único Atributo, não de uma categoria.",
 				"attributebonushint": "Este bônus adiciona/subtrai um valor ao atributo selecionado, alterando o valor total pelo valor selecionado. Pode ir além da classificação máxima do atributo.",
+				"choosesphere": "Escolha uma Esfera",
+				"spherebonus": "Bônus no nível da Esfera",
 				"advantagedicebonus": "Bônus de dados de Vantagem",
 				"chooseadvantage": "Escolha uma Vantagem que permita uma rolagem.",
 				"attributedicebonus": "Bônus de dado de Atributo",

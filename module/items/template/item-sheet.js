@@ -353,7 +353,7 @@ export default class WoDItemSheet extends foundry.appv1.sheets.ItemSheet {
 			const type = formData["system.type"] ?? this.item.system.type;
 			const settingtype = formData["system.settingtype"] ?? this.item.system.settingtype;
 
-			if (type === ADVANTAGE_DICE_BUFF && this.item.system.type !== type) {
+			if ([ADVANTAGE_DICE_BUFF, "sphere_buff"].includes(type) && this.item.system.type !== type) {
                 formData["system.settingtype"] = "";
             } else if (type === ADVANTAGE_DICE_BUFF && "system.settingtype" in formData) {
                 const choices = await advantageTargetOptions(this.item.actor, this.item.system.settingtype);
@@ -361,7 +361,10 @@ export default class WoDItemSheet extends foundry.appv1.sheets.ItemSheet {
                     ui.notifications.warn(game.i18n.localize("wod.labels.bonus.chooseadvantage"));
                     return;
                 }
-            } else if (this.item.system.type === ADVANTAGE_DICE_BUFF && type !== this.item.system.type) {
+            } else if (type === "sphere_buff" && "system.settingtype" in formData && !Object.hasOwn(CONFIG.worldofdarkness.allSpheres, settingtype)) {
+                ui.notifications.warn(game.i18n.localize("wod.labels.bonus.choosesphere"));
+                return;
+            } else if ([ADVANTAGE_DICE_BUFF, "sphere_buff"].includes(this.item.system.type) && type !== this.item.system.type) {
                 formData["system.settingtype"] = "";
             } else if (needsSingleAttribute(type, settingtype)) {
 				formData["system.settingtype"] = "";

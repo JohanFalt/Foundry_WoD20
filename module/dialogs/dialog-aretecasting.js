@@ -1,3 +1,4 @@
+import { visibleSpheres, effectiveSphereRating } from "../scripts/sphere-rating.js";
 import { advantageDiceBonus } from "../scripts/advantage-dice-bonus.js";
 import { DiceRoller } from "../scripts/roll-dice.js";
 import { DiceRollContainer } from "../scripts/roll-dice.js";
@@ -213,8 +214,7 @@ export class DialogAreteCasting extends FormApplication {
         data.actorData = this.actor.system;          // used in the dialog html
 
         if (this.actor.type === "PC") {
-             data.spheres = this.actor.items.filter(item => item.type === "Sphere" && item.system.settings.isvisible);
-             data.spheres = data.spheres.sort((a, b) => Number(a.system.settings.order) - Number(b.system.settings.order));
+            data.spheres = visibleSpheres(this.actor);
         }
 
         return data;
@@ -501,7 +501,7 @@ export class DialogAreteCasting extends FormApplication {
                     if (this.actor.type === "PC") {
                         const spheres = this.actor.items.find(item => item.type === "Sphere" && item.system.id === sphere);
 
-                        if (spheres.system.value >= parseInt(CONFIG.worldofdarkness.specialityLevel) && this.object.useSpeciality) {
+                        if (this.object.useSpeciality && effectiveSphereRating(this.actor, spheres) >= parseInt(CONFIG.worldofdarkness.specialityLevel)) {
                             specialityRoll = true;
                             specialityText = specialityText != "" ? specialityText + ", " + spheres.system.speciality : spheres.system.speciality;
                         }

@@ -1642,6 +1642,8 @@
 				"allmental": "All Mental",
 				"chooseattribute": "Choose an Attribute: this bonus type needs a single Attribute, not a category.",
 				"attributebonushint": "This bonus adds/subtracts a value to the selected attribute itself altering the total value by the selected amount. Can go beyond the max rating of the attribute.",
+				"choosesphere": "Choose a Sphere",
+				"spherebonus": "Sphere rating bonus",
 				"advantagedicebonus": "Advantage dice bonus",
 				"chooseadvantage": "Choose a rollable Advantage.",
 				"attributedicebonus": "Attribute dice bonus",
