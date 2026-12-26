@@ -18,16 +18,23 @@
         <div class="dialog-area">
             <div class="headline splatFont">{{localize "wod.dialog.checkfrenzy.fenzybonus"}}</div>
             <div class="dialog-valueBox">
-                <input class="editable" type="text" id="rageMod" name="rageMod" value="0" autofocus />
+                <input class="editable" type="text" id="rageMod" name="rageMod" value="{{object.rageBonus}}" autofocus />
             </div>
         </div>
 
         <div class="dialog-area">
             <div class="headline splatFont">{{localize "wod.dialog.successesrolled"}}</div>
             <div class="dialog-valueBox">
-                <input type="text" value="{{object.numSuccesses}}" />
+                <input type="text" value="{{object.numSuccesses}} / {{object.successesRequired}}" readonly />
             </div>
         </div>
+
+        {{#if object.turnsResisted}}
+            <div class="dialog-area">
+                <div class="headline splatFont">{{localize "wod.dialog.checkfrenzy.turnsresisted"}}</div>
+                <div class="dialog-valueBox">{{object.turnsResisted}}</div>
+            </div>
+        {{/if}}
 
     {{/if}}
 

@@ -54,7 +54,9 @@ export class VampireFrenzy {
         this.rageBonus = 0;
         this.totalDifficulty = 6;   
         this.type = data.type.toLowerCase();
+        this.successesRequired = 5;
         this.numSuccesses = 0;
+        this.turnsResisted = 0;
         this.hasRolled = false;
         this.sheettype = "vampireDialog";
     }
@@ -127,6 +129,7 @@ export class DialogCheckFrenzy extends FormApplication {
             this.object.canRoll = this._calculateDifficulty(false);
         }
         else if (this.object.type == CONFIG.worldofdarkness.splat.vampire) {
+            this.object.rageBonus ||= 0;
             this.object.canRoll = false;
         }
 
@@ -198,6 +201,20 @@ export class DialogCheckFrenzy extends FormApplication {
     async _checkFrenzy(event) {
         event.preventDefault();
 
+        if (this.rolling || this.object.close) {
+            return;
+        }
+
+        this.rolling = true;
+        try {
+            await this._rollFrenzy();
+        }
+        finally {
+            this.rolling = false;
+        }
+    }
+
+    async _rollFrenzy() {
         let frenzyBonus = 0;
         let numDices = 0;
         let template = [];
@@ -247,10 +264,11 @@ export class DialogCheckFrenzy extends FormApplication {
             }
         }              
         
+        let difficulty = this.object.totalDifficulty;
         if (await BonusHelper.CheckFrenzyDiff(this.actor)) {
             const mod = await BonusHelper.GetFrenzyDiff(this.actor);
 
-            this.object.totalDifficulty += mod;
+            difficulty += mod;
             extrainfo.push(game.i18n.localize("wod.labels.bonus.frenzydiffchat") + ` ${mod}`);
         }
         if (await BonusHelper.CheckFrenzyBuff(this.actor)) {
@@ -281,19 +299,20 @@ export class DialogCheckFrenzy extends FormApplication {
             frenzyRoll.numDices = numDices;
             frenzyRoll.woundpenalty = 0;
             frenzyRoll.usewillpower = false;
-            frenzyRoll.difficulty = parseInt(this.object.totalDifficulty);       
+            frenzyRoll.difficulty = parseInt(difficulty);
 
             const rollSuccesses = await DiceRoller(frenzyRoll);
             this.object.numSuccesses += rollSuccesses;
             this.object.hasRolled = true;
 
             if (this.object.type == CONFIG.worldofdarkness.splat.vampire) {
-                // V20 Self-Control: any success resists; zero successes means frenzy
-                if (rollSuccesses > 0) {
-                    await this._setFrenzyCondition(false);
-                }
-                else {
-                    await this._setFrenzyCondition(true);
+                // V20 p. 298: partial successes buy turns. Five in total end the check.
+                const failed = rollSuccesses <= 0;
+                await this._setFrenzyCondition(failed);
+                if (!failed && this.object.numSuccesses < this.object.successesRequired) {
+                    this.object.turnsResisted = rollSuccesses;
+                    this.render();
+                    return;
                 }
                 this.object.close = true;
                 this.close();
