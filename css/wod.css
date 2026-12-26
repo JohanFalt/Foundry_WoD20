@@ -1105,7 +1105,6 @@ input.sheet-infoWidth {
 .wod20 .floating-label-group input:focus ~ .floating-label,
 .wod20 .floating-label-group input:disabled ~ .floating-label,
 .wod20 .floating-label-group input:not(:focus):valid ~ .floating-label,
-.wod20 .weapon-bonuslist .floating-label-group input[readonly] ~ .floating-label,
 .wod20 .floating-label-group select:focus ~ .floating-label,
 .wod20 .floating-label-group select:disabled ~ .floating-label,
 .wod20 .floating-label-group select:not(:focus):valid ~ .floating-label {
@@ -1128,12 +1127,51 @@ input.sheet-infoWidth {
   padding-left: 7px;
 }
 
-/* A weapon's own bonus rows: narrower fields so a row fits the default sheet width. */
-.wod20 .weapon-bonuslist input.sheet-infoValues {
-  width: 140px;
+/* The bonus list on an item: read-only rows, edited in the bonus dialog. */
+.wod20 .bonus-list {
+  clear: both;
+  padding-top: 5px;
 }
-.wod20 .weapon-bonuslist input.sheet-infoValues.smallbox {
-  width: 60px;
+.wod20 .bonus-row {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--main-full-color);
+}
+.wod20 .bonus-row-cells {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 3px;
+  line-height: 20px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.wod20 .bonus-row-cells > div {
+  min-width: 0;
+}
+.wod20 .bonus-row-headline {
+  font-weight: var(--headline-normal-weight);
+}
+.wod20 .bonus-cell-name,
+.wod20 .bonus-cell-section,
+.wod20 .bonus-cell-value {
+  flex: 2 1 0;
+}
+.wod20 .bonus-cell-type {
+  flex: 3 1 0;
+}
+.wod20 .bonus-activation {
+  font-size: var(--wod-font-xs);
+  opacity: 0.7;
+}
+.wod20 .bonus-cell-icons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  width: 48px;
+  flex-shrink: 0;
 }
 .wod20 .floating-label-group select {
   height: 30px;
@@ -1715,10 +1753,6 @@ input.sheet-infoWidth {
   width: 170px;
 }
 
-.wod20 .effect-itemlist .item-row .width-namebox {
-  width: 300px;
-}
-
 .wod20 .item-row-area.mainpower-row {
     height: 26px;
     line-height: 23px;
@@ -1731,7 +1765,7 @@ input.sheet-infoWidth {
 .wod20 .item-row-area.mainpower-row .power-itemlist .width-namebox {
   font-size: var(--wod-font-xl);
   font-weight: normal;
-  width: 240px;
+  width: 210px;
 }
 
 .wod20 .item-row-area.power-row .power-itemlist .width-namebox,
@@ -1756,14 +1790,9 @@ input.sheet-infoWidth {
   width: 150px;
 }
 
-.wod20 .effect-itemlist .item-row .width-abilitybox {
-  width: 200px;
-}
-
 .wod20 .combat-melee-itemlist .width-mediumbox,
 .wod20 .gear-itemlist .width-mediumbox,
 .wod20 .feature-itemlist .width-mediumbox,
-.wod20 .effect-itemlist .item-row .width-mediumbox,
 .wod20-drag-row .width-mediumbox {
   width: 100px;
 }
@@ -1789,9 +1818,31 @@ input.sheet-infoWidth {
   text-align: center;
 }
 
+/* The effects list: the text columns share the row and wrap, so no text runs into the next column. */
+.wod20 .effect-itemlist .item-row {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  height: auto;
+  line-height: 20px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.wod20 .effect-itemlist .item-row > div {
+  min-width: 0;
+}
+.wod20 .effect-itemlist .item-row .width-namebox {
+  flex: 3 1 0;
+}
+.wod20 .effect-itemlist .item-row .width-abilitybox {
+  flex: 3 1 0;
+}
+.wod20 .effect-itemlist .item-row .width-mediumbox {
+  flex: 2 1 0;
+}
 .wod20 .effect-itemlist .item-row .width-valuebox {
-  width: 75px;
-  text-align:center;
+  flex: 0 0 90px;
+  text-align: center;
 }
 
 .wod20 .width-iconbox,

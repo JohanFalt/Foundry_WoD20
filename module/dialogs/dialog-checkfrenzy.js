@@ -86,11 +86,20 @@ export class DialogCheckFrenzy extends FormApplication {
         });
     }
 
-    getData() {
-        const data = super.getData();       
+    async getData() {
+        const data = await super.getData();       
         
         data.config = CONFIG.worldofdarkness;
         data.actorData = this.actor.system;
+
+        const instinct = this._getInstinct();
+
+        if (instinct !== undefined) {
+            data.instinct = {
+                isfrenzy: !!this.actor.system.conditions?.isfrenzy,
+                maychoose: (await this._getDifficulty()) < instinct
+            };
+        }
 
         return data;
     }
@@ -155,6 +164,11 @@ export class DialogCheckFrenzy extends FormApplication {
                 $(this).addClass("active");
             }
         });
+
+        // Whether an Instinct character may choose depends on the difficulty.
+        if (this._getInstinct() !== undefined) {
+            this.render();
+        }
     }
 
     _setMoon(event) {
@@ -175,6 +189,38 @@ export class DialogCheckFrenzy extends FormApplication {
             }
         });
     }    
+
+    /**
+     * The vampire's Instinct rating, or undefined when the actor is not a vampire with Instinct.
+     * Instinct uses the Self-Control slot, under its own label.
+     * @returns {number|undefined}
+     */
+    _getInstinct() {
+        if (this.object.type != CONFIG.worldofdarkness.splat.vampire) {
+            return undefined;
+        }
+
+        const virtue = this.actor.type == "PC" ?
+            this.actor.api?.getAdvantage("selfcontrol")?.system :
+            this.actor.system?.advantages?.virtues?.selfcontrol;
+
+        if (virtue?.label != "wod.advantages.virtue.instinct") {
+            return undefined;
+        }
+
+        return parseInt(virtue.permanent) || 0;
+    }
+
+    /** The chosen difficulty including any frenzy difficulty bonus. */
+    async _getDifficulty() {
+        let difficulty = this.object.totalDifficulty;
+
+        if (await BonusHelper.CheckFrenzyDiff(this.actor)) {
+            difficulty += await BonusHelper.GetFrenzyDiff(this.actor);
+        }
+
+        return difficulty;
+    }
 
     /**
      * Blood left in the vampire's pool, or undefined when the actor has no Blood Pool,
@@ -219,6 +265,16 @@ export class DialogCheckFrenzy extends FormApplication {
         let numDices = 0;
         let template = [];
         let extrainfo = [];
+        let advantageBonus = 0;
+
+        const isInstinct = this._getInstinct() !== undefined;
+
+        // V20: with Instinct there is no roll to avoid a frenzy. Instinct is rolled during it.
+        if (isInstinct && !this.actor.system.conditions?.isfrenzy) {
+            await this._setFrenzyCondition(true);
+            this.render();
+            return;
+        }
 
         try {
             if (this.actor.type !== "PC") {
@@ -232,15 +288,19 @@ export class DialogCheckFrenzy extends FormApplication {
         if (this.actor.type == "PC") {
             if (this.object.type == CONFIG.worldofdarkness.splat.vampire) {
                 this.object.canRoll = this.object.totalDifficulty > -1 ? true : false;
-                template.push(`${game.i18n.localize("wod.dialog.numbersuccesses")}: ${this.object.numSuccesses}`);
+                template.push(isInstinct ?
+                    game.i18n.localize("wod.dialog.checkfrenzy.ridingthewave") :
+                    `${game.i18n.localize("wod.dialog.numbersuccesses")}: ${this.object.numSuccesses}`);
                 const selfcontrol = this.actor.api?.getAdvantage("selfcontrol");
-                numDices = parseInt(selfcontrol?.system?.roll ?? 0) + advantageDiceBonus(this.actor, selfcontrol) + frenzyBonus + parseInt(this.object.rageBonus);
+                advantageBonus = advantageDiceBonus(this.actor, selfcontrol);
+                numDices = parseInt(selfcontrol?.system?.roll ?? 0) + advantageBonus + frenzyBonus + parseInt(this.object.rageBonus);
             }
             if (this.object.type == CONFIG.worldofdarkness.splat.werewolf) {
                 this.object.canRoll = this._calculateDifficulty(true);
                 template.push(`${game.i18n.localize("wod.dialog.neededsuccesses")}: ${this.object.successesRequired}`);            
                 const rage = this.actor.api?.getAdvantage("rage");
-                numDices = parseInt(rage?.system?.roll ?? 0) + advantageDiceBonus(this.actor, rage) + frenzyBonus + parseInt(this.object.rageBonus);
+                advantageBonus = advantageDiceBonus(this.actor, rage);
+                numDices = parseInt(rage?.system?.roll ?? 0) + advantageBonus + frenzyBonus + parseInt(this.object.rageBonus);
                 
                 if(this.object.numSuccesses)  {
                     extrainfo.push(`${game.i18n.localize("wod.dialog.numbersuccesses")}: ${this.object.numSuccesses}`);
@@ -259,11 +319,17 @@ export class DialogCheckFrenzy extends FormApplication {
             }
             else if (this.object.type == CONFIG.worldofdarkness.splat.vampire) {
                 this.object.canRoll = this.object.totalDifficulty > -1 ? true : false;
-                template.push(`${game.i18n.localize("wod.dialog.numbersuccesses")}: ${this.object.numSuccesses}`);
+                template.push(isInstinct ?
+                    game.i18n.localize("wod.dialog.checkfrenzy.ridingthewave") :
+                    `${game.i18n.localize("wod.dialog.numbersuccesses")}: ${this.object.numSuccesses}`);
                 numDices = parseInt(this.actor.system.advantages.virtues.selfcontrol.roll) + frenzyBonus + parseInt(this.object.rageBonus);            
             }
         }              
         
+        if (advantageBonus) {
+            extrainfo.push(`${game.i18n.localize("wod.labels.bonus.advantagedicebonus")}: ${advantageBonus}`);
+        }
+
         let difficulty = this.object.totalDifficulty;
         if (await BonusHelper.CheckFrenzyDiff(this.actor)) {
             const mod = await BonusHelper.GetFrenzyDiff(this.actor);
@@ -302,6 +368,13 @@ export class DialogCheckFrenzy extends FormApplication {
             frenzyRoll.difficulty = parseInt(difficulty);
 
             const rollSuccesses = await DiceRoller(frenzyRoll);
+
+            // Riding the wave does not end the frenzy, and its successes are not added up.
+            if (isInstinct) {
+                this.render();
+                return;
+            }
+
             this.object.numSuccesses += rollSuccesses;
             this.object.hasRolled = true;
 

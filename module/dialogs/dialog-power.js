@@ -136,6 +136,7 @@ export class ArtPower extends BasePower {
 
         this.selectedRealms = [];
         this.isUnleashing = false;
+        this.realmDice = 0;
         this.nightmareReplace = 0;
         this.maxnightmareDice = 0;
 
@@ -354,6 +355,9 @@ export class DialogPower extends FormApplication {
         }
         else if ((data.object.dice1 == "art") && (data.object.type == "wod.types.artpower")) {
             await this._handleDice1Art(data);
+            if (this.object.isUnleashing && this.actor.type === "PC") {
+                usedAdvantages.push(this._getChangelingAdvantage("glamour").item);
+            }
         }
         else if ((this.actor.system?.attributes != undefined) && (this.actor.system.attributes[data.object.dice1]?.value != undefined)) {
             await this._handleDice1Attribute(data, attributeSpeciality);
@@ -431,9 +435,9 @@ export class DialogPower extends FormApplication {
 
         // Combine specialities and apply final calculations
         data.object.specialityText = this._combineSpecialityText(data, attributeSpeciality.value, abilitySpeciality.value);
+        data.object.advantageBonus = advantageDiceBonus(this.actor, ...usedAdvantages);
         this._handleNightmareDice(data);
         await this._applyAbilityBuffs(data);
-        data.object.advantageBonus = advantageDiceBonus(this.actor, ...usedAdvantages);
 
         return data;
     }
@@ -545,6 +549,24 @@ export class DialogPower extends FormApplication {
     }
 
     /**
+     * Read Glamour or Nightmare. A PC keeps them as Advantage items, a legacy actor on its system data.
+     * A missing trait gives no dice.
+     * @param {string} id - "glamour" or "nightmare"
+     * @returns {{item: (Object|undefined), name: string, roll: number, temporary: number}}
+     */
+    _getChangelingAdvantage(id) {
+        const item = this.actor.type === "PC" ? this.actor.api?.getAdvantage(id) : undefined;
+        const trait = this.actor.type === "PC" ? item?.system : this.actor.system.advantages[id];
+
+        return {
+            item,
+            name: game.i18n.localize(trait?.label || `wod.advantages.${id}`),
+            roll: parseInt(trait?.roll) || 0,
+            temporary: parseInt(trait?.temporary) || 0
+        };
+    }
+
+    /**
      * Handle dice1 when it's an Art (Changeling)
      * @param {Object} data - Dialog data object
      * @returns {Promise<void>}
@@ -552,12 +574,13 @@ export class DialogPower extends FormApplication {
     async _handleDice1Art(data) {
         if (!this.object.isUnleashing) {
             const art = await this.actor.getEmbeddedDocument("Item", data.object.parentid);
-            data.object.attributeValue = art.system.value;
+            data.object.attributeValue = parseInt(art.system.value);
             data.object.attributeName = art.name;
         }
         else {
-            data.object.attributeValue = parseInt(this.actor.system.advantages.glamour.roll);
-            data.object.attributeName = game.i18n.localize(this.actor.system.advantages.glamour.label);
+            const glamour = this._getChangelingAdvantage("glamour");
+            data.object.attributeValue = glamour.roll;
+            data.object.attributeName = glamour.name;
             data.object.difficulty = 7;
         }
     }
@@ -759,14 +782,18 @@ export class DialogPower extends FormApplication {
      * @param {Object} data - Dialog data object
      */
     _handleDice2Realm(data) {
+        // The Realm dice are kept apart from the bonus, which the player types in
         if (!this.object.isUnleashing) {
-            const realm = data.object._lowestRank();
-            data.object.bonus = parseInt(realm);
+            data.object.abilityValue = 0;
+            data.object.abilityName = "";
+            data.object.realmDice = parseInt(data.object._lowestRank());
         }
         else {
-            data.object.abilityValue = parseInt(this.actor.system.advantages.nightmare.roll);
-            data.object.abilityName = game.i18n.localize(this.actor.system.advantages.nightmare.label);
-            data.object.bonus = 0;
+            // Nightmare has no roll of its own on a PC, the rating is the temporary value
+            const nightmare = this._getChangelingAdvantage("nightmare");
+            data.object.abilityValue = nightmare.temporary;
+            data.object.abilityName = nightmare.name;
+            data.object.realmDice = 0;
 
             for (const realm of data.object.selectedRealms) {
                 realm.isselected = false;
@@ -929,7 +956,7 @@ export class DialogPower extends FormApplication {
      */
     _handleNightmareDice(data) {
         if (data.object.type == "wod.types.artpower") {
-            this.object.maxnightmareDice = data.object.attributeValue + data.object.abilityValue + data.object.bonus - this.actor.system.advantages.nightmare.temporary;
+            this.object.maxnightmareDice = data.object.attributeValue + data.object.abilityValue + data.object.bonus + data.object.realmDice + (data.object.advantageBonus || 0) - this._getChangelingAdvantage("nightmare").temporary;
 
             if (this.object.maxnightmareDice < 0) {
                 this.object.maxnightmareDice = 0;
@@ -991,18 +1018,13 @@ export class DialogPower extends FormApplication {
         // add the lowest number of dices from selected Realms
         if (this.object.type == "wod.types.artpower") {
             this.object.isUnleashing = formData["isUnleashing"];
-            this.object.nightmareReplace = parseInt(formData["select_nightmaredice"]);
+            this.object.nightmareReplace = parseInt(formData["select_nightmaredice"]) || 0;
         }
         
         this.object.useSpeciality = formData["specialty"];          // om ändrad???
         this.object.useWillpower = formData["useWillpower"];
 
-        try {
-            this.object.bonus = parseInt(formData["bonus"]);
-        }
-        catch {
-            this.object.bonus = 0;
-        }
+        this.object.bonus = parseInt(formData["bonus"]) || 0;
 
         if (this.object.useSpeciality && CONFIG.worldofdarkness.usespecialityReduceDiff && !this.object.usedReducedDiff) {
             this.object.difficulty -= parseInt(CONFIG.worldofdarkness.specialityReduceDiff);
@@ -1185,7 +1207,7 @@ export class DialogPower extends FormApplication {
                     return;
                 }
 
-                numSpecialDices = parseInt(this.actor.system.advantages.nightmare.temporary) + this.object.nightmareReplace;
+                numSpecialDices = this._getChangelingAdvantage("nightmare").temporary + this.object.nightmareReplace;
                 specialDiceText = game.i18n.localize('wod.dialog.power.nightmaredice');
             }
             else {
@@ -1197,7 +1219,7 @@ export class DialogPower extends FormApplication {
             }            
         }
 
-        const bonus = parseInt(this.object.bonus) + (this.object.advantageBonus || 0);
+        const bonus = parseInt(this.object.bonus) + (this.object.realmDice || 0) + (this.object.advantageBonus || 0);
         const numDices = parseInt(this.object.attributeValue) + parseInt(this.object.abilityValue) + bonus;
         let specialityText = "";
         this.object.close = true;

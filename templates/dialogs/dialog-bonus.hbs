@@ -85,7 +85,27 @@
 					{{/if}}
 				</div>
 
-				{{#if (eq object.bonus.type "initiative_buff")}}
+				{{#if object.canChooseActivation}}
+					<div class="infobox bioInformationArea floating-label-group">
+						<select class="sheet-infoValues editable selectdata" data-source="activation">
+							<option value="{{object.followItemValue}}">{{localize "wod.labels.bonus.activationitem"}}</option>
+							<option value="always" {{#if (eq object.activation "always")}}selected{{/if}}>{{localize "wod.labels.bonus.alwaysactive"}}</option>
+							<option value="inactive" {{#if (eq object.activation "inactive")}}selected{{/if}}>{{localize "wod.labels.bonus.inactiveonly"}}</option>
+						</select>
+						<span class="floating-label">{{localize "wod.labels.bonus.activation"}}</span>
+					</div>
+					<div class="information-area information-box">{{localize "wod.labels.bonus.activationhint"}}</div>
+				{{/if}}
+
+				{{#if object.canFollowRating}}
+					<label class="infobox centerText">
+						<input class="selectdata" type="checkbox" data-source="followrating" data-dtype="Boolean" {{#if object.followsRating}}checked{{/if}} />
+						{{localize "wod.labels.bonus.followrating"}}
+					</label>
+					<div class="information-area information-box">{{localize "wod.labels.bonus.followratinghint"}}</div>
+				{{/if}}
+
+				{{#if (and (eq object.bonus.type "initiative_buff") (not object.followsRating))}}
 
 					<div class="infobox bioInformationArea floating-label-group">
 						<input id="bonus_value" class="sheet-infoValues smallbox editable inputdata" type="text" value="{{object.bonus.value}}" autocomplete="off" autofocus required data-source="value" data-formid="bonus_value" data-dtype="Number" />
@@ -178,6 +198,7 @@
 					{{/if}}
 
 					{{#if (eqAny object.bonus.type "soak_buff" "health_buff" "attribute_auto_buff" "attribute_fixed_value" "movement_buff")}}
+					{{#unless object.followsRating}}
 
 						{{#if (eq object.bonus.type "movement_buff")}}
 							<div class="infobox bioInformationArea floating-label-group">
@@ -205,6 +226,7 @@
 						</div>
 						{{/if}}
 
+					{{/unless}}
 					{{/if}}
 
 					{{#if (eqAny object.bonus.type "attack_buff" "attack_diff")}}
@@ -227,6 +249,7 @@
 			{{/if}}
 
 			{{#if (eqAny object.bonus.type "attribute_buff" "attribute_dice_buff" "attribute_diff" "advantage_dice_buff" "ability_buff" "ability_diff" "attack_buff" "attack_diff" "soak_diff" "frenzy_buff" "frenzy_diff")}}
+			{{#unless object.followsRating}}
 				<div class="dialog-area" style="width: 520px;">
 					<div class="infobox headline splatFont">{{localize 'wod.dialog.bonus.bonusvalue'}}</div>
 					<div class="centerText" data-area="bonusvalue">
@@ -236,6 +259,7 @@
 					</div>
 				</div>
 
+			{{/unless}}
 			{{/if}}		
 			
 			<div class="centerText">
@@ -245,4 +269,4 @@
 		</section>
 
 	</div>
-</form>
+</form>

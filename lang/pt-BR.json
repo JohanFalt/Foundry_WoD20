@@ -1630,6 +1630,13 @@
 				"frenzydiffchat": "Modificador de dificuldade de Frenesi:",
 				"frenzybonuschat": "Bônus de dado de Frenesi:",
 				"thisweapon": "Esta arma",
+				"activation": "Ativação",
+				"activationitem": "Segue o item",
+				"alwaysactive": "Sempre ativo",
+				"inactiveonly": "Quando não ativo",
+				"activationhint": "“Sempre ativo” conta mesmo com o item desativado. “Quando não ativo” conta apenas enquanto ele está desativado.",
+				"followrating": "Acompanha o nível",
+				"followratinghint": "O bônus é igual ao valor do item. Para um poder que pertence a um poder principal, usa-se o valor do poder principal.",
 				"weapondefault": "No diálogo de ataque",
 				"weapondefaulthint": "Este bônus só conta ao atacar com esta arma. Escolha se ele começa marcado no diálogo de ataque; o jogador pode mudar a marcação para um único ataque.",
 				"defaulton": "Marcado por padrão",
@@ -2050,7 +2057,12 @@
 			"favored": "É uma rolagem favorável",
 			"bonusdices": "Dados de bônus",
 			"nobotchpossible": "Falha crítica impossível nesta rolagem",
-			"unsoakeddamage": "Dano não absorvido: {unsoaked} ({incoming})",
+			"incomingdamage": "Dano recebido: {amount} {type}",
+			"soaked": "Absorvido: {amount}",
+			"halvedvampire": "Reduzido à metade (vampiro): {before} → {after}",
+			"markedhealth": "Marcado na saúde: {amount} {type}",
+			"didnotfit": "Não coube: {amount}",
+			"attacksuccesses": "Sucessos de ataque",
 			"evocation": {
 				"highchat": "Efeito de Alto Tormento ativado!"
 			}
@@ -2131,6 +2143,13 @@
 				"gibbous": "Lua gibosa",
 				"full": "Lua cheia",
 				"nomoonphase": "Fase da lua não selecionada",
+				"turnsresisted": "Turnos de resistência pela última rolagem",
+				"ridethewave": "O personagem está em frenesi. Role Instinto para realizar uma ação consciente (surfar a onda).",
+				"instinctchoice": "A dificuldade é menor que o Instinto. Você pode entrar em frenesi ou fechar a janela para manter o controle.",
+				"instinctalways": "Com Instinto o personagem sempre entra em frenesi.",
+				"enterfrenzy": "Entrar em frenesi",
+				"rollinstinct": "Rolar Instinto",
+				"ridingthewave": "Surfar a onda",
 				"bloodpoollimit": "Dados limitados pelos Pontos de Sangue a"
 			},
 			"shapechange": {

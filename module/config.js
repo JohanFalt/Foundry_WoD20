@@ -361,4 +361,4 @@ wod.bonus = {
     attack_diff: "wod.labels.bonus.attackdiff",
     frenzy_buff: "wod.labels.bonus.frenzybuff",
     frenzy_diff: "wod.labels.bonus.frenzydiff"
-}
+}

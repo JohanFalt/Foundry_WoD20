@@ -2,12 +2,14 @@ import { ADVANTAGE_DICE_BUFF, advantageTargetLabel } from "./scripts/advantage-d
 import { virtueLabel } from "./scripts/select/virtue-labels.js";
 import { isMissingTrait, missingTraitLabel } from "./scripts/advantage-traits.js";
 import BonusHelper from "./scripts/bonus-helpers.js";
+import { bonusActivation, isMainPower } from "./scripts/bonus-rating.js";
 import ItemHelper from "./scripts/item-helpers.js";
 import { getCorpusDamageStates, getCorpusPermanent } from "./scripts/health.js";
 import { getBioViewer, isBioFieldVisible } from "./scripts/bio-visibility.js";
 import { getPowerSourceUuid } from "./scripts/power-sync-helpers.js";
 
 function displayBonusValue(bonus) {
+	if (bonus?.followrating) return game.i18n.localize("wod.labels.bonus.followrating");
 	if (bonus?.type !== "movement_buff") return bonus?.value;
 	const value = parseFloat(bonus.value) || 0;
 	if (bonus.movementmode !== "add") return `×${value}`;
@@ -49,7 +51,8 @@ export const registerHandlebarsHelpers = function () {
 	Handlebars.registerHelper("displayBonusValue", displayBonusValue);
 		
 	Handlebars.registerHelper("add", function (num1, num2) {
-		return parseInt(num1) + parseInt(num2);
+		// An empty value counts as 0, so a row of dots is never lost on NaN.
+		return (parseInt(num1) || 0) + (parseInt(num2) || 0);
 	});
 
 	Handlebars.registerHelper("subtract", function (num1, num2) {
@@ -1187,6 +1190,47 @@ export const registerHandlebarsHelpers = function () {
 	Handlebars.registerHelper("advantageTargetLabel", advantageTargetLabel);
 	Handlebars.registerHelper("bonusSettingLabel", function (settingtype) {
 		return CONFIG.worldofdarkness.attributeCategoryBonus?.[settingtype]?.label ?? settingtype;
+	});
+
+	/** The translated target of a bonuslist entry, shown in the Section column of an item's bonus list. */
+	Handlebars.registerHelper("bonusSectionLabel", function (actor, bonus) {
+		const type = bonus?.type ?? "";
+		const setting = bonus?.settingtype ?? "";
+		const config = CONFIG.worldofdarkness;
+		const localize = key => key ? game.i18n.localize(key) : "";
+
+		if (setting === BonusHelper.WEAPON_LOCAL_SETTING) {
+			return localize(bonus.isactive ? "wod.labels.bonus.defaulton" : "wod.labels.bonus.defaultoff");
+		}
+		// An empty soak type counts for all damage.
+		if (type === "soak_buff") return localize(`wod.health.${setting || "all"}`);
+		if (!setting) return "";
+		if (type === ADVANTAGE_DICE_BUFF) return advantageTargetLabel(actor, setting);
+		if (type === "health_buff") return localize(`wod.health.${setting}`);
+		if (type === "movement_buff") return localize(`wod.combat.movement.${setting}`);
+		if (type.startsWith("ability_")) {
+			return localize(config.talents?.[setting] ?? config.skills?.[setting] ?? config.knowledges?.[setting] ?? setting);
+		}
+		if (type.startsWith("attribute_")) {
+			return localize(config.attributeCategoryBonus?.[setting]?.label
+				?? config.attributeslist?.[setting] ?? config.attributes20list?.[setting] ?? setting);
+		}
+		if (type.startsWith("attack_")) return localize(setting);
+		// Other bonus types have no target; a value left over from an earlier type is not shown.
+		return "";
+	});
+
+	/** The activation of a bonuslist entry, or "" when it is the default for the item. */
+	Handlebars.registerHelper("bonusActivationLabel", function (item, bonus) {
+		// A weapon's own bonus is ticked in the attack dialog instead.
+		if (bonus?.settingtype === BonusHelper.WEAPON_LOCAL_SETTING) return "";
+
+		const mainpower = isMainPower(item);
+		const activation = bonusActivation(bonus, item);
+		if (activation === (mainpower ? "always" : "")) return "";
+
+		const keys = { always: "alwaysactive", inactive: "inactiveonly", item: "activationitem" };
+		return keys[activation] ? game.i18n.localize(`wod.labels.bonus.${keys[activation]}`) : "";
 	});
 
 	Handlebars.registerHelper("getAttributeShortKey", function (attributeName) {

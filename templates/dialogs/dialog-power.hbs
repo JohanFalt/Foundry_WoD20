@@ -16,6 +16,9 @@
             {{#if object.advantageBonus}}
                 ({{localize "wod.labels.bonus.advantagedicebonus"}}: {{object.advantageBonus}})
             {{/if}}
+            {{#if (gt object.realmDice 0)}}
+                + {{object.realmDice}}
+            {{/if}}
             {{#if (gt object.bonus 0)}} 
                 + {{object.bonus}}
             {{/if}}

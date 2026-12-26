@@ -369,25 +369,28 @@ test("soak and damage rolls cannot botch unless the matching setting is on", asy
     assert.equal(damage.card.multipleresult[0].rollResult, "fail");
 });
 
-test("a soak roll reports the unsoaked damage, capped by the applicable maximum", async () => {
+test("a soak roll reports the marked damage, capped by the applicable maximum", async () => {
     const plain = await roll({
         faces: [6, 6],
         configure: diceRoll => {
             diceRoll.origin = "soak";
+            diceRoll.damageKey = "lethal";
             diceRoll.incomingDamage = 5;
         }
     });
-    assert.ok(plain.card.info.some(text => text.includes('"unsoaked":3')));
+    assert.ok(plain.card.info.some(text => text.startsWith('wod.dice.markedhealth {"amount":3,')));
 
     const capped = await roll({
         faces: [6, 6],
         configure: diceRoll => {
             diceRoll.origin = "soak";
+            diceRoll.damageKey = "lethal";
             diceRoll.incomingDamage = 5;
             diceRoll.maxApplicableDamage = 2;
         }
     });
-    assert.ok(capped.card.info.some(text => text.includes('"unsoaked":2')));
+    assert.ok(capped.card.info.some(text => text.startsWith('wod.dice.markedhealth {"amount":2,')));
+    assert.ok(capped.card.info.includes('wod.dice.didnotfit {"amount":1}'));
 });
 
 test("each target in the target list gets its own result", async () => {

@@ -358,8 +358,9 @@ export default class WoDItemSheet extends foundry.appv1.sheets.ItemSheet {
             } else if (type === ADVANTAGE_DICE_BUFF && "system.settingtype" in formData) {
                 const choices = await advantageTargetOptions(this.item.actor, this.item.system.settingtype);
                 if (!choices.some(option => option.value === settingtype)) {
+                    // Drop only the target; the rest of the form is still saved.
+                    delete formData["system.settingtype"];
                     ui.notifications.warn(game.i18n.localize("wod.labels.bonus.chooseadvantage"));
-                    return;
                 }
             } else if (this.item.system.type === ADVANTAGE_DICE_BUFF && type !== this.item.system.type) {
                 formData["system.settingtype"] = "";

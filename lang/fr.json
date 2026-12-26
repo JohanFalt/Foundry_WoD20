@@ -1630,6 +1630,13 @@
 				"frenzydiffchat": "Frenzy difficulty modifier:",
 				"frenzybonuschat": "Frenzy dice bonus:",
 				"thisweapon": "Cette arme",
+				"activation": "Activation",
+				"activationitem": "Suit l’objet",
+				"alwaysactive": "Toujours actif",
+				"inactiveonly": "Quand inactif",
+				"activationhint": "« Toujours actif » compte même si l’objet est désactivé. « Quand inactif » ne compte que tant qu’il est désactivé.",
+				"followrating": "Suit le score",
+				"followratinghint": "Le bonus est égal à la valeur de l'objet. Pour un pouvoir qui appartient à un pouvoir principal, c'est la valeur du pouvoir principal qui est utilisée.",
 				"weapondefault": "Dans la boîte d'attaque",
 				"weapondefaulthint": "Ce bonus ne compte que lors d'une attaque avec cette arme. Choisissez s'il est coché par défaut dans la boîte d'attaque ; le joueur peut modifier la case pour une seule attaque.",
 				"defaulton": "Coché par défaut",
@@ -2050,7 +2057,12 @@
 			"favored": "Is a favored roll",
 			"bonusdices": "Bonus dices",
 			"nobotchpossible": "No botch possible on this roll",
-			"unsoakeddamage": "Dégâts non absorbés : {unsoaked} ({incoming})",
+			"incomingdamage": "Dégâts subis : {amount} {type}",
+			"soaked": "Absorbés : {amount}",
+			"halvedvampire": "Divisés par deux (vampire) : {before} → {after}",
+			"markedhealth": "Cochés sur la santé : {amount} {type}",
+			"didnotfit": "Excédent non coché : {amount}",
+			"attacksuccesses": "Succès d'attaque",
 			"evocation": {
 				"highchat": "Effet de Tourment élevé déclenché !"
 			}
@@ -2131,6 +2143,13 @@
 				"gibbous": "Lune gibbeuse",
 				"full": "Pleine lune",
 				"nomoonphase": "Aucune phase de la lune choisie",
+				"turnsresisted": "Tours de résistance obtenus au dernier jet",
+				"ridethewave": "Le personnage est en frénésie. Jetez l'Instinct pour agir consciemment (chevaucher la vague).",
+				"instinctchoice": "La difficulté est inférieure à l'Instinct. Vous pouvez entrer en frénésie ou fermer la fenêtre pour garder le contrôle.",
+				"instinctalways": "Avec l'Instinct, le personnage entre toujours en frénésie.",
+				"enterfrenzy": "Entrer en frénésie",
+				"rollinstinct": "Jeter l'Instinct",
+				"ridingthewave": "Chevaucher la vague",
 				"bloodpoollimit": "Dés limités par la Réserve de sang à"
 			},
 			"shapechange": {

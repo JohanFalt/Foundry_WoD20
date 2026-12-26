@@ -1,40 +1,13 @@
 {{#if (eq data.type "Power")}}
 
-    {{#if (eqAny data.system.type "wod.types.artpower" "wod.types.disciplinepower" "wod.types.combination" "wod.types.edgepower" "wod.types.lorepower" "wod.types.arcanoipower" "wod.types.hekaupower" "wod.types.numinapower" "wod.types.gift" "wod.types.charm" "wod.types.horror" "wod.types.stain" "wod.types.exaltedcharm" "wod.types.power")}}
+    {{#if (eqAny data.system.type "wod.types.artpower" "wod.types.disciplinepower" "wod.types.combination" "wod.types.edgepower" "wod.types.lorepower" "wod.types.arcanoipower" "wod.types.hekaupower" "wod.types.numinapower" "wod.types.gift" "wod.types.charm" "wod.types.horror" "wod.types.stain" "wod.types.exaltedcharm" "wod.types.power" "wod.types.discipline" "wod.types.art" "wod.types.edge" "wod.types.lore" "wod.types.arcanoi" "wod.types.hekau" "wod.types.numina")}}
 
         <div class="dialog-area" data-drop-area="bonus">
             <div class="clearareaBox">
                 <div class="pullLeft"><i class="icon fa-solid fa-square-plus item-create pointer" title="{{localize 'wod.labels.add.bonus'}}" aria-hidden="true" data-type="bonus"></i></div>
                 <div class="pullLeft sheet-banner-text">{{localize "wod.dialog.bonus.bonuses"}}</div>		
                 
-                {{#each data.system.bonuslist as | bonus id|}}
-                    <div class="clearareaBox bioInformationArea" style="margin-bottom: 10px;">
-                        <div class="pullLeft infobox floating-label-group">
-                            <input class="sheet-infoValues smallbox" type="text" value="{{bonus.name}}" />		
-                            <span class="floating-label">{{localize "wod.dialog.bonus.name"}}</span>						
-                        </div>
-                        <div class="pullLeft infobox floating-label-group">
-                            <input class="sheet-infoValues" type="text" value="{{getBonusName bonus.type}}" />		
-                            <span class="floating-label">{{localize "wod.labels.type"}}</span>						
-                        </div>
-                        <div class="pullLeft infobox floating-label-group">
-                            <input class="sheet-infoValues smallbox" type="text" value="{{#if (eq bonus.type "advantage_dice_buff")}}{{advantageTargetLabel @root.item.actor bonus.settingtype}}{{else}}{{localize (bonusSettingLabel bonus.settingtype)}}{{/if}}" />
-                            <span class="floating-label">{{localize "wod.dialog.bonus.section"}}</span>						
-                        </div>
-                        <div class="pullLeft infobox floating-label-group">
-                            <input class="sheet-infoValues smallbox" type="text" value="{{displayBonusValue bonus}}" />
-                            <span class="floating-label">{{localize 'wod.dialog.bonus.bonusvalue'}}</span>						
-                        </div>
-                        <div class="pullLeft pointer">
-                            <i class="icon smallicon fa-solid fa-pen-to-square pointer item-edit" title="{{localize 'wod.labels.edit.bonus'}}" aria-hidden="true" data-type="bonus" data-id="{{id}}"></i>
-                        </div>
-                        {{#if (ne ../locked true)}}
-                            <div class="pullLeft pointer">
-                                <i class="icon smallicon fa-solid fa-trash-can pointer item-delete" title="{{localize 'wod.labels.remove.bonus'}}" aria-hidden="true" data-type="bonus" data-item-id="{{id}}"></i>
-                            </div>
-                        {{/if}}
-                    </div>
-                {{/each}}
+                {{> "systems/worldofdarkness/templates/sheets/parts/bonus_rows.html" canEdit=true canDelete=(ne locked true)}}
             </div>
         </div>
 
@@ -51,30 +24,7 @@
                 <div class="pullLeft"><i class="icon fa-solid fa-square-plus item-create pointer" title="{{localize 'wod.labels.add.bonus'}}" aria-hidden="true" data-type="bonus"></i></div>
                 <div class="pullLeft sheet-banner-text">{{localize "wod.dialog.bonus.bonuses"}}</div>		
                 
-                {{#each data.system.bonuslist as | bonus id|}}
-                    <div class="clearareaBox bioInformationArea" style="margin-bottom: 10px;">
-                        <div class="pullLeft infobox floating-label-group">
-                            <input class="sheet-infoValues" type="text" value="{{bonus.name}}" />		
-                            <span class="floating-label">{{localize "wod.dialog.bonus.name"}}</span>						
-                        </div>
-                        <div class="pullLeft infobox floating-label-group">
-                            <input class="sheet-infoValues" type="text" value="{{getBonusName bonus.type}}" />		
-                            <span class="floating-label">{{localize "wod.labels.type"}}</span>						
-                        </div>
-                        <div class="pullLeft infobox floating-label-group">
-                            <input class="sheet-infoValues smallbox" type="text" value="{{displayBonusValue bonus}}" />
-                            <span class="floating-label">{{localize 'wod.dialog.bonus.bonusvalue'}}</span>						
-                        </div>
-                        <div class="pullLeft pointer">
-                            <i class="icon smallicon fa-solid fa-pen-to-square pointer item-edit" title="{{localize 'wod.labels.edit.bonus'}}" aria-hidden="true" data-type="bonus" data-id="{{id}}"></i>
-                        </div>
-                        {{#if (ne ../locked true)}}
-                            <div class="pullLeft pointer">
-                                <i class="icon smallicon fa-solid fa-trash-can pointer item-delete" title="{{localize 'wod.labels.remove.bonus'}}" aria-hidden="true" data-type="bonus" data-item-id="{{id}}"></i>
-                            </div>                    
-                        {{/if}}
-                    </div>
-                {{/each}}
+                {{> "systems/worldofdarkness/templates/sheets/parts/bonus_rows.html" canEdit=true canDelete=(ne locked true)}}
             </div>
         </div>
 
@@ -91,39 +41,7 @@
             {{/if}}
             <div class="pullLeft sheet-banner-text">{{localize "wod.dialog.bonus.bonuses"}}</div>
 
-            {{#each data.system.bonuslist as | bonus id|}}
-                <div class="clearareaBox bioInformationArea" style="margin-bottom: 10px;">
-                    <div class="pullLeft infobox floating-label-group">
-                        <input class="sheet-infoValues" type="text" value="{{bonus.name}}" readonly />
-                        <span class="floating-label">{{localize "wod.dialog.bonus.name"}}</span>
-                    </div>
-                    <div class="pullLeft infobox floating-label-group">
-                        <input class="sheet-infoValues" type="text" value="{{getBonusName bonus.type}}" readonly />
-                        <span class="floating-label">{{localize "wod.labels.type"}}</span>
-                    </div>
-                    <div class="pullLeft infobox floating-label-group">
-                        <input class="sheet-infoValues smallbox" type="text" value="{{displayBonusValue bonus}}" readonly />
-                        <span class="floating-label">{{localize 'wod.dialog.bonus.bonusvalue'}}</span>
-                    </div>
-                    <div class="pullLeft infobox floating-label-group">
-                        {{#if (eq bonus.settingtype "weapon_local")}}
-                            <input class="sheet-infoValues" type="text" value="{{#if bonus.isactive}}{{localize 'wod.labels.bonus.defaulton'}}{{else}}{{localize 'wod.labels.bonus.defaultoff'}}{{/if}}" readonly />
-                            <span class="floating-label">{{localize "wod.labels.bonus.weapondefault"}}</span>
-                        {{else}}
-                            <input class="sheet-infoValues" type="text" value="{{#if (eq bonus.type "advantage_dice_buff")}}{{advantageTargetLabel @root.item.actor bonus.settingtype}}{{else}}{{localize (bonusSettingLabel bonus.settingtype)}}{{/if}}" readonly />
-                            <span class="floating-label">{{localize "wod.dialog.bonus.section"}}</span>
-                        {{/if}}
-                    </div>
-                    {{#if (ne ../locked true)}}
-                        <div class="pullLeft pointer">
-                            <i class="icon smallicon fa-solid fa-pen-to-square pointer item-edit" title="{{localize 'wod.labels.edit.bonus'}}" aria-hidden="true" data-type="bonus" data-id="{{id}}"></i>
-                        </div>
-                        <div class="pullLeft pointer">
-                            <i class="icon smallicon fa-solid fa-trash-can pointer item-delete" title="{{localize 'wod.labels.remove.bonus'}}" aria-hidden="true" data-type="bonus" data-item-id="{{id}}"></i>
-                        </div>
-                    {{/if}}
-                </div>
-            {{/each}}
+            {{> "systems/worldofdarkness/templates/sheets/parts/bonus_rows.html" canEdit=(ne locked true) canDelete=(ne locked true)}}
         </div>
     </div>
 

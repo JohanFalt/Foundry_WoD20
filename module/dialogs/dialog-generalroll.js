@@ -217,7 +217,8 @@ export class DialogGeneralRoll extends FormApplication {
                                 data.object.attributeName = game.i18n.localize(advantage.label);
                             }
 
-                            data.object.attributeValue = parseInt(advantage.roll) + advantageDiceBonus(this.actor, advantageItem);
+                            data.object.attributeValue = parseInt(advantage.roll);
+                            data.object.advantageBonus = advantageDiceBonus(this.actor, advantageItem);
                             data.object.name = data.object.attributeName;
                         }
                         else {
@@ -268,7 +269,8 @@ export class DialogGeneralRoll extends FormApplication {
                                 data.object.attributeName = game.i18n.localize(advantage.label);
                             }
                             
-                            data.object.attributeValue = parseInt(advantage.roll) + advantageDiceBonus(this.actor, advantageItem);
+                            data.object.attributeValue = parseInt(advantage.roll);
+                            data.object.advantageBonus = advantageDiceBonus(this.actor, advantageItem);
                             data.object.name = data.object.attributeName;
                         }
                         else {
@@ -691,7 +693,8 @@ export class DialogGeneralRoll extends FormApplication {
             rollName = game.i18n.localize("wod.dice.rollingdice");
         }
 
-        const numDices = parseInt(this.object.attributeValue) + parseInt(this.object.abilityValue) + parseInt(this.object.bonus);
+        const bonus = parseInt(this.object.bonus) + (this.object.advantageBonus || 0);
+        const numDices = parseInt(this.object.attributeValue) + parseInt(this.object.abilityValue) + bonus;
 
         if (!this.object.canRoll) {
             ui.notifications.warn(game.i18n.localize("wod.dialog.missingdifficulty"));
@@ -737,7 +740,7 @@ export class DialogGeneralRoll extends FormApplication {
         generalRoll.attribute = this.object.attributeKey;
         generalRoll.ability = this.object.abilityKey;
         generalRoll.dicetext = template;
-        generalRoll.bonus = parseInt(this.object.bonus);
+        generalRoll.bonus = bonus;
         generalRoll.origin = "general";
         generalRoll.numDices = numDices;
         generalRoll.woundpenalty = parseInt(woundPenaltyVal);

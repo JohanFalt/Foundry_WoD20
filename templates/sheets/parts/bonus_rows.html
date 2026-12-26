@@ -1,0 +1,37 @@
+{{#if data.system.bonuslist.length}}
+    <div class="bonus-list">
+        <div class="bonus-row bonus-row-headline">
+            <div class="bonus-row-cells">
+                <div class="bonus-cell-name">{{localize "wod.dialog.bonus.name"}}</div>
+                <div class="bonus-cell-type">{{localize "wod.labels.type"}}</div>
+                <div class="bonus-cell-section">{{localize "wod.dialog.bonus.section"}}</div>
+                <div class="bonus-cell-value">{{localize "wod.dialog.bonus.bonusvalue"}}</div>
+            </div>
+            <div class="bonus-cell-icons"></div>
+        </div>
+
+        {{#each data.system.bonuslist as | bonus id|}}
+            <div class="bonus-row">
+                <div class="bonus-row-cells{{#if ../canEdit}} item-edit pointer" title="{{localize 'wod.labels.edit.bonus'}}" data-type="bonus" data-id="{{id}}{{/if}}">
+                    <div class="bonus-cell-name">{{bonus.name}}</div>
+                    <div class="bonus-cell-type">
+                        {{#if bonus.type}}{{getBonusName bonus.type}}{{/if}}
+                        {{#with (bonusActivationLabel @root.item bonus) as |activation|}}
+                            <div class="bonus-activation">{{localize "wod.labels.bonus.activation"}}: {{activation}}</div>
+                        {{/with}}
+                    </div>
+                    <div class="bonus-cell-section">{{bonusSectionLabel @root.item.actor bonus}}</div>
+                    <div class="bonus-cell-value">{{displayBonusValue bonus}}</div>
+                </div>
+                <div class="bonus-cell-icons">
+                    {{#if ../canEdit}}
+                        <i class="icon smallicon fa-solid fa-pen-to-square pointer item-edit" title="{{localize 'wod.labels.edit.bonus'}}" aria-hidden="true" data-type="bonus" data-id="{{id}}"></i>
+                    {{/if}}
+                    {{#if ../canDelete}}
+                        <i class="icon smallicon fa-solid fa-trash-can pointer item-delete" title="{{localize 'wod.labels.remove.bonus'}}" aria-hidden="true" data-type="bonus" data-item-id="{{id}}"></i>
+                    {{/if}}
+                </div>
+            </div>
+        {{/each}}
+    </div>
+{{/if}}

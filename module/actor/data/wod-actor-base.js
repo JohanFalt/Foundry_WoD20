@@ -3,6 +3,7 @@ import CombatHelper from "../../scripts/combat-helpers.js";
 import CreateHelper from "../../scripts/create-helpers.js";
 import Functions from "../../functions.js";
 import PCActorAPI from "../api-handler.js";
+import { affectsRatingTotals } from "../../scripts/bonus-rating.js";
 
 /**
  * Extend the base Actor entity by defining a custom roll data structure which is ideal for the Simple system.
@@ -913,9 +914,14 @@ export class WoDActor extends Actor {
     _onUpdateDescendantDocuments(parent, collection, documents, changes, options, userId) {
         super._onUpdateDescendantDocuments(parent, collection, documents, changes, options, userId);
 
-        if (this.type === "PC") return;
-        if (this.permission < 3) return;
         if (collection !== "items" || !documents?.length) return;
+
+        // A PC is otherwise not recalculated here, so new dots would leave soak and other stored totals behind.
+        // Only the client that made the change writes.
+        if (this.type === "PC") {
+            if (userId !== game.user.id || !affectsRatingTotals(documents)) return;
+        }
+        else if (this.permission < 3) return;
 
         (async () => {
             try {

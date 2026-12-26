@@ -152,10 +152,14 @@ export default class ActionHelper {
 				fetishRoll.action = game.i18n.localize("wod.dice.activate");	
 				fetishRoll.origin = "general";
 				fetishRoll.difficulty = 7;
+				let track;
 
 				if (!actor.system?.settings?.hasgnosis) {
-					template.push(`${game.i18n.localize("wod.advantages.willpower")} (${actor.system.advantages.willpower.roll})`);
-					fetishRoll.numDices = parseInt(actor.system.advantages.willpower.roll);					
+					// A PC keeps the rating on the Advantage item.
+					track = actor.type === "PC" ? actor.api?.getAdvantage("willpower") : undefined;
+					const willpower = actor.type === "PC" ? track?.system?.roll ?? 0 : actor.system.advantages.willpower.roll;
+					template.push(`${game.i18n.localize("wod.advantages.willpower")} (${willpower})`);
+					fetishRoll.numDices = parseInt(willpower);
 				}
 				else if ((actor.type != "PC") &&(actor.type != CONFIG.worldofdarkness.sheettype.werewolf) && (actor.type != CONFIG.worldofdarkness.sheettype.changingbreed) && (actor.type != CONFIG.worldofdarkness.splat.changingbreed)) {
 					template.push(`${game.i18n.localize("wod.advantages.willpower")} (${actor.system.advantages.willpower.roll})`);
@@ -163,6 +167,7 @@ export default class ActionHelper {
 				}
 				else {
 					if (actor.type === "PC") {
+						track = actor.api?.getAdvantage("gnosis");
 						template.push(`${game.i18n.localize("wod.advantages.gnosis")} (${actor.system.advantages.gnosis.system.roll})`);					
 						fetishRoll.numDices = parseInt(actor.system.advantages.gnosis.system.roll);						
 					}
@@ -175,7 +180,8 @@ export default class ActionHelper {
 				}
 
 				fetishRoll.dicetext = template;
-				fetishRoll.bonus = 0;				
+				fetishRoll.bonus = advantageDiceBonus(actor, track);
+				fetishRoll.numDices += fetishRoll.bonus;
 				fetishRoll.woundpenalty = 0;				
 				fetishRoll.systemText = item.system.details;
 				fetishRoll.usewillpower = false;
@@ -500,12 +506,15 @@ export default class ActionHelper {
 
 				template.push(`${game.i18n.localize("wod.advantages.rage")} (${numdices})`);
 
+				const rage = actor.type === "PC" ? actor.api?.getAdvantage("rage") : undefined;
+				const bonus = advantageDiceBonus(actor, rage);
+
 				const activeRoll = new DiceRollContainer(actor);
 				activeRoll.action = game.i18n.localize("wod.dice.rollingremainactive");
 				activeRoll.dicetext = template;
-				activeRoll.bonus = 0;
+				activeRoll.bonus = bonus;
 				activeRoll.origin = "general";
-				activeRoll.numDices = numdices;
+				activeRoll.numDices = numdices + bonus;
 				activeRoll.woundpenalty = 0;
 				activeRoll.difficulty = 8;    
 				activeRoll.usewillpower = false;      				

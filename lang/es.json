@@ -1630,6 +1630,13 @@
 				"frenzydiffchat": "Frenzy difficulty modifier:",
 				"frenzybonuschat": "Frenzy dice bonus:",
 				"thisweapon": "Esta arma",
+				"activation": "Activación",
+				"activationitem": "Sigue al objeto",
+				"alwaysactive": "Siempre activa",
+				"inactiveonly": "Cuando no está activo",
+				"activationhint": "«Siempre activa» cuenta aunque el objeto esté desactivado. «Cuando no está activo» solo cuenta mientras esté desactivado.",
+				"followrating": "Sigue la puntuación",
+				"followratinghint": "La bonificación es igual al valor del objeto. En un poder que pertenece a un poder principal, se usa el valor del poder principal.",
 				"weapondefault": "En el diálogo de ataque",
 				"weapondefaulthint": "Este bono solo cuenta al atacar con esta arma. Elige si empieza marcado en el diálogo de ataque; el jugador puede cambiar la marca para un solo ataque.",
 				"defaulton": "Marcado por defecto",
@@ -2050,7 +2057,12 @@
 			"favored": "Tirada predilecta",
 			"bonusdices": "Bonus dices",
 			"nobotchpossible": "No botch possible on this roll",
-			"unsoakeddamage": "Daño no absorbido: {unsoaked} ({incoming})",
+			"incomingdamage": "Daño recibido: {amount} {type}",
+			"soaked": "Absorbido: {amount}",
+			"halvedvampire": "Reducido a la mitad (vampiro): {before} → {after}",
+			"markedhealth": "Marcado en la salud: {amount} {type}",
+			"didnotfit": "No cupo: {amount}",
+			"attacksuccesses": "Éxitos de ataque",
 			"evocation": {
 				"highchat": "¡Efecto de Alto Tormento activado!"
 			}
@@ -2131,6 +2143,13 @@
 				"gibbous": "Luna gibosa",
 				"full": "Luna llena",
 				"nomoonphase": "No hay fase lunar seleccionada",
+				"turnsresisted": "Turnos de resistencia por la última tirada",
+				"ridethewave": "El personaje está en frenesí. Tira Instinto para realizar una acción consciente (cabalgar la ola).",
+				"instinctchoice": "La dificultad es inferior al Instinto. Puedes entrar en frenesí o cerrar la ventana para mantener el control.",
+				"instinctalways": "Con Instinto el personaje siempre entra en frenesí.",
+				"enterfrenzy": "Entrar en frenesí",
+				"rollinstinct": "Tirar Instinto",
+				"ridingthewave": "Cabalgar la ola",
 				"bloodpoollimit": "Dados limitados por la Reserva de Sangre a"
 			},
 			"shapechange": {

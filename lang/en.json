@@ -1686,6 +1686,13 @@
 				"frenzybonuschat": "Frenzy dice bonus:",
 				"bonusvalue": "Bonus value",
 				"thisweapon": "This weapon",
+				"activation": "Activation",
+				"activationitem": "Follows the item",
+				"alwaysactive": "Always active",
+				"inactiveonly": "When not active",
+				"activationhint": "Always active counts even when the item is off. When not active counts only while the item is off.",
+				"followrating": "Follows the rating",
+				"followratinghint": "The bonus equals the item's value. For a power that belongs to a main power, the main power's value is used.",
 				"weapondefault": "In the attack dialog",
 				"weapondefaulthint": "This bonus counts only when attacking with this weapon. Choose whether it starts ticked in the attack dialog; the player can change the tick for a single attack.",
 				"defaulton": "Ticked by default",
@@ -2103,7 +2110,12 @@
 			"favored": "Is a favored roll",
 			"bonusdices": "Bonus dices",
 			"nobotchpossible": "No botch possible on this roll",
-			"unsoakeddamage": "Unsoaked damage: {unsoaked} ({incoming})",
+			"incomingdamage": "Incoming damage: {amount} {type}",
+			"soaked": "Soaked: {amount}",
+			"halvedvampire": "Halved (vampire): {before} → {after}",
+			"markedhealth": "Marked on health: {amount} {type}",
+			"didnotfit": "Did not fit: {amount}",
+			"attacksuccesses": "Attack successes",
 			"evocation": {
 				"highchat": "High-Torment effect triggered!"
 			}
@@ -2185,6 +2197,12 @@
 				"full": "Full moon",
 				"nomoonphase": "No moon phase selected",
 				"turnsresisted": "Turns of resistance from last roll",
+				"ridethewave": "The character is in frenzy. Roll Instinct to take a conscious action (riding the wave).",
+				"instinctchoice": "The difficulty is below Instinct. You may go into frenzy, or close the window to stay in control.",
+				"instinctalways": "With Instinct the character always goes into frenzy.",
+				"enterfrenzy": "Go into frenzy",
+				"rollinstinct": "Roll Instinct",
+				"ridingthewave": "Riding the wave",
 				"bloodpoollimit": "Dice limited by Blood Pool to"
 			},
 			"shapechange": {

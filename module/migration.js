@@ -2898,6 +2898,24 @@ export  const updates = async () => {
     }
 
     if (_compareVersion(installedVersion, '7.7.1')) {
+        newfunctions += '<li>A bonus on a power can follow the rating of its Discipline or other main power, and main powers can now have bonuses of their own.</li>';
+        newfunctions += '<li>Main powers have a box for activating them.</li>';
+        newfunctions += '<li>The soak card now shows each step from incoming damage to what is marked on health, and the damage roll names the dice that come from attack successes.</li>';
+        newfunctions += '<li>A bonus can be set to count always or only while its item is not active, and the Effects tab shows which.</li>';
+        newfunctions += '<li>[PC Actor] A new bonus type, Advantage dice bonus, adds dice to rolls that use a chosen rollable Advantage. <a href="https://github.com/JohanFalt/Foundry_WoD20/pull/1553">[#1553]</a></li>';
+        newfunctions += '<li>[VtM] A Vampire with Instinct now goes into frenzy without a roll and rolls Instinct to act consciously during it.</li>';
+
+        newfunctions += '<li>[bug] Rolls made from Other Traits and items now include attribute dice bonuses.</li>';
+        newfunctions += '<li>[bug] The bonus list on an item is now shown as text instead of boxes that looked editable, and clicking a bonus opens it.</li>';
+        newfunctions += '<li>[bug] The Section of a bonus now shows its translated name instead of the stored value.</li>';
+        newfunctions += '<li>[PC Actor CtD bug] Cantrips now use the Glamour and Nightmare of the character, so Unleashing rolls the correct dice pool and Nightmare dice are included in the roll. <a href="https://github.com/JohanFalt/Foundry_WoD20/issues/1558">[#1558]</a></li>';
+        newfunctions += '<li>[CtD bug] A bonus typed into the cantrip roll dialog is kept and added to the Realm dice, and unchecking Unleashing removes Nightmare from the dice pool. <a href="https://github.com/JohanFalt/Foundry_WoD20/issues/1558">[#1558]</a></li>';
+        newfunctions += '<li>[VtM bug] A Vampire frenzy check now adds up successes over several rolls until five are reached, instead of ending after the first success. <a href="https://github.com/JohanFalt/Foundry_WoD20/issues/1552">[#1552]</a></li>';
+        newfunctions += '<li>[bug] Long texts on the Effects tab now wrap inside their column instead of running into the next one, and the Area is shown in full.</li>';
+        newfunctions += '<li>[bug] Bonus to max rating on a Discipline no longer offers an empty choice, which removed all of its dots. The list now starts at 0.</li>';
+    }
+
+    if (_compareVersion(installedVersion, '7.7.2')) {
     }
 
     game.settings.set('worldofdarkness', 'worldVersion', migrationVersion);

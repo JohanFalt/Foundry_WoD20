@@ -1630,6 +1630,13 @@
 				"frenzydiffchat": "Frenzy difficulty modifier:",
 				"frenzybonuschat": "Frenzy dice bonus:",
 				"thisweapon": "Diese Waffe",
+				"activation": "Aktivierung",
+				"activationitem": "Folgt dem Gegenstand",
+				"alwaysactive": "Immer aktiv",
+				"inactiveonly": "Wenn nicht aktiv",
+				"activationhint": "„Immer aktiv“ zählt auch, wenn der Gegenstand aus ist. „Wenn nicht aktiv“ zählt nur, solange er aus ist.",
+				"followrating": "Folgt dem Wert",
+				"followratinghint": "Der Bonus entspricht dem Wert des Items. Bei einer Kraft, die zu einer Hauptkraft gehört, gilt der Wert der Hauptkraft.",
 				"weapondefault": "Im Angriffsdialog",
 				"weapondefaulthint": "Dieser Bonus gilt nur beim Angriff mit dieser Waffe. Wähle, ob er im Angriffsdialog standardmäßig angehakt ist; der Spieler kann den Haken für einen einzelnen Angriff ändern.",
 				"defaulton": "Standardmäßig angehakt",
@@ -2050,7 +2057,12 @@
 			"favored": "Ist ein bevorzugter Wurf",
 			"bonusdices": "Bonus dices",
 			"nobotchpossible": "No botch possible on this roll",
-			"unsoakeddamage": "Nicht absorbierter Schaden: {unsoaked} ({incoming})",
+			"incomingdamage": "Eingehender Schaden: {amount} {type}",
+			"soaked": "Absorbiert: {amount}",
+			"halvedvampire": "Halbiert (Vampir): {before} → {after}",
+			"markedhealth": "Auf der Gesundheit markiert: {amount} {type}",
+			"didnotfit": "Passte nicht mehr: {amount}",
+			"attacksuccesses": "Angriffserfolge",
 			"evocation": {
 				"highchat": "High-Torment-Effekt ausgelöst!"
 			}
@@ -2131,6 +2143,13 @@
 				"gibbous": "Dreiviertelmond",
 				"full": "Vollmond",
 				"nomoonphase": "Keine Mondphase ausgewählt",
+				"turnsresisted": "Runden Widerstand durch den letzten Wurf",
+				"ridethewave": "Der Charakter ist in Raserei. Würfle auf Instinkt, um bewusst zu handeln (auf der Welle reiten).",
+				"instinctchoice": "Die Schwierigkeit liegt unter dem Instinkt. Du kannst in Raserei verfallen oder das Fenster schließen, um die Kontrolle zu behalten.",
+				"instinctalways": "Mit Instinkt verfällt der Charakter immer in Raserei.",
+				"enterfrenzy": "In Raserei verfallen",
+				"rollinstinct": "Auf Instinkt würfeln",
+				"ridingthewave": "Auf der Welle reiten",
 				"bloodpoollimit": "Würfel durch Blutvorrat begrenzt auf"
 			},
 			"shapechange": {

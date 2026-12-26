@@ -122,6 +122,7 @@ export class DiceRollContainer {
 		this.specialityText = "";		
 		this.systemText = "";
 		this.powerType = "";
+		this.damageKey = "";
 		this.incomingDamage = 0;
 		this.maxApplicableDamage = null;
 		this.halveBashing = false;
@@ -281,6 +282,41 @@ async function _spendTemporaryWillpower(actor) {
 		"system.advantages.willpower.temporary": current - 1
 	});
 	return true;
+}
+
+/**
+ * Chat lines that explain what happened to incoming damage after a soak roll.
+ * The halving line is only shown when damage was left to halve, and the "did not fit" line
+ * only when the health track could not take all of it.
+ * @param {DiceRollContainer} diceRoll
+ * @param {number} incoming - Damage before soak
+ * @param {number} successes - Soak successes
+ * @returns {string[]}
+ */
+function _SoakDamageInfo(diceRoll, incoming, successes) {
+	const type = game.i18n.localize(CONFIG.worldofdarkness.damageTypes[diceRoll.damageKey]);
+	const soaked = Math.min(successes, incoming);
+	const remaining = incoming - soaked;
+	const halve = diceRoll.halveBashing === true;
+	const damage = CombatHelper.GetDamageAfterSoak(incoming, successes, null, halve);
+	const marked = CombatHelper.GetDamageAfterSoak(incoming, successes, diceRoll.maxApplicableDamage, halve);
+
+	const lines = [
+		game.i18n.format("wod.dice.incomingdamage", { amount: incoming, type: type }),
+		game.i18n.format("wod.dice.soaked", { amount: soaked })
+	];
+
+	if (halve && (remaining > 0)) {
+		lines.push(game.i18n.format("wod.dice.halvedvampire", { before: remaining, after: damage }));
+	}
+
+	lines.push(game.i18n.format("wod.dice.markedhealth", { amount: marked, type: type }));
+
+	if (damage > marked) {
+		lines.push(game.i18n.format("wod.dice.didnotfit", { amount: damage - marked }));
+	}
+
+	return lines;
 }
 
 // Function to roll dice
@@ -556,19 +592,10 @@ export async function DiceRoller(diceRoll, { recordSpell = false, spellMessage =
 		info.push(game.i18n.localize("wod.dice.favored"));
 	}
 
-	// Soak: show unsoaked damage when incoming damage was specified
+	// Soak: when incoming damage was specified, show each step from incoming damage to the health track
 	const incomingDamage = parseInt(diceRoll.incomingDamage) || 0;
 	if ((diceRoll.origin === "soak") && (incomingDamage > 0)) {
-		const unsoaked = CombatHelper.GetDamageAfterSoak(
-			incomingDamage,
-			success,
-			diceRoll.maxApplicableDamage,
-			diceRoll.halveBashing === true
-		);
-		info.push(game.i18n.format("wod.dice.unsoakeddamage", {
-			unsoaked: unsoaked,
-			incoming: incomingDamage
-		}));
+		info.push(..._SoakDamageInfo(diceRoll, incomingDamage, success));
 	}
 
 	// Lore powers: mention high-Torment effect in the roll card when it triggers

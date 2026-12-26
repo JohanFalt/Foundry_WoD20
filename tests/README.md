@@ -35,6 +35,7 @@ Keep the quotes around the glob. Without them the shell may not expand the patte
 | `combat-helpers.test.mjs` | Health levels, damage capacity, applying damage with overflow, ignored pain and movement. |
 | `health.test.mjs` | `calculateHealth` for a mortal and for a Wraith with Corpus, plus the Corpus helpers. |
 | `bonus-helpers.test.mjs` | The `Check` and `Get` functions for attribute, fixed value, soak, initiative, health and movement bonuses. |
+| `bonus-list-rows.test.mjs` | The labels in an item's bonus list: the target in the Section column and a non-default activation. |
 | `dice-roll.test.mjs` | `DiceRoller` with scripted dice: difficulty, tens and ones, botches, willpower, wound penalty, specialities, exploding dice, and soak and damage rolls. |
 | `dialog-generalroll.test.mjs` | `GeneralRoll` setup for attribute, ability and dice rolls, and how `DialogGeneralRoll` groups abilities into talents, skills and knowledges. |
 | `migration-version.test.mjs` | Which installed and target versions run the world migration, through `UpdateWorld`. |

@@ -252,6 +252,9 @@
                     {{#if (ne object.attributeName "")}}
                         {{object.attributeName}} ({{object.attributeValue}})
                     {{/if}}
+                    {{#if object.advantageBonus}}
+                        ({{localize "wod.labels.bonus.advantagedicebonus"}}: {{object.advantageBonus}})
+                    {{/if}}
                 </div>
 
                 <div class="dialog-inline-options">

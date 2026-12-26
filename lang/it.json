@@ -1630,6 +1630,13 @@
 				"frenzydiffchat": "Frenzy difficulty modifier:",
 				"frenzybonuschat": "Frenzy dice bonus:",
 				"thisweapon": "Quest'arma",
+				"activation": "Attivazione",
+				"activationitem": "Segue l’oggetto",
+				"alwaysactive": "Sempre attivo",
+				"inactiveonly": "Quando non attivo",
+				"activationhint": "«Sempre attivo» conta anche se l’oggetto è disattivato. «Quando non attivo» conta solo finché è disattivato.",
+				"followrating": "Segue il punteggio",
+				"followratinghint": "Il bonus è pari al valore dell'oggetto. Per un potere che appartiene a un potere principale, si usa il valore del potere principale.",
 				"weapondefault": "Nella finestra di attacco",
 				"weapondefaulthint": "Questo bonus vale solo quando si attacca con quest'arma. Scegli se è spuntato di default nella finestra di attacco; il giocatore può cambiare la spunta per un singolo attacco.",
 				"defaulton": "Spuntato di default",
@@ -2050,7 +2057,12 @@
 			"favored": "Is a favored roll",
 			"bonusdices": "Bonus dices",
 			"nobotchpossible": "No botch possible on this roll",
-			"unsoakeddamage": "Danno non assorbito: {unsoaked} ({incoming})",
+			"incomingdamage": "Danno in arrivo: {amount} {type}",
+			"soaked": "Assorbito: {amount}",
+			"halvedvampire": "Dimezzato (vampiro): {before} → {after}",
+			"markedhealth": "Segnato sulla salute: {amount} {type}",
+			"didnotfit": "Non c'è stato posto per: {amount}",
+			"attacksuccesses": "Successi di attacco",
 			"evocation": {
 				"highchat": "Effetto di Alto Tormento attivato!"
 			}
@@ -2131,6 +2143,13 @@
 				"gibbous": "Luna calante",
 				"full": "Luna piena",
 				"nomoonphase": "Nessuna fase lunare selezionata",
+				"turnsresisted": "Turni di resistenza dall'ultimo tiro",
+				"ridethewave": "Il personaggio è in frenesia. Tira Istinto per compiere un'azione cosciente (cavalcare l'onda).",
+				"instinctchoice": "La difficoltà è inferiore all'Istinto. Puoi entrare in frenesia o chiudere la finestra per mantenere il controllo.",
+				"instinctalways": "Con l'Istinto il personaggio entra sempre in frenesia.",
+				"enterfrenzy": "Entra in frenesia",
+				"rollinstinct": "Tira Istinto",
+				"ridingthewave": "Cavalcare l'onda",
 				"bloodpoollimit": "Dadi limitati dai Punti Sangue a"
 			},
 			"shapechange": {
