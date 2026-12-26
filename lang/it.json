@@ -28,6 +28,15 @@
 	"TYPES.Item.Sphere": "Sphere",
 	"TYPES.Item.Realm": "Reame",
 	"wod": {
+		"ghostSoul": {
+			"name": "Anima Fantasma",
+			"activate": "Attiva Anima Fantasma (1 Chi)",
+			"confirm": "Spendere 1 Chi per attivare Anima Fantasma per questa scena?",
+			"active": "Anima Fantasma attiva",
+			"end": "Termina Anima Fantasma",
+			"confirmEnd": "Terminare Anima Fantasma per questa scena?",
+			"noChi": "Anima Fantasma richiede 1 Chi. La riserva di Chi è vuota."
+		},
 		"system": {
 			"world": "Mondo aggiornato!",
 			"specialtyPreview": "Specializzazioni di Attributi e Abilità",
@@ -1131,6 +1140,7 @@
 			"yin": "Yin",
 			"yang": "Yang",
 			"yangchi": "Yang chi",
+			"chi": "Chi",
 			"dharma": "Dharma",
 			"hun": "Hun",
 			"po": "P'o",

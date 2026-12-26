@@ -31,6 +31,7 @@ import { OnItemCreate,
 			RollDice, 
 			OnEditImage } from "../../scripts/action-helpers.js";
 import { canSyncPowers, syncPowerFromCompendium } from "../../ui/power-sync.js";
+import { ghostSoulPool, setGhostSoul } from "../../ui/ghost-soul.js";
 import AspectHelper from "../../scripts/aspect-helpers.js";
 
 import { calculateHealth, actorHasCorpus } from "../../scripts/health.js";
@@ -101,6 +102,9 @@ export default class PCActorSheet extends HandlebarsApplicationMixin(foundry.app
 			bioVisibility: OnBioVisibilityToggle,
 			editHealth: OnSquareCounterChange,				// Health
 			editDot: OnDotCounterChange, 					// Permanent / temporary dots
+			setGhostSoul(event, button) {
+				return setGhostSoul(this.actor, button.dataset.activate === "true");
+			},
 			useMacro: OnUseMacro,
 			openAttributeAugmentation: openAttributeAugmentationFromSheet,
 			editImage: OnEditImage,							// Actor image editing
@@ -1249,6 +1253,8 @@ function prepareSheetAbilities(actor, visibleOnly) {
 
 export const prepareStatContext = async function (context, actor) {
   	context.tab = context.tabs.stats;
+    const chi = ghostSoulPool(actor);
+    if (chi) context.ghostSoul = {active: chi.getFlag("worldofdarkness", "ghostSoul") === true};
 	context.bloodUseLimit = actor.GetBloodUseLimit?.() ?? 0;
 	context.isshadowvariant = actor.system.settings.variant === "shadow";
 

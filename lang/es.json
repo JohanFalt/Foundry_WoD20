@@ -28,6 +28,15 @@
 	"TYPES.Item.Sphere": "Sphere",
 	"TYPES.Item.Realm": "Reino",
 	"wod": {
+		"ghostSoul": {
+			"name": "Alma Fantasma",
+			"activate": "Activar Alma Fantasma (1 Chi)",
+			"confirm": "¿Gastar 1 Chi para activar Alma Fantasma durante esta escena?",
+			"active": "Alma Fantasma activa",
+			"end": "Finalizar Alma Fantasma",
+			"confirmEnd": "¿Finalizar Alma Fantasma para esta escena?",
+			"noChi": "Alma Fantasma requiere 1 Chi. Tu reserva de Chi está vacía."
+		},
 		"system": {
 			"world": "¡Mundo actualizado!",
 			"specialtyPreview": "Especialidades de Atributos y Habilidades",
@@ -1131,6 +1140,7 @@
 			"yin": "Yin",
 			"yang": "Yang",
 			"yangchi": "Chi Yang",
+			"chi": "Chi",
 			"dharma": "Dharma",
 			"hun": "Hun",
 			"po": "P’o",

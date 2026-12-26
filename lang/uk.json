@@ -28,6 +28,15 @@
 	"TYPES.Item.Sphere": "Sphere",
 	"TYPES.Item.Realm": "Realm",
 	"wod": {
+		"ghostSoul": {
+			"name": "Примарна душа",
+			"activate": "Активувати Примарну душу (1 Ці)",
+			"confirm": "Витратити 1 Ці, щоб активувати Примарну душу на цю сцену?",
+			"active": "Примарна душа активна",
+			"end": "Завершити дію Примарної душі",
+			"confirmEnd": "Завершити дію Примарної душі для цієї сцени?",
+			"noChi": "Для Примарної душі потрібно 1 Ці. Ваш запас Ці вичерпано."
+		},
 		"system": {
 			"world": "World updated!",
 			"specialtyPreview": "Спеціалізації атрибутів і здібностей",
@@ -1131,6 +1140,7 @@
 			"yin": "Yin",
 			"yang": "Yang",
 			"yangchi": "Yang chi",
+			"chi": "Ці",
 			"dharma": "Dharma",
 			"hun": "Hun",
 			"po": "P'o",
