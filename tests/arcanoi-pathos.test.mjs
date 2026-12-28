@@ -7,6 +7,7 @@ import { actorDocument, createPcActor, createAdvantage } from "./helpers/fake-ac
 
 installFoundryEnv();
 const { DialogPower, ArcanoiPower } = await import("../module/dialogs/dialog-power.js");
+const { OnDotCounterChange } = await import("../module/scripts/action-helpers.js");
 const wings = JSON.parse(readFileSync(new URL("../examples/wraith/phantom-wings.json", import.meta.url)));
 
 function setup(current, flagged = true) {
@@ -20,9 +21,12 @@ function setup(current, flagged = true) {
     let token;
     Object.assign(pool, {id: pool._id, uuid: actor.uuid + ".Item." + pool._id, parent: actor,
         _source: {system: pool.system}, getFlag: () => token});
-    foundry.utils.randomID = () => "PaymentNonce0001";
+    let sequence = 0;
+    foundry.utils.randomID = () => "Payment" + String(++sequence).padStart(9, "0");
     foundry.documents = {modifyBatch: async operations => {
         writes.push(operations);
+        if (token && operations[0].ids?.[0] !== token) return operations.map(() => []);
+        if (!token && operations[0].action === "delete") return operations.map(() => []);
         const change = operations.at(-2).updates[0];
         pool.system.temporary = change["system.temporary"];
         token = change["flags.worldofdarkness.pathosReceipt"];
@@ -94,3 +98,65 @@ for (const failure of ["id only", "foreign receipt", "missing lock", "unconfirme
         assert.equal(env.chatMessages.length, 0);
     });
 }
+
+function pathosTrack(t, pool) {
+    const parent = {0: {dataset: {name: "system.temporary", itemid: pool.id}}, length: 1, find: () => []};
+    const original = globalThis.$;
+    globalThis.$ = () => ({closest: () => parent});
+    t.after(() => { if (original === undefined) delete globalThis.$; else globalThis.$ = original; });
+    t.mock.method(foundry.utils, "duplicate", item => ({system: structuredClone(item.system)}));
+    return index => OnDotCounterChange.call({actor: pool.parent, locked: true}, {preventDefault() {}},
+        {dataset: {index, state: "x"}});
+}
+
+test("a manual Pathos change before the first payment takes the first lock", async t => {
+    const {dialog, pool, writes, env} = setup(5);
+    await pathosTrack(t, pool)(3);
+    const first = pool.getFlag();
+    assert.ok(first);
+    assert.deepEqual(writes[0].at(-1).data.map(doc => doc._id), ["PathosFirstSpend", first]);
+    assert.equal(pool.system.temporary, 4);
+
+    installScriptedRoll(Array(5).fill(7));
+    await dialog.getData();
+    await dialog._rollPower();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(writes[1][0].ids, [first]);
+    assert.notEqual(pool.getFlag(), first);
+    assert.equal(pool.system.temporary, 3);
+    assert.equal(env.chatMessages.length, 1);
+});
+
+test("clearing Pathos on the sheet supersedes a pending payment before dice or chat", async t => {
+    const {dialog, pool, writes, env, setReceipt} = setup(4);
+    setReceipt("PreviousReceipt1");
+    const click = pathosTrack(t, pool);
+    const warnings = [];
+    ui.notifications.warn = message => warnings.push(message);
+    const dice = installScriptedRoll(Array(5).fill(7));
+    const commit = foundry.documents.modifyBatch;
+    let resume;
+    foundry.documents.modifyBatch = async ops => {
+        foundry.documents.modifyBatch = commit;
+        assert.deepEqual(ops[0].ids, ["PreviousReceipt1"]);
+        assert.equal(ops[1].updates[0]["system.temporary"], 3);
+        await new Promise(resolve => { resume = resolve; });
+        return commit(ops);
+    };
+    await dialog.getData();
+    const pending = dialog._rollPower();
+    await click(0);
+    await click(0);
+    assert.equal(pool.system.temporary, 0);
+    const winner = pool.getFlag();
+    assert.deepEqual(writes[0][0].ids, ["PreviousReceipt1"]);
+    assert.deepEqual(writes[1][0].ids, [writes[0].at(-1).data[0]._id]);
+    resume();
+    await pending;
+    assert.equal(writes.length, 3);
+    assert.equal(pool.system.temporary, 0);
+    assert.equal(pool.getFlag(), winner);
+    assert.deepEqual(warnings, ["wod.dialog.power.pathosUnconfirmed"]);
+    assert.equal(dice.rolls.length, 0);
+    assert.equal(env.chatMessages.length, 0);
+});
