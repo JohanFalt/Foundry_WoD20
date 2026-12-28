@@ -1,3 +1,4 @@
+import { rollShadowCall } from "../../scripts/shadow-call.js";
 import { dataability } from "../../../assets/data/sheet/ability.js";
 import ActionHelper from "../../scripts/action-helpers.js";
 import BonusHelper from "../../scripts/bonus-helpers.js";
@@ -96,6 +97,7 @@ export default class PCActorSheet extends HandlebarsApplicationMixin(foundry.app
 				}
 			},
 
+			shadowCall() { return rollShadowCall(this.actor); },
 			editAttribute: null,
 			actorSwitch: OnActorSwitch,
 			bioVisibility: OnBioVisibilityToggle,

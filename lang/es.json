@@ -28,6 +28,13 @@
 	"TYPES.Item.Sphere": "Sphere",
 	"TYPES.Item.Realm": "Reino",
 	"wod": {
+		"shadowCall": {
+			"name": "Shadow Call",
+			"description": "Se usa en la Tempestad o a la entrada de un Nihil. El grupo decide si el lugar es válido y qué Espectros responden.",
+			"cost": "¿Gastar 1 punto de Angustia temporal para tirar Angustia permanente a dificultad 7? Angustia temporal disponible: {balance}.",
+			"empty": "Shadow Call requiere 1 punto de Angustia temporal.",
+			"unconfirmed": "No se pudo confirmar el cambio de Angustia. Comprueba la reserva antes de volver a intentarlo."
+		},
 		"system": {
 			"world": "¡Mundo actualizado!",
 			"specialtyPreview": "Especialidades de Atributos y Habilidades",

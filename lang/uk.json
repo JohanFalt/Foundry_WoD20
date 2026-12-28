@@ -28,6 +28,13 @@
 	"TYPES.Item.Sphere": "Sphere",
 	"TYPES.Item.Realm": "Realm",
 	"wod": {
+		"shadowCall": {
+			"name": "Shadow Call",
+			"description": "Використовується в Бурі або біля входу до Нігілу. Учасники гри визначають, чи підходить місце і які Спектри відгукнуться.",
+			"cost": "Витратити 1 пункт тимчасового Angst і кинути кубики постійного Angst зі складністю 7? Тимчасовий Angst: {balance}.",
+			"empty": "Для Shadow Call потрібен 1 пункт тимчасового Angst.",
+			"unconfirmed": "Зміну Angst не підтверджено. Перевірте запас перед наступною спробою."
+		},
 		"system": {
 			"world": "World updated!",
 			"specialtyPreview": "Спеціалізації атрибутів і здібностей",

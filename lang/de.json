@@ -28,6 +28,13 @@
 	"TYPES.Item.Sphere": "Sphere",
 	"TYPES.Item.Realm": "Realm",
 	"wod": {
+		"shadowCall": {
+			"name": "Shadow Call",
+			"description": "Im Sturm oder am Eingang eines Nihils einsetzbar. Die Spielrunde entscheidet über den Ort und welche Gespenster antworten.",
+			"cost": "1 temporären Angstpunkt ausgeben und permanente Angst gegen Schwierigkeit 7 würfeln? Temporäre Angst: {balance}.",
+			"empty": "Shadow Call erfordert 1 temporären Angstpunkt.",
+			"unconfirmed": "Die Änderung der Angst wurde nicht bestätigt. Prüfe den Stand vor einem neuen Versuch."
+		},
 		"system": {
 			"world": "Spiel aktualisiert!",
 			"specialtyPreview": "Spezialisierungen der Attribute und Fähigkeiten",

@@ -28,6 +28,13 @@
 	"TYPES.Item.Sphere": "Esfera",
 	"TYPES.Item.Realm": "Reino",
 	"wod": {
+		"shadowCall": {
+			"name": "Shadow Call",
+			"description": "Use na Tempestade ou na entrada de um Nihil. A mesa decide se o local é adequado e quais Espectros respondem.",
+			"cost": "Gastar 1 ponto de Angústia temporária para rolar Angústia permanente com dificuldade 7? Angústia temporária disponível: {balance}.",
+			"empty": "Shadow Call requer 1 ponto de Angústia temporária.",
+			"unconfirmed": "A alteração de Angústia não foi confirmada. Confira a reserva antes de tentar novamente."
+		},
 		"system": {
 			"world": "Mundo atualizado!",
 			"specialtyPreview": "Especializações de Atributos e Habilidades",

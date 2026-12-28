@@ -1,3 +1,4 @@
+import { writeAngstBalance } from "./shadow-call.js";
 import { advantageDiceBonus } from "./advantage-dice-bonus.js";
 import { calculateTotals } from "../scripts/totals.js";
 import { BIO_VIEWERS, isBioFieldVisible } from "./bio-visibility.js";
@@ -1003,8 +1004,13 @@ export const OnDotCounterChange = async function (event, target) {
 			}
 		}
 		
-		setNested(itemData, path, newValue);		
+		setNested(itemData, path, newValue);
 
+		if (this.actor.type === "PC" && this.actor.system.settings.variant === "shadow" &&
+			item.type === "Advantage" && item.system.id === "angst" && parent_dataset.name === "system.temporary") {
+			await writeAngstBalance(item, itemData.system.temporary);
+			return;
+		}
 		await item.update(itemData);
 	} 
 	else {

@@ -21,6 +21,14 @@
 	{{> "systems/worldofdarkness/templates/actor/parts/bio_splatboxes.hbs" locked=locked}}
 </div>
 
+<div class="area-box">
+	<div class="sheet-headline sheet-banner splatFont">{{localize "wod.shadowCall.name"}}</div>
+	<p>{{localize "wod.shadowCall.description"}}</p>
+	{{#if isOwner}}
+		<button type="button" class="button fullSplatColor" data-action="shadowCall">{{localize "wod.shadowCall.name"}}</button>
+	{{/if}}
+</div>
+
 <div class="sheet-area flex-columns" style="min-height: 150px;">
 	<div class="area-box">
 		<div class="clearareaBox sheet-headline sheet-banner splatFont" data-area="passions">

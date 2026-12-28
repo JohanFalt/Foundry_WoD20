@@ -29,6 +29,13 @@
 	"TYPES.Item.Sphere": "Sphere",
 	"TYPES.Item.Realm": "Realm",
 	"wod": {		
+		"shadowCall": {
+			"name": "Shadow Call",
+			"description": "Use in the Tempest or at the entrance to a Nihil. The table decides whether the location qualifies and which Spectres answer.",
+			"cost": "Spend 1 temporary Angst to roll permanent Angst at difficulty 7? Current temporary Angst: {balance}.",
+			"empty": "Shadow Call requires 1 temporary Angst.",
+			"unconfirmed": "The Angst change could not be confirmed. Check the balance before trying again."
+		},
 		"system": {
 			"world": "World updated!",
 			"specialtyPreview": "Attribute and Ability specialties",

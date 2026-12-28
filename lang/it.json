@@ -28,6 +28,13 @@
 	"TYPES.Item.Sphere": "Sphere",
 	"TYPES.Item.Realm": "Reame",
 	"wod": {
+		"shadowCall": {
+			"name": "Shadow Call",
+			"description": "Usabile nella Tempesta o all’ingresso di un Nihil. Il gruppo decide se il luogo è adatto e quali Spettri rispondono.",
+			"cost": "Spendere 1 punto di Angoscia temporanea e tirare Angoscia permanente a difficoltà 7? Angoscia disponibile: {balance}.",
+			"empty": "Shadow Call richiede 1 punto di Angoscia temporanea.",
+			"unconfirmed": "La modifica di Angoscia non è stata confermata. Controlla la riserva prima di riprovare."
+		},
 		"system": {
 			"world": "Mondo aggiornato!",
 			"specialtyPreview": "Specializzazioni di Attributi e Abilità",

@@ -28,6 +28,13 @@
 	"TYPES.Item.Sphere": "Sphere",
 	"TYPES.Item.Realm": "Royaume",
 	"wod": {
+		"shadowCall": {
+			"name": "Shadow Call",
+			"description": "Utilisable dans la Tempête ou à l’entrée d’un Nihil. La table détermine si le lieu convient et quels Spectres répondent.",
+			"cost": "Dépenser 1 point d’Angst temporaire pour lancer l’Angst permanente à difficulté 7 ? Angst temporaire disponible : {balance}.",
+			"empty": "Shadow Call nécessite 1 point d’Angst temporaire.",
+			"unconfirmed": "La modification de l’Angst n’a pas été confirmée. Vérifiez la réserve avant de réessayer."
+		},
 		"system": {
 			"world": "Monde mis à jour!",
 			"specialtyPreview": "Spécialités des attributs et des capacités",
