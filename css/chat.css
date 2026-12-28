@@ -146,6 +146,34 @@ font-family: 'svg';
     align-items: center;
     margin-top: 4px;
 }
+/* Nightmare dice (Changeling) are shown on a row of their own */
+.wod20-roll .tray-roll-area .tray-success-area + div.tray-dice-groups {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 4px;
+}
+.wod20-roll .tray-roll-area .tray-dice-group {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+.wod20-roll .tray-roll-area .tray-dice-label {
+    flex: 0 0 72px;
+}
+.wod20-roll .tray-roll-area .tray-dice-list {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    gap: 2px;
+    align-items: center;
+    min-width: 0;
+}
+.wod20-roll .tray-roll-area img.wod-svg.nightmare-ten {
+    border: 2px solid var(--chat-header-background);
+    border-radius: 6px;
+    box-sizing: border-box;
+}
 .wod20-roll .tray-roll-area .tray-dice {
     margin: 5px;
     scale:2;

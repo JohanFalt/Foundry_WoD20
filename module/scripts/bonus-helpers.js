@@ -1,5 +1,6 @@
 import * as BonusDialog from "../dialogs/dialog-bonus.js";
 import { attributeBuffMatches } from "./attribute-category.js";
+import { bonusActivation, bonusValue, isEntryActive, MAIN_POWER_TYPES } from "./bonus-rating.js";
 
 export default class BonusHelper {
 
@@ -18,7 +19,8 @@ export default class BonusHelper {
         "wod.types.horror",
         "wod.types.stain",
         "wod.types.exaltedcharm",
-        "wod.types.power"
+        "wod.types.power",
+        ...MAIN_POWER_TYPES
     ];
 
     /** Item types whose own bonuses apply only when attacking with that item. */
@@ -546,7 +548,7 @@ export default class BonusHelper {
 
             if (i.system.bonuslist.length > 0) {
 				for (let x = 0; x <= i.system.bonuslist.length - 1; x++) {
-                    if ((i.system.bonuslist[x].type == "attribute_diff") && (i.system.bonuslist[x].isactive) && (i.system.bonuslist[x].settingtype == attribute)) {
+                    if ((i.system.bonuslist[x].type == "attribute_diff") && (isEntryActive(i.system.bonuslist[x], i)) && (i.system.bonuslist[x].settingtype == attribute)) {
                         return true;
                     }
 				}
@@ -578,7 +580,7 @@ export default class BonusHelper {
 
             if (i.system.bonuslist.length > 0) {
 				for (let x = 0; x <= i.system.bonuslist.length - 1; x++) {
-                    if ((i.system.bonuslist[x].type == "attribute_buff") && (i.system.bonuslist[x].isactive) && attributeBuffMatches(i.system.bonuslist[x].settingtype, attribute)) {
+                    if ((i.system.bonuslist[x].type == "attribute_buff") && (isEntryActive(i.system.bonuslist[x], i)) && attributeBuffMatches(i.system.bonuslist[x].settingtype, attribute)) {
                         return true;
                     }
 				}
@@ -610,7 +612,7 @@ export default class BonusHelper {
 
             if (i.system.bonuslist.length > 0) {
 				for (let x = 0; x <= i.system.bonuslist.length - 1; x++) {
-                    if ((i.system.bonuslist[x].type == "attribute_fixed_value") && (i.system.bonuslist[x].isactive) && (i.system.bonuslist[x].settingtype == attribute)) {
+                    if ((i.system.bonuslist[x].type == "attribute_fixed_value") && (isEntryActive(i.system.bonuslist[x], i)) && (i.system.bonuslist[x].settingtype == attribute)) {
                         return true;
                     }
 				}
@@ -642,7 +644,7 @@ export default class BonusHelper {
 
             if (i.system.bonuslist.length > 0) {
 				for (let x = 0; x <= i.system.bonuslist.length - 1; x++) {
-                    if ((i.system.bonuslist[x].type == "attribute_dice_buff") && (i.system.bonuslist[x].isactive) && (i.system.bonuslist[x].settingtype == attribute)) {
+                    if ((i.system.bonuslist[x].type == "attribute_dice_buff") && (isEntryActive(i.system.bonuslist[x], i)) && (i.system.bonuslist[x].settingtype == attribute)) {
                         return true;
                     }
 				}
@@ -674,7 +676,7 @@ export default class BonusHelper {
 
             if (i.system.bonuslist.length > 0) {
 				for (let x = 0; x <= i.system.bonuslist.length - 1; x++) {
-                    if ((i.system.bonuslist[x].type == "attribute_auto_buff") && (i.system.bonuslist[x].isactive) && (i.system.bonuslist[x].settingtype == attribute)) {
+                    if ((i.system.bonuslist[x].type == "attribute_auto_buff") && (isEntryActive(i.system.bonuslist[x], i)) && (i.system.bonuslist[x].settingtype == attribute)) {
                         return true;
                     }
 				}
@@ -706,19 +708,19 @@ export default class BonusHelper {
 
             if (i.system.bonuslist.length > 0) {
 				for (let x = 0; x <= i.system.bonuslist.length - 1; x++) {
-                    if ((i.system.bonuslist[x]?.type == "ability_diff") && (i.system.bonuslist[x]?.isactive) && (i.system.bonuslist[x]?.settingtype == ability)) {
+                    if ((i.system.bonuslist[x]?.type == "ability_diff") && (isEntryActive(i.system.bonuslist[x], i)) && (i.system.bonuslist[x]?.settingtype == ability)) {
                         return true;
                     }
 
-                    if ((i.system.bonuslist[x]?.type == "ability_diff") && (i.system.bonuslist[x]?.isactive) && (i.system.bonuslist[x]?.settingtype == CONFIG.worldofdarkness.talents[ability])) {
+                    if ((i.system.bonuslist[x]?.type == "ability_diff") && (isEntryActive(i.system.bonuslist[x], i)) && (i.system.bonuslist[x]?.settingtype == CONFIG.worldofdarkness.talents[ability])) {
                         return true;
                     }
 
-                    if ((i.system.bonuslist[x]?.type == "ability_diff") && (i.system.bonuslist[x]?.isactive) && (i.system.bonuslist[x]?.settingtype == CONFIG.worldofdarkness.skills[ability])) {
+                    if ((i.system.bonuslist[x]?.type == "ability_diff") && (isEntryActive(i.system.bonuslist[x], i)) && (i.system.bonuslist[x]?.settingtype == CONFIG.worldofdarkness.skills[ability])) {
                         return true;
                     }
 
-                    if ((i.system.bonuslist[x]?.type == "ability_diff") && (i.system.bonuslist[x]?.isactive) && (i.system.bonuslist[x]?.settingtype == CONFIG.worldofdarkness.knowledges[ability])) {
+                    if ((i.system.bonuslist[x]?.type == "ability_diff") && (isEntryActive(i.system.bonuslist[x], i)) && (i.system.bonuslist[x]?.settingtype == CONFIG.worldofdarkness.knowledges[ability])) {
                         return true;
                     }
 				}
@@ -750,19 +752,19 @@ export default class BonusHelper {
 
             if (i.system.bonuslist.length > 0) {
 				for (let x = 0; x <= i.system.bonuslist.length - 1; x++) {
-                    if ((i.system.bonuslist[x].type == "ability_buff") && (i.system.bonuslist[x].isactive) && (i.system.bonuslist[x].settingtype == ability)) {
+                    if ((i.system.bonuslist[x].type == "ability_buff") && (isEntryActive(i.system.bonuslist[x], i)) && (i.system.bonuslist[x].settingtype == ability)) {
                         return true;
                     }
 
-                    if ((i.system.bonuslist[x]?.type == "ability_buff") && (i.system.bonuslist[x]?.isactive) && (i.system.bonuslist[x]?.settingtype == CONFIG.worldofdarkness.talents[ability])) {
+                    if ((i.system.bonuslist[x]?.type == "ability_buff") && (isEntryActive(i.system.bonuslist[x], i)) && (i.system.bonuslist[x]?.settingtype == CONFIG.worldofdarkness.talents[ability])) {
                         return true;
                     }
 
-                    if ((i.system.bonuslist[x]?.type == "ability_buff") && (i.system.bonuslist[x]?.isactive) && (i.system.bonuslist[x]?.settingtype == CONFIG.worldofdarkness.skills[ability])) {
+                    if ((i.system.bonuslist[x]?.type == "ability_buff") && (isEntryActive(i.system.bonuslist[x], i)) && (i.system.bonuslist[x]?.settingtype == CONFIG.worldofdarkness.skills[ability])) {
                         return true;
                     }
 
-                    if ((i.system.bonuslist[x]?.type == "ability_buff") && (i.system.bonuslist[x]?.isactive) && (i.system.bonuslist[x]?.settingtype == CONFIG.worldofdarkness.knowledges[ability])) {
+                    if ((i.system.bonuslist[x]?.type == "ability_buff") && (isEntryActive(i.system.bonuslist[x], i)) && (i.system.bonuslist[x]?.settingtype == CONFIG.worldofdarkness.knowledges[ability])) {
                         return true;
                     }
 				}
@@ -801,7 +803,7 @@ export default class BonusHelper {
 
             if (i.system.bonuslist.length > 0) {
 				for (let x = 0; x <= i.system.bonuslist.length - 1; x++) {
-                    if ((i.system.bonuslist[x]?.type == "attack_diff") && (i.system.bonuslist[x]?.isactive) && (i.system.bonuslist[x]?.settingtype == weapontype)) {
+                    if ((i.system.bonuslist[x]?.type == "attack_diff") && (isEntryActive(i.system.bonuslist[x], i)) && (i.system.bonuslist[x]?.settingtype == weapontype)) {
                         return true;
                     }
 				}
@@ -840,7 +842,7 @@ export default class BonusHelper {
 
             if (i.system.bonuslist.length > 0) {
 				for (let x = 0; x <= i.system.bonuslist.length - 1; x++) {
-                    if ((i.system.bonuslist[x].type == "attack_buff") && (i.system.bonuslist[x].isactive) && (i.system.bonuslist[x].settingtype == weapontype)) {
+                    if ((i.system.bonuslist[x].type == "attack_buff") && (isEntryActive(i.system.bonuslist[x], i)) && (i.system.bonuslist[x].settingtype == weapontype)) {
                         return true;
                     }
 				}
@@ -867,7 +869,7 @@ export default class BonusHelper {
 
             if (i.system.bonuslist.length > 0) {
 				for (let x = 0; x <= i.system.bonuslist.length - 1; x++) {
-                    if ((i.system.bonuslist[x].type == "initiative_buff") && (i.system.bonuslist[x].isactive)) {
+                    if ((i.system.bonuslist[x].type == "initiative_buff") && (isEntryActive(i.system.bonuslist[x], i))) {
                         return true;
                     }
 				}
@@ -908,7 +910,7 @@ export default class BonusHelper {
                         }
                     }
                     else {
-                        if ((i.system.bonuslist[x].type == "soak_buff") && (i.system.bonuslist[x].isactive)) {
+                        if ((i.system.bonuslist[x].type == "soak_buff") && (isEntryActive(i.system.bonuslist[x], i))) {
                             return true;
                         }
                     }
@@ -936,7 +938,7 @@ export default class BonusHelper {
 
             if (i.system.bonuslist.length > 0) {
 				for (let x = 0; x <= i.system.bonuslist.length - 1; x++) {
-                    if ((i.system.bonuslist[x].type == "soak_diff") && (i.system.bonuslist[x].isactive)) {
+                    if ((i.system.bonuslist[x].type == "soak_diff") && (isEntryActive(i.system.bonuslist[x], i))) {
                         return true;
                     }
 				}
@@ -963,7 +965,7 @@ export default class BonusHelper {
 
             if (i.system.bonuslist.length > 0) {
 				for (let x = 0; x <= i.system.bonuslist.length - 1; x++) {
-                    if ((i.system.bonuslist[x]?.type == "frenzy_diff") && (i.system.bonuslist[x]?.isactive)) {
+                    if ((i.system.bonuslist[x]?.type == "frenzy_diff") && (isEntryActive(i.system.bonuslist[x], i))) {
                         return true;
                     }
 				}
@@ -990,7 +992,7 @@ export default class BonusHelper {
 
             if (i.system.bonuslist.length > 0) {
 				for (let x = 0; x <= i.system.bonuslist.length - 1; x++) {
-                    if ((i.system.bonuslist[x].type == "frenzy_buff") && (i.system.bonuslist[x].isactive)) {
+                    if ((i.system.bonuslist[x].type == "frenzy_buff") && (isEntryActive(i.system.bonuslist[x], i))) {
                         return true;
                     }
 				}
@@ -1017,7 +1019,7 @@ export default class BonusHelper {
 
             if (i.system.bonuslist.length > 0) {
 				for (let x = 0; x <= i.system.bonuslist.length - 1; x++) {
-                    if ((i.system.bonuslist[x].type == "health_buff") && (i.system.bonuslist[x].isactive)) {
+                    if ((i.system.bonuslist[x].type == "health_buff") && (isEntryActive(i.system.bonuslist[x], i))) {
                         return true;
                     }
 				}
@@ -1036,7 +1038,7 @@ export default class BonusHelper {
             const listed = this.asBonuslist(item.system?.bonuslist);
             const bonuses = item.type === "Bonus" ? [item.system, ...listed] : listed;
             for (const bonus of bonuses) {
-                if (bonus?.type !== "movement_buff" || !bonus.isactive || bonus.settingtype !== gait) continue;
+                if (bonus?.type !== "movement_buff" || !isEntryActive(bonus, item) || bonus.settingtype !== gait) continue;
                 modifiers ??= { multiplier: null, addition: 0 };
                 const value = parseFloat(bonus.value) || 0;
                 if (bonus.movementmode === "add") modifiers.addition += value;
@@ -1082,8 +1084,8 @@ export default class BonusHelper {
 
             if (i.system.bonuslist.length > 0) {
 				for (let x = 0; x <= i.system.bonuslist.length - 1; x++) {
-                    if ((i.system.bonuslist[x].type == "attribute_diff") && (i.system.bonuslist[x].isactive) && (i.system.bonuslist[x].settingtype == attribute)) {
-                        bonus += parseInt(i.system.bonuslist[x].value);
+                    if ((i.system.bonuslist[x].type == "attribute_diff") && (isEntryActive(i.system.bonuslist[x], i)) && (i.system.bonuslist[x].settingtype == attribute)) {
+                        bonus += parseInt(bonusValue(actor, i, i.system.bonuslist[x]));
                     }
 				}
 			}
@@ -1116,8 +1118,8 @@ export default class BonusHelper {
 
             if (i.system.bonuslist.length > 0) {
 				for (let x = 0; x <= i.system.bonuslist.length - 1; x++) {
-                    if ((i.system.bonuslist[x].type == "attribute_buff") && (i.system.bonuslist[x].isactive) && attributeBuffMatches(i.system.bonuslist[x].settingtype, attribute)) {
-                        bonus += parseInt(i.system.bonuslist[x].value);
+                    if ((i.system.bonuslist[x].type == "attribute_buff") && (isEntryActive(i.system.bonuslist[x], i)) && attributeBuffMatches(i.system.bonuslist[x].settingtype, attribute)) {
+                        bonus += parseInt(bonusValue(actor, i, i.system.bonuslist[x]));
                     }
 				}
 			}
@@ -1148,8 +1150,8 @@ export default class BonusHelper {
 
             if (i.system.bonuslist.length > 0) {
 				for (let x = 0; x <= i.system.bonuslist.length - 1; x++) {
-                    if ((i.system.bonuslist[x].type == "attribute_fixed_value") && (i.system.bonuslist[x].isactive) && (i.system.bonuslist[x].settingtype == attribute)) {
-                        return i.system.bonuslist[x].value;
+                    if ((i.system.bonuslist[x].type == "attribute_fixed_value") && (isEntryActive(i.system.bonuslist[x], i)) && (i.system.bonuslist[x].settingtype == attribute)) {
+                        return bonusValue(actor, i, i.system.bonuslist[x]);
                     }
 				}
 			}
@@ -1182,8 +1184,8 @@ export default class BonusHelper {
 
             if (i.system.bonuslist.length > 0) {
 				for (let x = 0; x <= i.system.bonuslist.length - 1; x++) {
-                    if ((i.system.bonuslist[x].type == "attribute_dice_buff") && (i.system.bonuslist[x].isactive) && (i.system.bonuslist[x].settingtype == attribute)) {
-                        bonus += parseInt(i.system.bonuslist[x].value);
+                    if ((i.system.bonuslist[x].type == "attribute_dice_buff") && (isEntryActive(i.system.bonuslist[x], i)) && (i.system.bonuslist[x].settingtype == attribute)) {
+                        bonus += parseInt(bonusValue(actor, i, i.system.bonuslist[x]));
                     }
 				}
 			}
@@ -1216,8 +1218,8 @@ export default class BonusHelper {
 
             if (i.system.bonuslist.length > 0) {
 				for (let x = 0; x <= i.system.bonuslist.length - 1; x++) {
-                    if ((i.system.bonuslist[x].type == "attribute_auto_buff") && (i.system.bonuslist[x].isactive) && (i.system.bonuslist[x].settingtype == attribute)) {
-                        bonus += parseInt(i.system.bonuslist[x].value);
+                    if ((i.system.bonuslist[x].type == "attribute_auto_buff") && (isEntryActive(i.system.bonuslist[x], i)) && (i.system.bonuslist[x].settingtype == attribute)) {
+                        bonus += parseInt(bonusValue(actor, i, i.system.bonuslist[x]));
                     }
 				}
 			}
@@ -1250,17 +1252,17 @@ export default class BonusHelper {
 
             if (i.system.bonuslist.length > 0) {
 				for (let x = 0; x <= i.system.bonuslist.length - 1; x++) {
-                    if ((i.system.bonuslist[x]?.type == "ability_diff") && (i.system.bonuslist[x]?.isactive) && (i.system.bonuslist[x]?.settingtype == ability)) {
-                        bonus += parseInt(i.system.bonuslist[x].value);
+                    if ((i.system.bonuslist[x]?.type == "ability_diff") && (isEntryActive(i.system.bonuslist[x], i)) && (i.system.bonuslist[x]?.settingtype == ability)) {
+                        bonus += parseInt(bonusValue(actor, i, i.system.bonuslist[x]));
                     }
-                    else if ((i.system.bonuslist[x]?.type == "ability_diff") && (i.system.bonuslist[x]?.isactive) && (i.system.bonuslist[x]?.settingtype == CONFIG.worldofdarkness.talents[ability])) {
-                        bonus += parseInt(i.system.bonuslist[x].value);
+                    else if ((i.system.bonuslist[x]?.type == "ability_diff") && (isEntryActive(i.system.bonuslist[x], i)) && (i.system.bonuslist[x]?.settingtype == CONFIG.worldofdarkness.talents[ability])) {
+                        bonus += parseInt(bonusValue(actor, i, i.system.bonuslist[x]));
                     }
-                    else if ((i.system.bonuslist[x]?.type == "ability_diff") && (i.system.bonuslist[x]?.isactive) && (i.system.bonuslist[x]?.settingtype == CONFIG.worldofdarkness.skills[ability])) {
-                        bonus += parseInt(i.system.bonuslist[x].value);
+                    else if ((i.system.bonuslist[x]?.type == "ability_diff") && (isEntryActive(i.system.bonuslist[x], i)) && (i.system.bonuslist[x]?.settingtype == CONFIG.worldofdarkness.skills[ability])) {
+                        bonus += parseInt(bonusValue(actor, i, i.system.bonuslist[x]));
                     }
-                    else if ((i.system.bonuslist[x]?.type == "ability_diff") && (i.system.bonuslist[x]?.isactive) && (i.system.bonuslist[x]?.settingtype == CONFIG.worldofdarkness.knowledges[ability])) {
-                        bonus += parseInt(i.system.bonuslist[x].value);
+                    else if ((i.system.bonuslist[x]?.type == "ability_diff") && (isEntryActive(i.system.bonuslist[x], i)) && (i.system.bonuslist[x]?.settingtype == CONFIG.worldofdarkness.knowledges[ability])) {
+                        bonus += parseInt(bonusValue(actor, i, i.system.bonuslist[x]));
                     }
 				}
 			}
@@ -1293,17 +1295,17 @@ export default class BonusHelper {
 
             if (i.system.bonuslist.length > 0) {
 				for (let x = 0; x <= i.system.bonuslist.length - 1; x++) {
-                    if ((i.system.bonuslist[x].type == "ability_buff") && (i.system.bonuslist[x].isactive) && (i.system.bonuslist[x].settingtype == ability)) {
-                        bonus += parseInt(i.system.bonuslist[x].value);
+                    if ((i.system.bonuslist[x].type == "ability_buff") && (isEntryActive(i.system.bonuslist[x], i)) && (i.system.bonuslist[x].settingtype == ability)) {
+                        bonus += parseInt(bonusValue(actor, i, i.system.bonuslist[x]));
                     }
-                    else if ((i.system.bonuslist[x]?.type == "ability_buff") && (i.system.bonuslist[x]?.isactive) && (i.system.bonuslist[x]?.settingtype == CONFIG.worldofdarkness.talents[ability])) {
-                        bonus += parseInt(i.system.bonuslist[x].value);
+                    else if ((i.system.bonuslist[x]?.type == "ability_buff") && (isEntryActive(i.system.bonuslist[x], i)) && (i.system.bonuslist[x]?.settingtype == CONFIG.worldofdarkness.talents[ability])) {
+                        bonus += parseInt(bonusValue(actor, i, i.system.bonuslist[x]));
                     }
-                    else if ((i.system.bonuslist[x]?.type == "ability_buff") && (i.system.bonuslist[x]?.isactive) && (i.system.bonuslist[x]?.settingtype == CONFIG.worldofdarkness.skills[ability])) {
-                        bonus += parseInt(i.system.bonuslist[x].value);
+                    else if ((i.system.bonuslist[x]?.type == "ability_buff") && (isEntryActive(i.system.bonuslist[x], i)) && (i.system.bonuslist[x]?.settingtype == CONFIG.worldofdarkness.skills[ability])) {
+                        bonus += parseInt(bonusValue(actor, i, i.system.bonuslist[x]));
                     }
-                    else if ((i.system.bonuslist[x]?.type == "ability_buff") && (i.system.bonuslist[x]?.isactive) && (i.system.bonuslist[x]?.settingtype == CONFIG.worldofdarkness.knowledges[ability])) {
-                        bonus += parseInt(i.system.bonuslist[x].value);
+                    else if ((i.system.bonuslist[x]?.type == "ability_buff") && (isEntryActive(i.system.bonuslist[x], i)) && (i.system.bonuslist[x]?.settingtype == CONFIG.worldofdarkness.knowledges[ability])) {
+                        bonus += parseInt(bonusValue(actor, i, i.system.bonuslist[x]));
                     }
 				}
 			}
@@ -1343,8 +1345,8 @@ export default class BonusHelper {
 
             if (i.system.bonuslist.length > 0) {
 				for (let x = 0; x <= i.system.bonuslist.length - 1; x++) {
-                    if ((i.system.bonuslist[x].type == "attack_buff") && (i.system.bonuslist[x].isactive) && (i.system.bonuslist[x].settingtype == weapontype)) {
-                        bonus += parseInt(i.system.bonuslist[x].value);
+                    if ((i.system.bonuslist[x].type == "attack_buff") && (isEntryActive(i.system.bonuslist[x], i)) && (i.system.bonuslist[x].settingtype == weapontype)) {
+                        bonus += parseInt(bonusValue(actor, i, i.system.bonuslist[x]));
                     }
 				}
 			}
@@ -1384,8 +1386,8 @@ export default class BonusHelper {
 
             if (i.system.bonuslist.length > 0) {
 				for (let x = 0; x <= i.system.bonuslist.length - 1; x++) {
-                    if ((i.system.bonuslist[x]?.type == "attack_diff") && (i.system.bonuslist[x]?.isactive) && (i.system.bonuslist[x]?.settingtype == weapontype)) {
-                        bonus += parseInt(i.system.bonuslist[x].value);
+                    if ((i.system.bonuslist[x]?.type == "attack_diff") && (isEntryActive(i.system.bonuslist[x], i)) && (i.system.bonuslist[x]?.settingtype == weapontype)) {
+                        bonus += parseInt(bonusValue(actor, i, i.system.bonuslist[x]));
                     }
 				}
 			}
@@ -1413,8 +1415,8 @@ export default class BonusHelper {
 
             if (i.system.bonuslist.length > 0) {
 				for (let x = 0; x <= i.system.bonuslist.length - 1; x++) {
-                    if ((i.system.bonuslist[x].type == "initiative_buff") && (i.system.bonuslist[x].isactive)) {
-                        bonus += parseInt(i.system.bonuslist[x].value);
+                    if ((i.system.bonuslist[x].type == "initiative_buff") && (isEntryActive(i.system.bonuslist[x], i))) {
+                        bonus += parseInt(bonusValue(actor, i, i.system.bonuslist[x]));
                     }
 				}
 			}
@@ -1464,8 +1466,8 @@ export default class BonusHelper {
 
             if (i.system.bonuslist.length > 0) {
 				for (let x = 0; x <= i.system.bonuslist.length - 1; x++) {
-                    if ((i.system.bonuslist[x].type == "soak_buff") && (i.system.bonuslist[x].isactive) && this.matchesSoakBuffSetting(i.system.bonuslist[x].settingtype, damagetype)) {
-                        bonus += parseInt(i.system.bonuslist[x].value);
+                    if ((i.system.bonuslist[x].type == "soak_buff") && (isEntryActive(i.system.bonuslist[x], i)) && this.matchesSoakBuffSetting(i.system.bonuslist[x].settingtype, damagetype)) {
+                        bonus += parseInt(bonusValue(actor, i, i.system.bonuslist[x]));
                     }
 				}
 			}
@@ -1493,8 +1495,8 @@ export default class BonusHelper {
 
             if (i.system.bonuslist.length > 0) {
 				for (let x = 0; x <= i.system.bonuslist.length - 1; x++) {
-                    if ((i.system.bonuslist[x].type == "soak_diff") && (i.system.bonuslist[x].isactive)) {
-                        bonus += parseInt(i.system.bonuslist[x].value);
+                    if ((i.system.bonuslist[x].type == "soak_diff") && (isEntryActive(i.system.bonuslist[x], i))) {
+                        bonus += parseInt(bonusValue(actor, i, i.system.bonuslist[x]));
                     }
 				}
 			}
@@ -1522,8 +1524,8 @@ export default class BonusHelper {
 
             if (i.system.bonuslist.length > 0) {
 				for (let x = 0; x <= i.system.bonuslist.length - 1; x++) {
-                    if ((i.system.bonuslist[x].type == "frenzy_buff") && (i.system.bonuslist[x].isactive)) {
-                        bonus += parseInt(i.system.bonuslist[x].value);
+                    if ((i.system.bonuslist[x].type == "frenzy_buff") && (isEntryActive(i.system.bonuslist[x], i))) {
+                        bonus += parseInt(bonusValue(actor, i, i.system.bonuslist[x]));
                     }
 				}
 			}
@@ -1551,8 +1553,8 @@ export default class BonusHelper {
 
             if (i.system.bonuslist.length > 0) {
 				for (let x = 0; x <= i.system.bonuslist.length - 1; x++) {
-                    if ((i.system.bonuslist[x]?.type == "frenzy_diff") && (i.system.bonuslist[x]?.isactive)) {
-                        bonus += parseInt(i.system.bonuslist[x].value);
+                    if ((i.system.bonuslist[x]?.type == "frenzy_diff") && (isEntryActive(i.system.bonuslist[x], i))) {
+                        bonus += parseInt(bonusValue(actor, i, i.system.bonuslist[x]));
                     }
 				}
 			}
@@ -1585,8 +1587,8 @@ export default class BonusHelper {
 
             if (i.system.bonuslist.length > 0) {
 				for (let x = 0; x <= i.system.bonuslist.length - 1; x++) {
-                    if ((i.system.bonuslist[x].type == "health_buff") && (i.system.bonuslist[x].settingtype == healthlevel) && (i.system.bonuslist[x].isactive)) {
-                        bonus += parseInt(i.system.bonuslist[x].value);
+                    if ((i.system.bonuslist[x].type == "health_buff") && (i.system.bonuslist[x].settingtype == healthlevel) && (isEntryActive(i.system.bonuslist[x], i))) {
+                        bonus += parseInt(bonusValue(actor, i, i.system.bonuslist[x]));
                     }
 				}
 			}
@@ -1637,7 +1639,7 @@ export default class BonusHelper {
                     // Use parseFloat for movement_buff to support decimal multipliers
                     const value = (type === "movement_buff") 
                         ? (parseFloat(bonusEntry.value) || 0)
-                        : (parseInt(bonusEntry.value) || 0);
+                        : (parseInt(bonusValue(actor, i, bonusEntry)) || 0);
                     
                     const itemData = {
                         name: bonusEntry.name,
@@ -1646,7 +1648,7 @@ export default class BonusHelper {
                         system: {
                             isremovable: false,
                             iscreated: true,
-                            isactive: bonusEntry.isactive,
+                            isactive: isEntryActive(bonusEntry, i),
                             version: i.system.version,
                             parentid: i._id,
                             settingtype: bonusEntry.settingtype,
@@ -1658,6 +1660,10 @@ export default class BonusHelper {
                     if (type === "movement_buff") itemData.system.movementmode = bonusEntry.movementmode ?? "multiply";
                     const item = new Item(itemData);
                     item.origin = i.name;
+                    // The effects list cannot toggle these, so it marks them instead.
+                    const activation = bonusActivation(bonusEntry, i);
+                    // "item" follows the item's box, so the list can toggle it like any other.
+                    item.activation = activation === "item" ? "" : activation;
                     bonuslist.push(item);
                 }
             }

@@ -68,11 +68,12 @@ async function soak({ actor, damageKey = "bashing", incoming, faces, soaktype = 
     await dialog._soakRoll({ preventDefault() {} });
 
     const card = JSON.stringify(env.renderedTemplates.at(-1)?.data);
-    const match = card.match(/wod\.dice\.unsoakeddamage \{\\"unsoaked\\":(\d+),\\"incoming\\":(\d+)\}/);
+    const match = card.match(/wod\.dice\.markedhealth \{\\"amount\\":(\d+),/);
     const track = soaktype === "chimerical" ? actor.system.health.damage.chimerical : actor.system.health.damage;
 
     return {
         chat: match ? Number(match[1]) : null,
+        info: env.renderedTemplates.at(-1)?.data.data?.info ?? [],
         bashing: track.bashing,
         lethal: track.lethal,
         aggravated: track.aggravated
@@ -160,4 +161,51 @@ test("soak dialog: a vampire with 6 lethal and 1 empty box takes 6 bashing, soak
     assert.equal(result.chat, 2);
     assert.equal(result.lethal, 7);
     assert.equal(result.bashing, 0);
+});
+
+/** The damage lines of a soak card, without difficulty and other roll information. */
+function damageLines(info) {
+    return info.filter(line => /wod\.dice\.(incomingdamage|soaked|halvedvampire|markedhealth|didnotfit) /.test(line));
+}
+
+const line = (key, data) => `wod.dice.${key} ${JSON.stringify(data)}`;
+
+test("soak card: a vampire's bashing damage shows incoming, soaked, halved and marked damage", async () => {
+    const result = await soak({ actor: pc(PC_VAMPIRE), incoming: 5, faces: TWO_SUCCESSES });
+    const type = "wod.health.bashing";
+
+    assert.deepEqual(damageLines(result.info), [
+        line("incomingdamage", { amount: 5, type }),
+        line("soaked", { amount: 2 }),
+        line("halvedvampire", { before: 3, after: 1 }),
+        line("markedhealth", { amount: 1, type })
+    ]);
+});
+
+test("soak card: no halving line for a mortal or when everything was soaked", async () => {
+    const mortal = await soak({ actor: pc(PC_MORTAL), incoming: 5, faces: TWO_SUCCESSES });
+    assert.equal(mortal.info.some(text => text.startsWith("wod.dice.halvedvampire")), false);
+
+    const soaked = await soak({ actor: pc(PC_VAMPIRE), incoming: 1, faces: TWO_SUCCESSES });
+    assert.equal(soaked.info.some(text => text.startsWith("wod.dice.halvedvampire")), false);
+    assert.equal(soaked.info.includes(line("soaked", { amount: 1 })), true);
+});
+
+test("soak card: damage that does not fit on the health track is reported", async () => {
+    const result = await soak({
+        actor: pc(PC_VAMPIRE),
+        damageKey: "lethal",
+        incoming: 5,
+        faces: TWO_SUCCESSES,
+        damage: { bashing: 0, lethal: 6, aggravated: 0 }
+    });
+
+    assert.equal(result.chat, 1);
+    assert.equal(damageLines(result.info).at(-1), line("didnotfit", { amount: 2 }));
+});
+
+test("soak card: no damage lines when no incoming damage was given", async () => {
+    const result = await soak({ actor: pc(PC_VAMPIRE), incoming: 0, faces: TWO_SUCCESSES });
+
+    assert.deepEqual(damageLines(result.info), []);
 });

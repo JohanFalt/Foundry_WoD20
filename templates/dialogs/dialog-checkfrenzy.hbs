@@ -18,16 +18,37 @@
         <div class="dialog-area">
             <div class="headline splatFont">{{localize "wod.dialog.checkfrenzy.fenzybonus"}}</div>
             <div class="dialog-valueBox">
-                <input class="editable" type="text" id="rageMod" name="rageMod" value="0" autofocus />
+                <input class="editable" type="text" id="rageMod" name="rageMod" value="{{object.rageBonus}}" autofocus />
             </div>
         </div>
 
-        <div class="dialog-area">
-            <div class="headline splatFont">{{localize "wod.dialog.successesrolled"}}</div>
-            <div class="dialog-valueBox">
-                <input type="text" value="{{object.numSuccesses}}" />
+        {{#if instinct}}
+            <div class="dialog-area">
+                <div class="infobox centerText">
+                    {{#if instinct.isfrenzy}}
+                        {{localize "wod.dialog.checkfrenzy.ridethewave"}}
+                    {{else if instinct.maychoose}}
+                        {{localize "wod.dialog.checkfrenzy.instinctchoice"}}
+                    {{else}}
+                        {{localize "wod.dialog.checkfrenzy.instinctalways"}}
+                    {{/if}}
+                </div>
             </div>
-        </div>
+        {{else}}
+            <div class="dialog-area">
+                <div class="headline splatFont">{{localize "wod.dialog.successesrolled"}}</div>
+                <div class="dialog-valueBox">
+                    <input type="text" value="{{object.numSuccesses}} / {{object.successesRequired}}" readonly />
+                </div>
+            </div>
+
+            {{#if object.turnsResisted}}
+                <div class="dialog-area">
+                    <div class="headline splatFont">{{localize "wod.dialog.checkfrenzy.turnsresisted"}}</div>
+                    <div class="dialog-valueBox">{{object.turnsResisted}}</div>
+                </div>
+            {{/if}}
+        {{/if}}
 
     {{/if}}
 
@@ -56,7 +77,13 @@
     {{/if}}
 
     <div class="centerText">
-        <button id="actionButton" class="button fullSplatColor pointer actionbutton dialog-two-button">{{localize "wod.dice.roll"}}</button>
+        <button id="actionButton" class="button fullSplatColor pointer actionbutton dialog-two-button">
+            {{~#if instinct~}}
+                {{~#if instinct.isfrenzy~}}{{localize "wod.dialog.checkfrenzy.rollinstinct"}}{{~else~}}{{localize "wod.dialog.checkfrenzy.enterfrenzy"}}{{~/if~}}
+            {{~else~}}
+                {{localize "wod.dice.roll"}}
+            {{~/if~}}
+        </button>
         <button id="closeButton" class="button fullSplatColor pointer closebutton dialog-two-button">{{localize "wod.dialog.close"}}</button>
     </div>
 

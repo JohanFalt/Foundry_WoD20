@@ -1,6 +1,7 @@
 <div class="item-row-area power-itemlist mainpower-row">
     <div class="dragrow headlineNormal power-itemlist" data-itemid="{{mainpower._id}}">
         <div class="width-iconbox draggable"><i class="icon fa-solid fa-grip-vertical"></i></div>
+        <div class="item-activeBox"><input class="item-active pointer" name="item.system.isactive" type="checkbox" title="{{localize 'wod.power.active'}}" data-itemid="{{mainpower._id}}" data-type="isactive" data-action="itemActive" {{isChecked mainpower.system.isactive}}></input></div>
 
         <div class="splatFont width-namebox">{{mainpower.name}}</div>
 

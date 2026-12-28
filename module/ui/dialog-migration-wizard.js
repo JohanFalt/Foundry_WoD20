@@ -2,7 +2,8 @@ const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
 export class DialogMigrationWizard extends HandlebarsApplicationMixin(ApplicationV2) {
     constructor(messages, readMessageSetting = null) {
-        super();
+        // One window per message, so two unread messages do not replace each other.
+        super({ id: `wod-migration-wizard-${readMessageSetting ?? "info"}` });
         this.messages = messages || [];
         this.currentPageIndex = 0;
         this.readMessageSetting = readMessageSetting;

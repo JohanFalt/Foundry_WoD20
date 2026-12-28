@@ -224,7 +224,68 @@ for (const editor of ["standalone", "embedded"]) {
         await submit(valid);
         await submit("");
         await submit('["","absent"]');
-        assert.deepEqual(saved, [valid]);
+        // The item sheet still saves the rest of the form when the target is invalid.
+        assert.deepEqual(saved, editor === "standalone" ? [valid, undefined, undefined] : [valid]);
         assert.equal(env.warnings.length, 2);
     });
 }
+
+test("chat and dialog values name the Advantage bonus separately", async () => {
+    const wp = track("willpower", 5);
+    const actor = pc(wp, buff(wp));
+    installEnvWithRegister({actors: [actor], config: {attributeSettings: "20th", specialityLevel: 4}});
+    game.user = {id: "qa", isGM: true};
+    const object = new GeneralRoll("willpower", "noability", actor);
+    const dialog = Object.assign(Object.create(DialogGeneralRoll.prototype), {
+        actor, object, options: {classes: []}, isDialog: true, isFreeRole: false
+    });
+    const data = await dialog.getData();
+    assert.equal(data.object.attributeValue, 5);
+    assert.equal(data.object.advantageBonus, 2);
+});
+
+const {Magicitem, DialogItem} = await import("../module/dialogs/dialog-item.js");
+const {OtherTrait, DialogRoll} = await import("../module/dialogs/dialog-trait.js");
+
+const rollable = {name: "Thing", type: "Item", system: {dice1: "willpower", dice2: "", bonus: 0, difficulty: 6, type: "wod.types.othertraits"}};
+
+for (const [name, Model, Dialog] of [["item", Magicitem, DialogItem], ["trait", OtherTrait, DialogRoll]]) {
+    test(name + " rolls with an Advantage in the pool add the bonus once", async () => {
+        const wp = track("willpower", 5);
+        const actor = pc(wp, buff(wp));
+        await checkDice(actor, 7, async () => {
+            const dialog = Object.assign(Object.create(Dialog.prototype), {actor, object: new Model(rollable), close() {}});
+            Object.getPrototypeOf(Dialog.prototype).getData ??= function () { return {object: this.object}; };
+            await dialog.getData();
+            await dialog.getData();
+            await dialog._rollPower();
+        });
+    });
+}
+
+function fetish(actor) {
+    actor.getEmbeddedDocument = async () => ({name: "Fetish", type: "Fetish", system: {difficulty: 6, details: ""}});
+    return Action.RollDialog({rollitem: "true", itemid: "f", object: "Fetish"}, actor);
+}
+
+for (const [id, hasgnosis] of [["willpower", false], ["gnosis", true]]) {
+    test("Fetish activation rolls " + id + " with its bonus on a PC", async () => {
+        const item = track(id, 5);
+        const actor = pc(item, buff(item));
+        actor.system.settings.hasgnosis = hasgnosis;
+        actor.system.advantages[id] = structuredClone(item);
+        await checkDice(actor, 7, () => fetish(actor));
+    });
+}
+
+test("remain active adds the Rage bonus on a PC only", async () => {
+    const rage = track("rage", 5);
+    const actor = pc(rage, buff(rage));
+    actor.system.advantages.rage = structuredClone(rage);
+    await checkDice(actor, 7, () => Action.RollDialog({macroimage: "true", rollremainactive: "true"}, actor));
+
+    const legacy = pc(rage, buff(rage));
+    legacy.type = "Werewolf";
+    legacy.system.advantages.rage = {permanent: 5};
+    await checkDice(legacy, 5, () => Action.RollDialog({macroimage: "true", rollremainactive: "true"}, legacy));
+});
