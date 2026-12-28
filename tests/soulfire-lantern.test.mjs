@@ -178,11 +178,10 @@ test("all operations must confirm this specific lantern payment", async () => {
     }
 });
 
-function openLanternEditor(item) {
-    const input = {
-        defaultValue: String(item.system.container.value),
-        dataset: {receipt: item.getFlag("worldofdarkness", "lanternReceipt") ?? ""}
-    };
+function openLanternEditor(item, input = {
+    defaultValue: String(item.system.container.value),
+    dataset: {receipt: item.getFlag("worldofdarkness", "lanternReceipt") ?? ""}
+}) {
     return Object.assign(Object.create(ItemSheet.prototype), {
         item, editors: {}, render() {}, form: {elements: {namedItem: () => input}}
     });
@@ -250,4 +249,28 @@ test("saving a name or description from an older form omits balance and receipt"
     }
     assert.equal(writes.length, 1);
     assert.equal(item.system.container.value, 1);
+});
+
+test("activation between getData and rendering leaves the form bound to its original receipt", async () => {
+    const {item, actor, writes, warnings} = setup(3);
+    foundry.applications.api.DialogV2.confirm = async () => true;
+    await activateSoulfireLantern(actor, item.id);
+    const data = structuredClone({system: item.system, flags: item.flags});
+    const context = {data, item};
+    await activateSoulfireLantern(actor, item.id);
+    const winner = item.flags.worldofdarkness.lanternReceipt;
+
+    const template = readFileSync(new URL("../templates/sheets/item-sheet.html", import.meta.url), "utf8");
+    const control = template.match(/<input\b[^>]*\bdata-receipt="[^"]*"[^>]*>/)[0];
+    function binding(attribute) {
+        const path = control.match(new RegExp(`\\s${attribute}="{{([\\w.]+)}}"`))[1];
+        return path.split(".").reduce((object, key) => object[key], context);
+    }
+    const input = {defaultValue: String(binding("value")), dataset: {receipt: binding("data-receipt")}};
+    assert.equal(input.defaultValue, "2");
+    await openLanternEditor(item, input)._updateObject(null, {"system.container.value": 10});
+    assert.deepEqual(writes.at(-1)[0].ids, [data.flags.worldofdarkness.lanternReceipt]);
+    assert.deepEqual(warnings, ["wod.soulfireLantern.unconfirmed"]);
+    assert.equal(item.system.container.value, 1);
+    assert.equal(item.flags.worldofdarkness.lanternReceipt, winner);
 });

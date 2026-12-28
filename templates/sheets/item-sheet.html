@@ -71,7 +71,7 @@
 				{{#if (isSoulfireLantern item)}}
 					<label class="infobox">
 						{{localize "wod.advantages.pathos"}}
-						<input class="smallbox" type="number" name="system.container.value" data-receipt="{{item.flags.worldofdarkness.lanternReceipt}}" data-dtype="Number" min="0" max="10" step="1" value="{{data.system.container.value}}" required />
+						<input class="smallbox" type="number" name="system.container.value" data-receipt="{{data.flags.worldofdarkness.lanternReceipt}}" data-dtype="Number" min="0" max="10" step="1" value="{{data.system.container.value}}" required />
 						/ {{data.system.container.max}}
 					</label>
 				{{/if}}
