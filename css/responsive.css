@@ -196,10 +196,6 @@
   text-align: center;
 }
 
-.wod20.langDE .effect-itemlist .item-row .width-mediumbox,
-.wod20.langES .effect-itemlist .item-row .width-mediumbox {
-  width: 200px;
-}
 
 .wod20.langDE .combat-natural-itemlist .width-valuebox,
 .wod20.langDE .combat-melee-itemlist .width-valuebox,

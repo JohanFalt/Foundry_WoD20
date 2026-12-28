@@ -41,6 +41,19 @@ test("standalone and item bonuses stack within the Sphere track and only apply t
     assert.equal(effectiveSphereRating(actor, prime), 0);
 });
 
+test("an embedded Sphere bonus uses the same activation as the effects list", () => {
+    const prime = sphere("prime", 2, 0);
+    const entry = {...bonus("prime", 1, false), activation: "inactive"};
+    const relic = {type: "Item", system: {isactive: false, bonuslist: [entry]}};
+    const actor = {type: "PC", api: api(), system: {settings: {splat: "mage"}}, items: [prime, relic]};
+
+    assert.equal(effectiveSphereRating(actor, prime), 3);
+    relic.system.isactive = true;
+    assert.equal(effectiveSphereRating(actor, prime), 2);
+    entry.activation = "always";
+    assert.equal(effectiveSphereRating(actor, prime), 3);
+});
+
 test("permanent Arete and Willpower each cap the effective Sphere, including zero", () => {
     const prime = sphere("prime", 2, 0);
     const actor = {type: "PC", system: {settings: {splat: "mage"}}, items: [

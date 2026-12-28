@@ -1,15 +1,17 @@
+import { isEntryActive } from "./bonus-rating.js";
+
 export function effectiveSphereRating(actor, sphere) {
     const {id, value, max} = sphere.system;
     if (actor.type !== "PC" || actor.system.settings?.splat !== "mage") return value;
 
+    const contribution = (entry, active) => active && entry?.type === "sphere_buff" && entry.settingtype === id
+        ? Number(entry.value) || 0 : 0;
     let bonus = 0;
     for (const item of actor.items) {
+        if (item.type === "Bonus") bonus += contribution(item.system, item.system.isactive);
         const entries = Array.isArray(item.system.bonuslist) ? item.system.bonuslist : [];
-        const bonuses = item.type === "Bonus" ? [item.system, ...entries] : entries;
-        for (const entry of bonuses) {
-            if (entry?.type === "sphere_buff" && entry.isactive && entry.settingtype === id) {
-                bonus += Number(entry.value) || 0;
-            }
+        for (const entry of entries) {
+            bonus += contribution(entry, isEntryActive(entry, item));
         }
     }
     const arete = actor.api.getAdvantage("arete")?.system?.permanent ?? 0;

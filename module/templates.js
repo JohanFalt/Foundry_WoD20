@@ -189,7 +189,8 @@ export const preloadHandlebarsTemplates = async function () {
 		// Item Sheet Partials
 		"systems/worldofdarkness/templates/sheets/parts/power_rollable.html",
 		"systems/worldofdarkness/templates/sheets/parts/power_description.html",
-		"systems/worldofdarkness/templates/sheets/parts/item_bonus.html"		
+		"systems/worldofdarkness/templates/sheets/parts/item_bonus.html",
+		"systems/worldofdarkness/templates/sheets/parts/bonus_rows.html"
 	];
 
 	/* Load the template parts */

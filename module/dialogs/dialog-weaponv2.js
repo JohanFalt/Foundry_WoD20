@@ -791,7 +791,7 @@ export class DialogWeaponV2 extends HandlebarsApplicationMixin(ApplicationV2) {
 
         if (o.attributeName) template.push(`${o.attributeName} (${o.attributeValue})`);
         if (o.abilityValue > 0) template.push(o.abilityValue);
-        if (o.extraSuccesses > 0) template.push(o.extraSuccesses);
+        if (o.extraSuccesses > 0) template.push(`${game.i18n.localize("wod.dice.attacksuccesses")} (${o.extraSuccesses})`);
 
         weaponRoll.dicetext = template;
         weaponRoll.damageCode = o.damageCode ? `(${o.damageCode})` : undefined;
