@@ -257,6 +257,17 @@
                     {{/if}}
                 </div>
 
+                {{#if nightmarePreview}}
+                    <div class="infobox centerText dialog-pool-line">
+                        <div class="dialog-nightmare-dice">
+                            {{#each nightmarePreview.dices as |dice key|}}
+                                <img src='data:image/svg+xml;utf8,{{SvgHtml 'd10' dice ../nightmarePreview.actorType ../nightmarePreview.variantsheet}}' alt="">
+                            {{/each}}
+                        </div>
+                        <div>{{nightmarePreview.text}}</div>
+                    </div>
+                {{/if}}
+
                 <div class="dialog-inline-options">
                     {{#if object.hasSpeciality}}
                         <label class="dialog-inline-option">

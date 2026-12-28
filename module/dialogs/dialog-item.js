@@ -3,6 +3,7 @@ import BonusHelper from "../scripts/bonus-helpers.js";
 import { DiceRoller } from "../scripts/roll-dice.js";
 import { DiceRollContainer } from "../scripts/roll-dice.js";
 import CombatHelper from "../scripts/combat-helpers.js";
+import { getNightmare } from "../scripts/nightmare-helpers.js";
 
 export class Magicitem {
     constructor(item) {
@@ -289,8 +290,9 @@ export class DialogItem extends FormApplication {
 
         this.object.canRoll = this.object.difficulty > -1 ? true : false;
         let woundPenaltyVal = 0;
-        let numSpecialDices = 0;
-        let specialDiceText = "";
+        // Nightmare dice replace dice when Glamour is rolled (C20 p. 274)
+        const hasGlamour = (this.object.dice1 === "glamour") || (this.object.dice2 === "glamour");
+        const numSpecialDices = hasGlamour ? getNightmare(this.actor) : 0;
         let template = [];
 
         if (!this.object.canRoll) {
@@ -330,7 +332,6 @@ export class DialogItem extends FormApplication {
         dialogRoll.origin = "item";
         dialogRoll.numDices = numDices;
         dialogRoll.numSpecialDices = numSpecialDices;
-        dialogRoll.specialDiceText = specialDiceText;
         dialogRoll.woundpenalty = parseInt(woundPenaltyVal);
         dialogRoll.difficulty = parseInt(this.object.difficulty);          
         dialogRoll.speciality = this.object.useSpeciality;

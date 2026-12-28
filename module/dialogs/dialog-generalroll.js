@@ -4,6 +4,7 @@ import { DiceRollContainer } from "../scripts/roll-dice.js";
 import CombatHelper from "../scripts/combat-helpers.js";
 import BonusHelper from "../scripts/bonus-helpers.js";
 import Functions from "../functions.js";
+import { countNightmareDice, getNightmare, getNightmarePreview } from "../scripts/nightmare-helpers.js";
 
 export class GeneralRoll {
     constructor(key, type, actor) {
@@ -415,6 +416,16 @@ export class DialogGeneralRoll extends FormApplication {
             }
         }
 
+        // Show how many dice of a Glamour roll are Nightmare dice, as the roll will mark them
+        data.nightmarePreview = undefined;
+
+        if ((data.object.type == "noability") && (attributeKey == "glamour")) {
+            const pool = Math.max(0, (data.object.attributeValue || 0) + (data.object.abilityValue || 0) + (parseInt(data.object.bonus) || 0) + (data.object.advantageBonus || 0));
+            const count = countNightmareDice({ nightmare: getNightmare(this.actor), pool });
+
+            data.nightmarePreview = getNightmarePreview(this.actor, pool, count);
+        }
+
         return data;
     }
 
@@ -744,6 +755,10 @@ export class DialogGeneralRoll extends FormApplication {
         generalRoll.origin = "general";
         generalRoll.numDices = numDices;
         generalRoll.woundpenalty = parseInt(woundPenaltyVal);
+        // Nightmare dice replace dice when Glamour is rolled (C20 p. 274)
+        if ((this.object.type == "noability") && (this.object.attributeKey == "glamour")) {
+            generalRoll.numSpecialDices = getNightmare(this.actor);
+        }
         generalRoll.difficulty = parseInt(this.object.difficulty);          
         generalRoll.speciality = this.object.useSpeciality;
         generalRoll.usewillpower = this.object.useWillpower;

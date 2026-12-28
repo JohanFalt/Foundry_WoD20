@@ -412,3 +412,81 @@ test("the result is posted as a chat card with the roll template", async () => {
     assert.equal(env.renderedTemplates.at(-1).template, ROLL_TEMPLATE);
     assert.ok(env.chatMessages[0].content.includes(ROLL_TEMPLATE));
 });
+
+/** A Changeling whose dice color follows the sheet. */
+function changelingRoller(dicesetting = "") {
+    return createPcActor({ system: { settings: { splat: "changeling", variantsheet: "changeling", dicesetting } } });
+}
+
+async function nightmareRoll({ faces, nightmare, numDices = faces.length, dicesetting, config, configure = () => {} }) {
+    const actor = changelingRoller(dicesetting);
+    const result = await roll({
+        faces,
+        actor,
+        config,
+        configure: diceRoll => {
+            diceRoll.numDices = numDices;
+            diceRoll.numSpecialDices = nightmare;
+            configure(diceRoll);
+        }
+    });
+
+    return result.card.multipleresult[0];
+}
+
+const exploding = { useexplodingDice: true, explodingDice: "always" };
+const special = result => result.dices.map(die => Boolean(die.special));
+
+test("an exploding ordinary die does not make the next die a Nightmare die", async () => {
+    const result = await nightmareRoll({ faces: [3, 10, 4, 5], numDices: 3, nightmare: 1, config: exploding });
+
+    assert.deepEqual(special(result), [true, false, false, false]);
+    assert.equal(result.specialTens, 0);
+});
+
+test("extra dice from a Nightmare die are Nightmare dice and their 10s count", async () => {
+    const result = await nightmareRoll({ faces: [10, 10, 4, 5, 6], numDices: 3, nightmare: 1, config: exploding });
+
+    assert.deepEqual(special(result), [true, true, true, false, false]);
+    assert.equal(result.specialDices, 1);
+    assert.equal(result.specialTens, 2);
+});
+
+test("there are never more Nightmare dice than dice in the pool", async () => {
+    const result = await nightmareRoll({ faces: [2, 2, 2, 2, 2, 2], nightmare: 8 });
+
+    assert.equal(result.specialDices, 6);
+    assert.equal(result.hasNormalDices, false);
+});
+
+test("dice added by Willpower are never Nightmare dice", async () => {
+    const actor = changelingRoller();
+    actor.items.push(willpower(3));
+    const { card } = await roll({
+        faces: Array(9).fill(2),
+        actor,
+        config: { willpowerBonusDice: true },
+        configure: diceRoll => {
+            diceRoll.numDices = 6;
+            diceRoll.numSpecialDices = 8;
+            diceRoll.usewillpower = true;
+        }
+    });
+
+    assert.equal(card.multipleresult[0].specialDices, 6);
+    assert.equal(card.multipleresult[0].dices.length, 9);
+});
+
+test("Nightmare dice keep a color of their own when the dice color is none", async () => {
+    await nightmareRoll({ faces: [2], nightmare: 1 });
+    const result = await nightmareRoll({ faces: [2, 3], nightmare: 1, dicesetting: "none" });
+
+    assert.deepEqual(result.dices.map(die => die.color), ["red_", "black_"]);
+});
+
+test("without Nightmare dice no die is marked", async () => {
+    const result = await nightmareRoll({ faces: [10, 4], nightmare: 0 });
+
+    assert.equal(result.specialDices, 0);
+    assert.deepEqual(special(result), [false, false]);
+});

@@ -2916,6 +2916,19 @@ export  const updates = async () => {
     }
 
     if (_compareVersion(installedVersion, '7.7.2')) {
+        newfunctions += '<li>The roll dialog for powers now has the same compact layout as the other roll dialogs.</li>';
+        newfunctions += '<li>The compact roll dialogs are now only as tall as their content.</li>';
+        newfunctions += '<li>[CtD] The roll card now shows Nightmare dice on a row of their own, with their 10s highlighted and counted.</li>';
+        newfunctions += '<li>[CtD] The cantrip dialog now shows how many dice in the pool are Nightmare dice, and Unleashing and the Nightmare dice option are now buttons.</li>';
+        newfunctions += '<li>[CtD] Glamour rolls outside cantrips now include Nightmare dice, and a Glamour roll from the sheet shows how many before rolling.</li>';
+
+        newfunctions += '<li>[CtD bug] Unleashing now marks the Nightmare dice in the roll.</li>';
+        newfunctions += '<li>[CtD bug] Replacing dice with Nightmare dice to lower the difficulty of a cantrip now replaces three dice instead of one.</li>';
+        newfunctions += '<li>[CtD bug] Nightmare dice are now marked correctly when 10s explode and when the dice color is set to none.</li>';
+        newfunctions += '<li>[CtD bug] A difficulty chosen by hand in the cantrip dialog is no longer reset when another option is changed.</li>';
+    }
+
+    if (_compareVersion(installedVersion, '7.7.3')) {
     }
 
     game.settings.set('worldofdarkness', 'worldVersion', migrationVersion);

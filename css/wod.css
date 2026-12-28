@@ -335,18 +335,26 @@
   height: 800px;
 }
 
-.wod-dialog.general-dialog:not(.minimized) {
+.wod-dialog.general-dialog:not(.minimized),
+.wod-dialog.power-dialog:not(.minimized) {
   height: 750px;
   max-height: 750px;
 }
 
-.wod-dialog.general-dialog.compact-roll-dialog:not(.minimized) .window-content {
+/* The compact roll dialogs are only as tall as their content, up to the max-height above.
+   !important beats the height Foundry writes on the window. */
+.wod-dialog.compact-roll-dialog:not(.minimized) {
+  height: auto !important;
+  min-height: 0;
+}
+
+.wod-dialog.compact-roll-dialog:not(.minimized) .window-content {
   display: flex;
   flex-direction: column;
   overflow: hidden;
 }
 
-.wod-dialog.general-dialog.compact-roll-dialog form.compact-roll {
+.wod-dialog.compact-roll-dialog form.compact-roll {
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
@@ -355,41 +363,41 @@
   overflow: hidden;
 }
 
-.wod-dialog.general-dialog.compact-roll-dialog .dialog-roll-body {
+.wod-dialog.compact-roll-dialog .dialog-roll-body {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
   padding-right: 4px;
 }
 
-.wod-dialog.general-dialog.compact-roll-dialog .dialog-roll-footer {
+.wod-dialog.compact-roll-dialog .dialog-roll-footer {
   flex: 0 0 auto;
   margin-top: 4px;
 }
 
-.wod-dialog.general-dialog.compact-roll-dialog .dialog-compact {
+.wod-dialog.compact-roll-dialog .dialog-compact {
   padding-top: 4px;
   padding-bottom: 6px;
   margin-bottom: 6px;
 }
 
-.wod-dialog.general-dialog.compact-roll-dialog .dialog-roll-title {
+.wod-dialog.compact-roll-dialog .dialog-roll-title {
   margin: 0 0 2px 0;
   font-size: var(--wod-font-lg);
 }
 
-.wod-dialog.general-dialog.compact-roll-dialog .dialog-pool-line {
+.wod-dialog.compact-roll-dialog .dialog-pool-line {
   margin-bottom: 6px;
 }
 
-.wod-dialog.general-dialog.compact-roll-dialog .dialog-inline-options {
+.wod-dialog.compact-roll-dialog .dialog-inline-options {
   display: flex;
   flex-flow: row wrap;
   align-items: center;
   gap: 8px 14px;
 }
 
-.wod-dialog.general-dialog.compact-roll-dialog .dialog-inline-option {
+.wod-dialog.compact-roll-dialog .dialog-inline-option {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -397,41 +405,48 @@
   white-space: nowrap;
 }
 
-.wod-dialog.general-dialog.compact-roll-dialog .dialog-inline-bonus .dialog-valueBox {
+.wod-dialog.compact-roll-dialog .dialog-inline-bonus .dialog-valueBox {
   width: 48px;
   margin-left: 4px;
 }
 
-.wod-dialog.general-dialog.compact-roll-dialog .dialog-ability-list,
-.wod-dialog.general-dialog.compact-roll-dialog .dialog-attribute-list {
+.wod-dialog.compact-roll-dialog .dialog-ability-list,
+.wod-dialog.compact-roll-dialog .dialog-attribute-list,
+.wod-dialog.compact-roll-dialog .dialog-realm-list {
   display: flex;
   flex-flow: row wrap;
   justify-content: flex-start;
   gap: 4px;
 }
 
-.wod-dialog.general-dialog.compact-roll-dialog .dialog-ability-button,
-.wod-dialog.general-dialog.compact-roll-dialog .dialog-attribute-button {
+.wod-dialog.compact-roll-dialog .dialog-ability-button,
+.wod-dialog.compact-roll-dialog .dialog-attribute-button,
+.wod-dialog.compact-roll-dialog .dialog-realm-button {
   width: calc(33.333% - 4px);
   height: 28px;
   margin: 0;
   box-sizing: border-box;
 }
 
-.wod-dialog.general-dialog.compact-roll-dialog .dialog-ability-tabs {
+.wod-dialog.compact-roll-dialog .dialog-ability-tabs {
   margin-bottom: 6px;
 }
 
-.wod-dialog.general-dialog.compact-roll-dialog .dialog-ability-tab-button {
+.wod-dialog.compact-roll-dialog .dialog-ability-tab-button {
   height: 28px;
 }
 
-.wod-dialog.general-dialog.compact-roll-dialog .dialog-roll-footer .dialog-area {
+.wod-dialog.compact-roll-dialog .dialog-roll-footer .dialog-area {
   margin-bottom: 0;
 }
 
-.wod-dialog.general-dialog.compact-roll-dialog .dialog-action-buttons {
+.wod-dialog.compact-roll-dialog .dialog-action-buttons {
   margin-top: 6px;
+}
+
+/* Short descriptions should not take up room in the Roll power dialog */
+.wod-dialog.compact-roll-dialog .textarea {
+  min-height: 0;
 }
 
 .wod-dialog.sortdiscipline-dialog:not(.minimized),
@@ -1525,6 +1540,27 @@ input.sheet-infoWidth {
   margin-bottom: 5px;
   margin-left: 5px;
   margin-right: 5px;
+}
+
+.wod20 .dialog-cantrip-button {
+  width: auto;
+  min-width: 30%;
+  height: auto;
+  min-height: 34px;
+  margin: 0 5px 5px;
+}
+
+.wod20 .dialog-nightmare-dice {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px;
+}
+
+.wod20 .dialog-nightmare-dice img {
+  width: 24px;
+  height: 24px;
+  border: 0;
 }
 
 .wod20 .dialog-ability-tabs {

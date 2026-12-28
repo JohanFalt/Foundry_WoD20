@@ -7,6 +7,7 @@ import CombatHelper from "../scripts/combat-helpers.js";
 import BonusHelper from "../scripts/bonus-helpers.js";
 import { resolvePCRenownTrait } from "../scripts/renown-helpers.js";
 import { isMissingTrait, missingTraitLabel } from "../scripts/advantage-traits.js";
+import { countNightmareDice, getNightmare, getNightmarePreview } from "../scripts/nightmare-helpers.js";
 
 export class BasePower {
     constructor(item) {
@@ -137,19 +138,16 @@ export class ArtPower extends BasePower {
         this.selectedRealms = [];
         this.isUnleashing = false;
         this.realmDice = 0;
-        this.nightmareReplace = 0;
-        this.maxnightmareDice = 0;
+        this.isShifted = false;
+        this.canShift = false;
+        // How far a difficulty chosen by hand is from the calculated one
+        this.difficultyOffset = 0;
 
         this.sheettype = "changelingDialog";
     }
 
     _lowestRank() {
         let lowestRank = 99;
-        let affinitySelected = false;
-        let difficultRealm = false;
-        let realmMod = 0;
-        
-        this.difficulty = 8;
 
         for (const realm of this.selectedRealms) {
             if ((realm.label != "wod.realms.scene") && (realm.label != "wod.realms.time") && (realm.isselected)) {
@@ -157,31 +155,47 @@ export class ArtPower extends BasePower {
                     lowestRank = realm.value;
                 }                
             }
-            if ((realm.isaffinity) && (realm.isselected)) {
-                affinitySelected = true;
-            }
-            if (((realm.label == "wod.realms.scene") || (realm.label == "wod.realms.time")) && (realm.isselected)) {
-                difficultRealm = true;
-                realmMod += 1;
-            }
         }
-
-        if ((affinitySelected) || (difficultRealm)) {
-            if (affinitySelected) {
-                this.difficulty -= 1;
-            }
-            if (difficultRealm) {
-                this.difficulty += realmMod;
-            }
-        }
-
-        this.difficulty -= this.nightmareReplace;
 
         if (lowestRank == 99) {
             lowestRank = 0;
         }
 
         return lowestRank;
+    }
+
+    /**
+     * Difficulty given by the current choices, before any change made by hand.
+     * @returns {number}
+     */
+    _calculatedDifficulty() {
+        if (this.isUnleashing) {
+            return 7;
+        }
+
+        let difficulty = 8;
+        let affinitySelected = false;
+
+        for (const realm of this.selectedRealms) {
+            if (!realm.isselected) {
+                continue;
+            }
+            if (realm.isaffinity) {
+                affinitySelected = true;
+            }
+            if ((realm.label == "wod.realms.scene") || (realm.label == "wod.realms.time")) {
+                difficulty += 1;
+            }
+        }
+
+        if (affinitySelected) {
+            difficulty -= 1;
+        }
+        if (this.isShifted) {
+            difficulty -= 1;
+        }
+
+        return difficulty;
     }
 }
 
@@ -299,11 +313,13 @@ export class DialogPower extends FormApplication {
     */
     static get defaultOptions() {
         return foundry.utils.mergeObject(super.defaultOptions, {
-            classes: ["wod20 wod-dialog power-dialog"],
+            classes: ["wod20 wod-dialog power-dialog compact-roll-dialog"],
             template: "systems/worldofdarkness/templates/dialogs/dialog-power.hbs",
             closeOnSubmit: false,
             submitOnChange: true,
-            resizable: true
+            resizable: true,
+            // Keep the scroll position when a choice renders the dialog again
+            scrollY: [".dialog-roll-body"]
         });
     }
 
@@ -581,7 +597,6 @@ export class DialogPower extends FormApplication {
             const glamour = this._getChangelingAdvantage("glamour");
             data.object.attributeValue = glamour.roll;
             data.object.attributeName = glamour.name;
-            data.object.difficulty = 7;
         }
     }
 
@@ -951,20 +966,42 @@ export class DialogPower extends FormApplication {
     }
 
     /**
-     * Set maximum Nightmare dice for Changeling art powers
+     * Wound penalty of the roll, 0 or negative.
+     * @returns {number}
+     */
+    _getWoundPenalty() {
+        if (CombatHelper.ignoresPain(this.actor)) {
+            return 0;
+        }
+
+        return parseInt(this.actor.system.health.damage.woundpenalty) || 0;
+    }
+
+    /**
+     * Nightmare dice and difficulty of a cantrip (Changeling art powers)
      * @param {Object} data - Dialog data object
      */
     _handleNightmareDice(data) {
-        if (data.object.type == "wod.types.artpower") {
-            this.object.maxnightmareDice = data.object.attributeValue + data.object.abilityValue + data.object.bonus + data.object.realmDice + (data.object.advantageBonus || 0) - this._getChangelingAdvantage("nightmare").temporary;
-
-            if (this.object.maxnightmareDice < 0) {
-                this.object.maxnightmareDice = 0;
-            }
-            if (this.object.maxnightmareDice > 3) {
-                this.object.maxnightmareDice = 3;
-            }
+        if (data.object.type != "wod.types.artpower") {
+            return;
         }
+
+        const pool = Math.max(0, data.object.attributeValue + data.object.abilityValue + data.object.bonus + data.object.realmDice + (data.object.advantageBonus || 0) + this._getWoundPenalty());
+        const nightmare = getNightmare(this.actor);
+
+        // Three dice that are not already Nightmare dice are needed to shift them
+        this.object.canShift = !this.object.isUnleashing && (pool - nightmare >= 3);
+
+        if (!this.object.canShift) {
+            this.object.isShifted = false;
+        }
+
+        const difficulty = this.object._calculatedDifficulty() + this.object.difficultyOffset;
+        this.object.difficulty = Math.min(10, Math.max(CONFIG.worldofdarkness.lowestDifficulty, difficulty));
+        this.object.canRoll = true;
+
+        const count = countNightmareDice({ nightmare, pool, isShifted: this.object.isShifted });
+        data.nightmarePreview = getNightmarePreview(this.actor, pool, count);
     }
 
     /**
@@ -1003,6 +1040,14 @@ export class DialogPower extends FormApplication {
             .click(this._selectArttype.bind(this));
 
         html
+            .find('.dialog-shift-button')
+            .click(this._toggleShift.bind(this));
+
+        html
+            .find('.dialog-unleashing-button')
+            .click(this._toggleUnleashing.bind(this));
+
+        html
             .find('.closebutton')
             .click(this._closeForm.bind(this));
     }
@@ -1014,12 +1059,6 @@ export class DialogPower extends FormApplication {
         }
 
         event.preventDefault();      
-        
-        // add the lowest number of dices from selected Realms
-        if (this.object.type == "wod.types.artpower") {
-            this.object.isUnleashing = formData["isUnleashing"];
-            this.object.nightmareReplace = parseInt(formData["select_nightmaredice"]) || 0;
-        }
         
         this.object.useSpeciality = formData["specialty"];          // om ändrad???
         this.object.useWillpower = formData["useWillpower"];
@@ -1054,6 +1093,11 @@ export class DialogPower extends FormApplication {
         const index = parseInt(element.value);   
 
         this.object.difficulty = index;   
+
+        if (this.object.type == "wod.types.artpower") {
+            this.object.difficultyOffset = index - this.object._calculatedDifficulty();
+        }
+
         this.object.canRoll = this.object.difficulty > -1 ? true : false;     
 
         if (index < 0) {
@@ -1127,6 +1171,22 @@ export class DialogPower extends FormApplication {
         this.render();
     }
 
+    _toggleShift(event) {
+        event.preventDefault();
+
+        this.object.isShifted = !this.object.isShifted;
+        this.render();
+    }
+
+    _toggleUnleashing(event) {
+        event.preventDefault();
+
+        this.object.isUnleashing = !this.object.isUnleashing;
+        // Unleashing has its own difficulty, so a choice made by hand does not carry over
+        this.object.difficultyOffset = 0;
+        this.render();
+    }
+
     _changedSelectedRealm(selected, realmid) {
         for (const i of selected) {
             if (i._id == realmid) {
@@ -1137,21 +1197,7 @@ export class DialogPower extends FormApplication {
         return selected;
     }
 
-    // if rolling art/glamour then replace Nightmare number of dices to Nightmare dice (black dices) (p275)
-
-    //     Players can reduce the difficulty of a cantrip roll by 1 by
-    // replacing another three dice in the pool with Nightmare dice.
-    // The character must have three non-Nightmare dice in the pool
-    // to gain this benefit. Doing so does not increase the character’s
-    // Nightmare pool past that one roll (unless the player rolls some
-    // 10s, of course).
-
-    //      Nightmare dice function like normal dice for the roll,
-    // except that when the player rolls a 10 on a Nightmare die, she
-    // immediately adds another point to the character’s Nightmare
-    // pool. The character can accumulate multiple Nightmare points
-    // during a single roll, but the Nightmare rating never exceeds 10.
-    
+    // Roll the power. In a cantrip, Nightmare dice replace dice of the pool (C20 p. 194, 274-275).
     async _rollPower(event) {
         if (this.object.close) {
             this.close();
@@ -1161,7 +1207,6 @@ export class DialogPower extends FormApplication {
         this.object.canRoll = this.object.difficulty > -1 ? true : false;
         let woundPenaltyVal = 0;
         let numSpecialDices = 0;
-        let specialDiceText = "";
         let template = [];
         let extraInfo = [];
 
@@ -1207,11 +1252,13 @@ export class DialogPower extends FormApplication {
                     return;
                 }
 
-                numSpecialDices = this._getChangelingAdvantage("nightmare").temporary + this.object.nightmareReplace;
-                specialDiceText = game.i18n.localize('wod.dialog.power.nightmaredice');
             }
             else {
                 extraInfo.push(`${game.i18n.localize('wod.dialog.power.unleashing')}`);
+            }
+
+            if (this.object.isShifted) {
+                extraInfo.push(game.i18n.localize('wod.dialog.power.shiftnightmaredice'));
             }
 
             if (this.object.selectedarttype != undefined) {
@@ -1234,11 +1281,20 @@ export class DialogPower extends FormApplication {
         if (damageType) {
             woundPenaltyVal = CombatHelper.weaponDamageWoundPenalty(this.actor, this.object.itemType);
         }
-        else if (CombatHelper.ignoresPain(this.actor)) {
-            woundPenaltyVal = 0;
-        }				
         else {
-            woundPenaltyVal = parseInt(this.actor.system.health.damage.woundpenalty);
+            woundPenaltyVal = this._getWoundPenalty();
+        }
+
+        if (this.object.type == "wod.types.artpower") {
+            // Unleashing marks as many dice as the Nightmare rating, a cantrip can also have shifted dice
+            numSpecialDices = countNightmareDice({
+                nightmare: getNightmare(this.actor),
+                pool: numDices + woundPenaltyVal,
+                isShifted: this.object.isShifted
+            });
+        }
+        else if ((this.object.dice1 === "glamour") || (this.object.dice2 === "glamour")) {
+            numSpecialDices = getNightmare(this.actor);
         }
 
         const powerRoll = new DiceRollContainer(this.actor);
@@ -1253,7 +1309,6 @@ export class DialogPower extends FormApplication {
         powerRoll.numDices = numDices;
         powerRoll.bonus = bonus;
         powerRoll.numSpecialDices = numSpecialDices;
-        powerRoll.specialDiceText = specialDiceText;
         powerRoll.woundpenalty = parseInt(woundPenaltyVal);
         powerRoll.difficulty = parseInt(this.object.difficulty);          
         powerRoll.speciality = this.object.useSpeciality;
