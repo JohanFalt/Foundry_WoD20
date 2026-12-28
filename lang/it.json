@@ -28,6 +28,12 @@
 	"TYPES.Item.Sphere": "Sphere",
 	"TYPES.Item.Realm": "Reame",
 	"wod": {
+		"soulfireLantern": {
+			"activate": "Attiva",
+			"confirm": "Spendere 1 punto Pathos dalla lanterna? Riserva: {value}/{max}.",
+			"empty": "La lanterna non contiene Pathos.",
+			"invalidBalance": "La lanterna può contenere da 0 a 10 punti interi di Pathos."
+		},
 		"system": {
 			"world": "Mondo aggiornato!",
 			"specialtyPreview": "Specializzazioni di Attributi e Abilità",

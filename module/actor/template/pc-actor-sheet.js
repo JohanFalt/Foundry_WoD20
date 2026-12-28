@@ -31,6 +31,7 @@ import { OnItemCreate,
 			RollDice, 
 			OnEditImage } from "../../scripts/action-helpers.js";
 import { canSyncPowers, syncPowerFromCompendium } from "../../ui/power-sync.js";
+import { activateSoulfireLantern } from "../../ui/soulfire-lantern.js";
 import AspectHelper from "../../scripts/aspect-helpers.js";
 
 import { calculateHealth, actorHasCorpus } from "../../scripts/health.js";
@@ -109,6 +110,9 @@ export default class PCActorSheet extends HandlebarsApplicationMixin(foundry.app
 			itemEdit: OnItemEdit,
 			syncPower(event, button) {
 				return syncPowerFromCompendium(this.actor.uuid, button.dataset.itemid);
+			},
+			activateSoulfireLantern(event, button) {
+				return activateSoulfireLantern(this.actor, button.dataset.itemid);
 			},
 			itemActive: OnItemActive,
 			itemSwitch: OnItemSwitch,

@@ -29,6 +29,12 @@
 	"TYPES.Item.Sphere": "Sphere",
 	"TYPES.Item.Realm": "Realm",
 	"wod": {		
+		"soulfireLantern": {
+			"activate": "Activate",
+			"confirm": "Spend 1 Pathos from the lantern? Stored Pathos: {value}/{max}.",
+			"empty": "The lantern has no stored Pathos.",
+			"invalidBalance": "The lantern holds 0 to 10 whole points of Pathos."
+		},
 		"system": {
 			"world": "World updated!",
 			"specialtyPreview": "Attribute and Ability specialties",

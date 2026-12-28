@@ -5,7 +5,7 @@
 	<div class="pullRight">
         <!-- Macro icons -->
         {{> "systems/worldofdarkness/templates/actor/parts/macro_icons.hbs"}}				        	
-    </div>
+	</div>
 
 	<div class="sheet-inner-area">
 		<div class="sheet-headline sheet-banner splatFont">
@@ -78,7 +78,11 @@
 										title="{{item.name}}"
 										data-action="rollDice">{{item.name}}</div>
 								{{else}}
-									<div class="width-namebox">{{item.name}}</div>
+									<div class="width-namebox">{{item.name}}
+										{{#if (isSoulfireLantern item)}}
+											<div>{{localize "wod.advantages.pathos"}} {{item.system.container.value}}/{{item.system.container.max}}</div>
+										{{/if}}
+									</div>
 								{{/if}}
 
 								<div class="width-mediumbox">{{localize item.system.type}}</div>
@@ -111,6 +115,9 @@
 								
 							</div>
 							<div class="iconBox">
+								{{#if (and ../isOwner (isSoulfireLantern item))}}
+									<button type="button" data-action="activateSoulfireLantern" data-itemid="{{item._id}}">{{localize "wod.soulfireLantern.activate"}}</button>
+								{{/if}}
 								{{#if (isChecked item.system.isactive)}}
 									<i class="item-active pointer icon fa-solid fa-shield" title="{{localize 'wod.combat.armor.equip'}}" data-itemid="{{item.id}}" data-type="isactive" data-action="itemActive"></i>
 								{{else}}

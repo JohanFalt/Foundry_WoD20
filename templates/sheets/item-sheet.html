@@ -68,6 +68,14 @@
 					<span class="floating-label">{{localize "wod.labels.trait.reference"}}</span>
 				</div>
 
+				{{#if (isSoulfireLantern item)}}
+					<label class="infobox">
+						{{localize "wod.advantages.pathos"}}
+						<input class="smallbox" type="number" name="system.container.value" data-dtype="Number" min="0" max="10" step="1" value="{{data.system.container.value}}" required />
+						/ {{data.system.container.max}}
+					</label>
+				{{/if}}
+
 				{{#if (eqAny data.system.type "wod.types.periapt" "wod.types.matrix")}}
 					<div class="clearareaBox">
 						<div class="headlineItem headlineBio splatFont">{{localize "wod.advantages.quintessence"}}</div>

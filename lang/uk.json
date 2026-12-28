@@ -28,6 +28,12 @@
 	"TYPES.Item.Sphere": "Sphere",
 	"TYPES.Item.Realm": "Realm",
 	"wod": {
+		"soulfireLantern": {
+			"activate": "Активувати",
+			"confirm": "Витратити 1 очко Пафосу з ліхтаря? Запас: {value}/{max}.",
+			"empty": "У ліхтарі немає Пафосу.",
+			"invalidBalance": "Ліхтар вміщує від 0 до 10 цілих очок Пафосу."
+		},
 		"system": {
 			"world": "World updated!",
 			"specialtyPreview": "Спеціалізації атрибутів і здібностей",

@@ -28,6 +28,12 @@
 	"TYPES.Item.Sphere": "Sphere",
 	"TYPES.Item.Realm": "Royaume",
 	"wod": {
+		"soulfireLantern": {
+			"activate": "Activer",
+			"confirm": "Dépenser 1 point de Pathos de la lanterne ? Réserve : {value}/{max}.",
+			"empty": "La lanterne ne contient plus de Pathos.",
+			"invalidBalance": "La lanterne peut contenir de 0 à 10 points entiers de Pathos."
+		},
 		"system": {
 			"world": "Monde mis à jour!",
 			"specialtyPreview": "Spécialités des attributs et des capacités",

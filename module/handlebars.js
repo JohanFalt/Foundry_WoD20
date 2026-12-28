@@ -1,4 +1,5 @@
 import { ADVANTAGE_DICE_BUFF, advantageTargetLabel } from "./scripts/advantage-dice-bonus.js";
+import { isSoulfireLantern } from "./ui/soulfire-lantern.js";
 import { virtueLabel } from "./scripts/select/virtue-labels.js";
 import { isMissingTrait, missingTraitLabel } from "./scripts/advantage-traits.js";
 import BonusHelper from "./scripts/bonus-helpers.js";
@@ -808,6 +809,8 @@ export const registerHandlebarsHelpers = function () {
 		
 		return bonuslist;
 	});
+
+	Handlebars.registerHelper("isSoulfireLantern", isSoulfireLantern);
 
 	Handlebars.registerHelper("getItems", function (actor) {
 		return ItemHelper.GetAllItems(actor);

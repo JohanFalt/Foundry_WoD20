@@ -1,0 +1,13 @@
+{
+    "name": "Soulfire Lantern",
+    "type": "Item",
+    "system": {
+        "type": "wod.types.artifact",
+        "level": "2",
+        "iscontainer": true,
+        "container": {"value": 0, "max": 10},
+        "isrollable": false,
+        "reference": "Wraith: The Oblivion 20th Anniversary Edition, p. 427"
+    },
+    "flags": {"worldofdarkness": {"soulfireLantern": true}}
+}

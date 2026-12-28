@@ -28,6 +28,12 @@
 	"TYPES.Item.Sphere": "Sphere",
 	"TYPES.Item.Realm": "Reino",
 	"wod": {
+		"soulfireLantern": {
+			"activate": "Activar",
+			"confirm": "¿Gastar 1 punto de Pathos de la linterna? Pathos almacenado: {value}/{max}.",
+			"empty": "La linterna no contiene Pathos.",
+			"invalidBalance": "La linterna admite de 0 a 10 puntos enteros de Pathos."
+		},
 		"system": {
 			"world": "¡Mundo actualizado!",
 			"specialtyPreview": "Especialidades de Atributos y Habilidades",

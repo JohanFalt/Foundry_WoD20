@@ -1,6 +1,7 @@
 import { ADVANTAGE_DICE_BUFF, advantageTargetOptions } from "../../scripts/advantage-dice-bonus.js";
 import ActionHelper from "../../scripts/action-helpers.js";
 import BonusHelper from "../../scripts/bonus-helpers.js"
+import { isSoulfireLantern, validLanternBalance } from "../../ui/soulfire-lantern.js";
 import AspectHelper from "../../scripts/aspect-helpers.js";
 import SelectHelper from "../../scripts/select-helpers.js"
 import { calculateTotals } from "../../scripts/totals.js";
@@ -342,6 +343,12 @@ export default class WoDItemSheet extends foundry.appv1.sheets.ItemSheet {
 	}
 
 	async _updateObject(event, formData) {
+		if (isSoulfireLantern(this.item) && "system.container.value" in formData &&
+			!validLanternBalance(formData["system.container.value"])) {
+			ui.notifications.warn(game.i18n.localize("wod.soulfireLantern.invalidBalance"));
+			return;
+		}
+
 		// V1 serializes every mounted ProseMirror editor, even on a name-only submit.
 		for (const field of ["system.description", "system.details"]) {
 			if (field in formData && this.editors[field]?.instance?.isDirty() === false) delete formData[field];

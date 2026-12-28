@@ -28,6 +28,12 @@
 	"TYPES.Item.Sphere": "Sphere",
 	"TYPES.Item.Realm": "Realm",
 	"wod": {
+		"soulfireLantern": {
+			"activate": "Aktivieren",
+			"confirm": "1 Pathos aus der Laterne ausgeben? Gespeichertes Pathos: {value}/{max}.",
+			"empty": "Die Laterne enthält kein Pathos.",
+			"invalidBalance": "Die Laterne fasst 0 bis 10 ganze Punkte Pathos."
+		},
 		"system": {
 			"world": "Spiel aktualisiert!",
 			"specialtyPreview": "Spezialisierungen der Attribute und Fähigkeiten",
