@@ -990,12 +990,15 @@ export const OnDotCounterChange = async function (event, target) {
 		}
 
 		const itemData = foundry.utils.duplicate(item);
+		const isShadowAngst = this.actor.type === "PC" && this.actor.system.settings.variant === "shadow" &&
+			item.type === "Advantage" && item.system.id === "angst" &&
+			(parent_dataset.name === "system.temporary" || parent_dataset.name === "system.permanent");
+		const limitTemporary = item.type === "Advantage" &&
+			item.system?.settings?.highertemporary === false &&
+			item.system?.settings?.usepermanent === true &&
+			item.system?.settings?.usetemporary === true;
 
-		// Handle if temporary value of an Advantage can't be higher then permanent.
-		if ((item.type === "Advantage") && 
-				(item.system?.settings?.highertemporary === false) && 
-				(item.system?.settings?.usepermanent === true) && 
-				(item.system?.settings?.usetemporary === true)) {
+		if (limitTemporary && !isShadowAngst) {
 			if ((parent_dataset.name === "system.permanent") && (newValue < item.system.temporary)) {
 				itemData.system.temporary = parseInt(newValue);
 			}
@@ -1006,9 +1009,10 @@ export const OnDotCounterChange = async function (event, target) {
 		
 		setNested(itemData, path, newValue);
 
-		if (this.actor.type === "PC" && this.actor.system.settings.variant === "shadow" &&
-			item.type === "Advantage" && item.system.id === "angst" &&
-			(parent_dataset.name === "system.temporary" || parent_dataset.name === "system.permanent")) {
+		if (isShadowAngst) {
+			if (limitTemporary) {
+				itemData.system.temporary = Math.min(itemData.system.temporary, itemData.system.permanent);
+			}
 			await writeAngstBalance(item, itemData.system);
 			return;
 		}

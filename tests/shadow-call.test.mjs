@@ -149,10 +149,17 @@ for (const hasReceipt of [false, true]) {
     });
 }
 
-test("lowering permanent Angst respects highertemporary", async t => {
-    const {actor, pool, writes} = fixture({permanent: 5, temporary: 5, highertemporary: true});
-    mockAngstDots(t, actor, pool, "system.permanent");
-    await OnDotCounterChange.call({actor, locked: false}, {preventDefault() {}}, {dataset: {index: 0}});
-    assert.deepEqual([pool.system.temporary, pool.system.permanent], [5, 1]);
-    assert.equal(writes.length, 1);
-});
+for (const [start, highertemporary, expected] of [
+    [5, false, [4, 4]],
+    [3, false, [2, 2]],
+    [1, false, [0, 0]],
+    [5, true, [5, 4]]
+]) {
+    test(`clicking the last permanent Angst dot changes ${start}/${start} to ${expected.join("/")}`, async t => {
+        const {actor, pool, writes} = fixture({permanent: start, temporary: start, highertemporary});
+        mockAngstDots(t, actor, pool, "system.permanent");
+        await OnDotCounterChange.call({actor, locked: false}, {preventDefault() {}}, {dataset: {index: start - 1}});
+        assert.deepEqual([pool.system.temporary, pool.system.permanent], expected);
+        assert.equal(writes.length, 1);
+    });
+}
