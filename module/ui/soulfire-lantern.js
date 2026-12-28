@@ -9,19 +9,17 @@ export function validLanternBalance(value) {
     return Number.isInteger(value) && value >= 0 && value <= 10;
 }
 
-async function spendStoredPathos(item) {
+async function commitBalance(item, value, previous, fields) {
     const scope = "worldofdarkness";
     const flag = "lanternReceipt";
-    const previous = item.getFlag(scope, flag);
     const receipt = foundry.utils.randomID();
-    const remaining = item.system.container.value - 1;
     // Keep the first lock even after rotating the receipt: a delayed first spend must still conflict.
     const markers = (previous ? [receipt] : ["LanternFirstLock", receipt]).map(_id => ({
         _id, name: item.name, disabled: true, transfer: false, flags: {[scope]: {[flag]: receipt}}
     }));
     const operations = [
-        {action: "update", documentName: "Item", parent: item.parent, updates: [{
-            _id: item.id, "system.container.value": remaining, [`flags.${scope}.${flag}`]: receipt
+        {action: "update", documentName: "Item", parent: item.parent, pack: item.pack, updates: [{
+            ...fields, _id: item.id, "system.container.value": value, [`flags.${scope}.${flag}`]: receipt
         }]},
         {action: "create", documentName: "ActiveEffect", parent: item, keepId: true, data: markers}
     ];
@@ -31,10 +29,23 @@ async function spendStoredPathos(item) {
     if (!Array.isArray(results) || results.length !== operations.length || !results.every(Array.isArray)) return false;
     const updated = results.at(-2)[0];
     const isMarker = (doc, id) => doc?.documentName === "ActiveEffect" && doc.parent === item && doc.id === id;
-    return updated?.uuid === item.uuid && updated._source?.system.container.value === remaining &&
+    return updated?.uuid === item.uuid && updated._source?.system.container.value === value &&
         updated.getFlag(scope, flag) === receipt &&
         markers.every(marker => results.at(-1).some(doc => isMarker(doc, marker._id) && doc.getFlag(scope, flag) === receipt)) &&
         (!previous || results[0].some(doc => isMarker(doc, previous)));
+}
+
+export async function writeLanternBalance(item, value, previous, fields = {}) {
+    if (!validLanternBalance(value)) {
+        ui.notifications.warn(game.i18n.localize("wod.soulfireLantern.invalidBalance"));
+        return;
+    }
+    try {
+        if (await commitBalance(item, value, previous, fields)) return item;
+    } catch (error) {
+        console.warn("WoD | Lantern balance change could not be confirmed", error);
+    }
+    ui.notifications.warn(game.i18n.localize("wod.soulfireLantern.unconfirmed"));
 }
 
 export async function activateSoulfireLantern(actor, id) {
@@ -63,13 +74,7 @@ export async function activateSoulfireLantern(actor, id) {
             content: game.i18n.format("wod.soulfireLantern.confirm", item.system.container)
         });
         if (confirmed && canSpend()) {
-            let paid;
-            try {
-                paid = await spendStoredPathos(item);
-            } catch (error) {
-                console.warn("WoD | Lantern payment could not be confirmed", error);
-            }
-            if (!paid) ui.notifications.warn(game.i18n.localize("wod.soulfireLantern.unconfirmed"));
+            await writeLanternBalance(item, item.system.container.value - 1, item.getFlag("worldofdarkness", "lanternReceipt"));
         }
     } finally {
         pending.delete(item);

@@ -1,7 +1,7 @@
 import { ADVANTAGE_DICE_BUFF, advantageTargetOptions } from "../../scripts/advantage-dice-bonus.js";
 import ActionHelper from "../../scripts/action-helpers.js";
 import BonusHelper from "../../scripts/bonus-helpers.js"
-import { isSoulfireLantern, validLanternBalance } from "../../ui/soulfire-lantern.js";
+import { isSoulfireLantern, writeLanternBalance } from "../../ui/soulfire-lantern.js";
 import AspectHelper from "../../scripts/aspect-helpers.js";
 import SelectHelper from "../../scripts/select-helpers.js"
 import { calculateTotals } from "../../scripts/totals.js";
@@ -45,7 +45,7 @@ export default class WoDItemSheet extends foundry.appv1.sheets.ItemSheet {
 		if (this.isEditable && !itemData.system.iscreated) {
 			itemData.system.version = game.system.version;
 			itemData.system.iscreated = true;
-			await this.item.update(itemData);
+			await this.item.update({"system.version": itemData.system.version, "system.iscreated": true});
 		}
 
 		if (this.isEditable && itemData.type == "Bonus") {
@@ -343,15 +343,21 @@ export default class WoDItemSheet extends foundry.appv1.sheets.ItemSheet {
 	}
 
 	async _updateObject(event, formData) {
-		if (isSoulfireLantern(this.item) && "system.container.value" in formData &&
-			!validLanternBalance(formData["system.container.value"])) {
-			ui.notifications.warn(game.i18n.localize("wod.soulfireLantern.invalidBalance"));
-			return;
-		}
-
 		// V1 serializes every mounted ProseMirror editor, even on a name-only submit.
 		for (const field of ["system.description", "system.details"]) {
 			if (field in formData && this.editors[field]?.instance?.isDirty() === false) delete formData[field];
+		}
+
+		if (isSoulfireLantern(this.item) && "system.container.value" in formData) {
+			const value = formData["system.container.value"];
+			delete formData["system.container.value"];
+			const input = this.form?.elements.namedItem("system.container.value");
+			// Compare with the rendered form: another owner may have changed the live Item.
+			if (input && value !== Number(input.defaultValue)) {
+				const result = await writeLanternBalance(this.item, value, input.dataset.receipt, formData);
+				if (!result) this.render(false);
+				return result;
+			}
 		}
 
 		// A category target only works with the plain attribute bonus. After a change to another

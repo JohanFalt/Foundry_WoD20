@@ -32,7 +32,7 @@
 			"activate": "Aktivieren",
 			"confirm": "1 Pathos aus der Laterne ausgeben? Gespeichertes Pathos: {value}/{max}.",
 			"empty": "Die Laterne enthält kein Pathos.",
-			"unconfirmed": "Die Zahlung der Laterne konnte nicht bestätigt werden. Prüfe ihren Pathosvorrat vor einer erneuten Aktivierung.",
+			"unconfirmed": "Die Änderung des Pathosvorrats der Laterne konnte nicht bestätigt werden. Prüfe den Vorrat vor einem neuen Versuch.",
 			"invalidBalance": "Die Laterne fasst 0 bis 10 ganze Punkte Pathos."
 		},
 		"system": {

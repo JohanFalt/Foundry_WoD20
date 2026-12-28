@@ -3,6 +3,14 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { activateSoulfireLantern, isSoulfireLantern, validLanternBalance } from "../module/ui/soulfire-lantern.js";
 
+import { installFoundryEnv } from "./helpers/foundry-env.mjs";
+
+installFoundryEnv();
+foundry.appv1 = {sheets: {ItemSheet: class {
+    _updateObject(_event, data) { return this.item.update(data); }
+}}};
+const {default: ItemSheet} = await import("../module/items/template/item-sheet.js");
+
 const example = JSON.parse(readFileSync(new URL("../examples/wraith/soulfire-lantern.json", import.meta.url)));
 
 function setup(stored) {
@@ -168,4 +176,78 @@ test("all operations must confirm this specific lantern payment", async () => {
         await activation;
         assert.deepEqual(warnings, ["wod.soulfireLantern.unconfirmed"], missing);
     }
+});
+
+function openLanternEditor(item) {
+    const input = {
+        defaultValue: String(item.system.container.value),
+        dataset: {receipt: item.getFlag("worldofdarkness", "lanternReceipt") ?? ""}
+    };
+    return Object.assign(Object.create(ItemSheet.prototype), {
+        item, editors: {}, render() {}, form: {elements: {namedItem: () => input}}
+    });
+}
+
+for (const marked of [false, true]) {
+    for (const balance of [0, 10]) {
+        for (const editFirst of [true, false]) {
+            test(`manual balance ${balance}, existing receipt ${marked}, edit commits first ${editFirst}`, async () => {
+                const {item, actor, apply, markers, warnings, clientItem, pool} = setup(2);
+                if (marked) {
+                    item.flags.worldofdarkness.lanternReceipt = "previous";
+                    markers.add("previous");
+                    markers.add("LanternFirstLock");
+                }
+                const other = {isOwner: true, items: new Map()};
+                const copy = clientItem({...structuredClone(example), system: structuredClone(item.system),
+                    flags: structuredClone(item.flags)}, other);
+                const sheet = openLanternEditor(copy);
+                foundry.applications.api.DialogV2.confirm = async () => true;
+                const batches = [];
+                foundry.documents.modifyBatch = ops => new Promise(resolve => {
+                    batches.push({ops, commit: () => resolve(apply(ops))});
+                });
+                const activation = activateSoulfireLantern(actor, "lantern");
+                await Promise.resolve();
+                const manual = sheet._updateObject(null, {"system.container.value": balance, name: "Lantern"});
+                assert.equal(batches.length, 2);
+                for (const batch of batches) {
+                    if (marked) assert.deepEqual(batch.ops[0].ids, ["previous"]);
+                    else assert.equal(batch.ops.at(-1).data[0]._id, "LanternFirstLock");
+                }
+                const [spend, edit] = batches;
+                assert.equal(edit.ops.at(-2).updates[0].name, "Lantern");
+                assert.equal(edit.ops.at(-2).updates[0]["system.container.value"], balance);
+                assert.equal(spend.ops.at(-2).updates[0]["system.container.value"], 1);
+                (editFirst ? edit : spend).commit();
+                await (editFirst ? manual : activation);
+                assert.deepEqual(warnings, []);
+                (editFirst ? spend : edit).commit();
+                await Promise.all([manual, activation]);
+                assert.deepEqual(warnings, ["wod.soulfireLantern.unconfirmed"]);
+                assert.equal(batches.length, 2);
+                assert.equal(item.system.container.value, editFirst ? balance : 1);
+                assert.equal(pool.system.temporary, 4);
+                const winner = (editFirst ? edit : spend).ops.at(-1).data.at(-1)._id;
+                assert.equal(item.getFlag("worldofdarkness", "lanternReceipt"), winner);
+                assert.deepEqual([...markers].sort(), ["LanternFirstLock", winner].sort());
+            });
+        }
+    }
+}
+
+test("saving a name or description from an older form omits balance and receipt", async () => {
+    const {item, actor, writes, answer} = setup(2);
+    const sheet = openLanternEditor(item);
+    const activation = activateSoulfireLantern(actor, "lantern");
+    answer(true);
+    await activation;
+    const edits = [];
+    item.update = change => edits.push(change);
+    for (const field of [{name: "Renamed"}, {"system.description": "<p>Revised</p>"}]) {
+        await sheet._updateObject(null, {...field, "system.container.value": 2});
+        assert.deepEqual(edits.at(-1), field);
+    }
+    assert.equal(writes.length, 1);
+    assert.equal(item.system.container.value, 1);
 });

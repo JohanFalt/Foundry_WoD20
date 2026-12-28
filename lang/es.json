@@ -32,7 +32,7 @@
 			"activate": "Activar",
 			"confirm": "¿Gastar 1 punto de Pathos de la linterna? Pathos almacenado: {value}/{max}.",
 			"empty": "La linterna no contiene Pathos.",
-			"unconfirmed": "No se pudo confirmar el gasto de la linterna. Comprueba el Pathos almacenado antes de volver a activarla.",
+			"unconfirmed": "No se pudo confirmar el cambio de la reserva de la linterna. Comprueba el Pathos almacenado antes de volver a intentarlo.",
 			"invalidBalance": "La linterna admite de 0 a 10 puntos enteros de Pathos."
 		},
 		"system": {

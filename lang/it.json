@@ -32,7 +32,7 @@
 			"activate": "Attiva",
 			"confirm": "Spendere 1 punto Pathos dalla lanterna? Riserva: {value}/{max}.",
 			"empty": "La lanterna non contiene Pathos.",
-			"unconfirmed": "Impossibile confermare la spesa della lanterna. Verifica la riserva di Pathos prima di riattivarla.",
+			"unconfirmed": "Impossibile confermare la modifica della riserva della lanterna. Verifica il Pathos disponibile prima di riprovare.",
 			"invalidBalance": "La lanterna può contenere da 0 a 10 punti interi di Pathos."
 		},
 		"system": {
