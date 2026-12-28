@@ -1,7 +1,7 @@
 import { DiceRollContainer, DiceRoller } from "./roll-dice.js";
 
 // Keep the first lock so a delayed first spend cannot succeed after the receipt rotates.
-async function commitAngstBalance(pool, remaining) {
+async function commitAngstBalance(pool, {temporary, permanent}) {
     const scope = "worldofdarkness";
     const previous = pool.getFlag(scope, "angstReceipt");
     const receipt = foundry.utils.randomID();
@@ -10,7 +10,8 @@ async function commitAngstBalance(pool, remaining) {
     }));
     const operations = [
         {action: "update", documentName: "Item", parent: pool.parent, updates: [{
-            _id: pool.id, "system.temporary": remaining, "flags.worldofdarkness.angstReceipt": receipt
+            _id: pool.id, "system.temporary": temporary, "system.permanent": permanent,
+            "flags.worldofdarkness.angstReceipt": receipt
         }]},
         {action: "create", documentName: "ActiveEffect", parent: pool, keepId: true, data: markers}
     ];
@@ -20,16 +21,19 @@ async function commitAngstBalance(pool, remaining) {
     if (!Array.isArray(results) || results.length !== operations.length || !results.every(Array.isArray)) return false;
     const isMarker = (doc, id) => doc?.documentName === "ActiveEffect" && doc.parent === pool && doc.id === id;
     const [updated] = results.at(-2);
-    return updated?.uuid === pool.uuid && updated._source.system.temporary === remaining &&
+    return updated?.uuid === pool.uuid && updated._source.system.temporary === temporary &&
+        updated._source.system.permanent === permanent &&
         updated.getFlag(scope, "angstReceipt") === receipt &&
         markers.every(marker => results.at(-1).some(doc => isMarker(doc, marker._id) &&
             doc.getFlag(scope, "angstReceipt") === receipt)) &&
         (!previous || results[0].some(doc => isMarker(doc, previous)));
 }
 
-export async function writeAngstBalance(pool, remaining) {
+export async function writeAngstBalance(pool, {temporary, permanent}) {
     try {
-        if (Number.isSafeInteger(remaining) && remaining >= 0 && await commitAngstBalance(pool, remaining)) return true;
+        if (Number.isSafeInteger(temporary) && temporary >= 0 &&
+            Number.isSafeInteger(permanent) && permanent >= 0 &&
+            await commitAngstBalance(pool, {temporary, permanent})) return true;
     } catch (error) {
         console.warn("WoD | Angst balance change could not be confirmed", error);
     }
@@ -60,7 +64,7 @@ export async function rollShadowCall(actor) {
         }
 
         const permanent = pool.system.permanent;
-        if (!await writeAngstBalance(pool, pool.system.temporary - 1)) return;
+        if (!await writeAngstBalance(pool, {temporary: pool.system.temporary - 1, permanent})) return;
         const roll = new DiceRollContainer(actor);
         roll.action = game.i18n.localize("wod.shadowCall.name");
         roll.dicetext = [game.i18n.localize("wod.advantages.angst") + ` (${permanent})`];

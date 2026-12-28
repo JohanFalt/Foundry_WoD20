@@ -1007,8 +1007,9 @@ export const OnDotCounterChange = async function (event, target) {
 		setNested(itemData, path, newValue);
 
 		if (this.actor.type === "PC" && this.actor.system.settings.variant === "shadow" &&
-			item.type === "Advantage" && item.system.id === "angst" && parent_dataset.name === "system.temporary") {
-			await writeAngstBalance(item, itemData.system.temporary);
+			item.type === "Advantage" && item.system.id === "angst" &&
+			(parent_dataset.name === "system.temporary" || parent_dataset.name === "system.permanent")) {
+			await writeAngstBalance(item, itemData.system);
 			return;
 		}
 		await item.update(itemData);
