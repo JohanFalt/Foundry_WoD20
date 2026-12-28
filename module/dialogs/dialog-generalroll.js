@@ -4,6 +4,7 @@ import { DiceRollContainer } from "../scripts/roll-dice.js";
 import CombatHelper from "../scripts/combat-helpers.js";
 import BonusHelper from "../scripts/bonus-helpers.js";
 import Functions from "../functions.js";
+import { countNightmareDice, getNightmare, getNightmarePreview } from "../scripts/nightmare-helpers.js";
 
 export class GeneralRoll {
     constructor(key, type, actor) {
@@ -217,7 +218,8 @@ export class DialogGeneralRoll extends FormApplication {
                                 data.object.attributeName = game.i18n.localize(advantage.label);
                             }
 
-                            data.object.attributeValue = parseInt(advantage.roll) + advantageDiceBonus(this.actor, advantageItem);
+                            data.object.attributeValue = parseInt(advantage.roll);
+                            data.object.advantageBonus = advantageDiceBonus(this.actor, advantageItem);
                             data.object.name = data.object.attributeName;
                         }
                         else {
@@ -268,7 +270,8 @@ export class DialogGeneralRoll extends FormApplication {
                                 data.object.attributeName = game.i18n.localize(advantage.label);
                             }
                             
-                            data.object.attributeValue = parseInt(advantage.roll) + advantageDiceBonus(this.actor, advantageItem);
+                            data.object.attributeValue = parseInt(advantage.roll);
+                            data.object.advantageBonus = advantageDiceBonus(this.actor, advantageItem);
                             data.object.name = data.object.attributeName;
                         }
                         else {
@@ -411,6 +414,16 @@ export class DialogGeneralRoll extends FormApplication {
                     systemVersion: game.system.version
                 });
             }
+        }
+
+        // Show how many dice of a Glamour roll are Nightmare dice, as the roll will mark them
+        data.nightmarePreview = undefined;
+
+        if ((data.object.type == "noability") && (attributeKey == "glamour")) {
+            const pool = Math.max(0, (data.object.attributeValue || 0) + (data.object.abilityValue || 0) + (parseInt(data.object.bonus) || 0) + (data.object.advantageBonus || 0));
+            const count = countNightmareDice({ nightmare: getNightmare(this.actor), pool });
+
+            data.nightmarePreview = getNightmarePreview(this.actor, pool, count);
         }
 
         return data;
@@ -691,7 +704,8 @@ export class DialogGeneralRoll extends FormApplication {
             rollName = game.i18n.localize("wod.dice.rollingdice");
         }
 
-        const numDices = parseInt(this.object.attributeValue) + parseInt(this.object.abilityValue) + parseInt(this.object.bonus);
+        const bonus = parseInt(this.object.bonus) + (this.object.advantageBonus || 0);
+        const numDices = parseInt(this.object.attributeValue) + parseInt(this.object.abilityValue) + bonus;
 
         if (!this.object.canRoll) {
             ui.notifications.warn(game.i18n.localize("wod.dialog.missingdifficulty"));
@@ -737,10 +751,14 @@ export class DialogGeneralRoll extends FormApplication {
         generalRoll.attribute = this.object.attributeKey;
         generalRoll.ability = this.object.abilityKey;
         generalRoll.dicetext = template;
-        generalRoll.bonus = parseInt(this.object.bonus);
+        generalRoll.bonus = bonus;
         generalRoll.origin = "general";
         generalRoll.numDices = numDices;
         generalRoll.woundpenalty = parseInt(woundPenaltyVal);
+        // Nightmare dice replace dice when Glamour is rolled (C20 p. 274)
+        if ((this.object.type == "noability") && (this.object.attributeKey == "glamour")) {
+            generalRoll.numSpecialDices = getNightmare(this.actor);
+        }
         generalRoll.difficulty = parseInt(this.object.difficulty);          
         generalRoll.speciality = this.object.useSpeciality;
         generalRoll.usewillpower = this.object.useWillpower;

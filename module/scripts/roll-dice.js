@@ -1,15 +1,22 @@
 import BonusHelper from "./bonus-helpers.js";
 import CombatHelper from "./combat-helpers.js";
 
-let _diceColor;
-let _specialDiceType = "";
+/**
+ * Die colors of an actor. Nightmare dice use a color that differs from the other dice.
+ * @param {Actor} [actor]
+ * @returns {{base: string, special: string}} Color prefixes read by the SvgHtml helper
+ */
+export function GetDiceColors(actor) {
+	const base = _GetBaseDiceColor(actor);
 
-function _GetDiceColors(actor) {
-	_diceColor = "black_";
+	return { base, special: base === "black_" ? "red_" : "black_" };
+}
+
+function _GetBaseDiceColor(actor) {
+	let color = "black_";
 
 	if (actor == undefined) {
-		_diceColor = "black_";
-		return;
+		return color;
 	}		
 
 	let diceType = actor?.type.toLowerCase();	
@@ -28,49 +35,50 @@ function _GetDiceColors(actor) {
 		diceType = actor.system.settings.dicesetting;
 	}
 	if ((actor.system.settings.variantsheet == CONFIG.worldofdarkness.sheettype.changeling) && (actor.system.settings.dicesetting == "")) { 
-		_diceColor = "blue_";
+		color = "blue_";
 	}
 	if ((actor.system.settings.variantsheet == CONFIG.worldofdarkness.sheettype.werewolf) && (actor.system.settings.dicesetting == "")) {
-		_diceColor = "brown_";
+		color = "brown_";
 	}
 	if ((actor.system.settings.variantsheet == CONFIG.worldofdarkness.sheettype.mage) && (actor.system.settings.dicesetting == "")) { 
-		_diceColor = "purple_";
+		color = "purple_";
 	}
 	if ((actor.system.settings.variantsheet == CONFIG.worldofdarkness.sheettype.vampire) && (actor.system.settings.dicesetting == "")) { 
-		_diceColor = "red_";
+		color = "red_";
 	}
 	if ((actor.system.settings.variantsheet == CONFIG.worldofdarkness.sheettype.wraith) && (actor.system.settings.dicesetting == "")) { 
-		_diceColor = "death_";
+		color = "death_";
 	}
 
 	if (diceType == CONFIG.worldofdarkness.sheettype.mortal.toLowerCase()) {
-		_diceColor = "blue_";
+		color = "blue_";
 	} 
 	if ((diceType == CONFIG.worldofdarkness.sheettype.werewolf.toLowerCase()) || (diceType == "changing breed")) {
-		_diceColor = "brown_";
+		color = "brown_";
 	}
 	if (diceType == CONFIG.worldofdarkness.sheettype.mage.toLowerCase()) { 
-		_diceColor = "purple_";
+		color = "purple_";
 	}
 	if (diceType == CONFIG.worldofdarkness.sheettype.vampire.toLowerCase()) { 
-		_diceColor = "red_";
+		color = "red_";
 	}
 	if (diceType == CONFIG.worldofdarkness.sheettype.changeling.toLowerCase()) { 
-		_diceColor = "blue_";
-		_specialDiceType = "black_";
+		color = "blue_";
 	}	
 	if ((diceType == CONFIG.worldofdarkness.sheettype.hunter.toLowerCase()) || (diceType == CONFIG.worldofdarkness.sheettype.demon.toLowerCase())) { 
-		_diceColor = "orange_";
+		color = "orange_";
 	}
 	if ((diceType == CONFIG.worldofdarkness.sheettype.wraith.toLowerCase()) || (actor.system.settings.variantsheet == CONFIG.worldofdarkness.sheettype.wraith)) { 
-		_diceColor = "death_";
+		color = "death_";
 	}
 	if (diceType == CONFIG.worldofdarkness.sheettype.mummy.toLowerCase()) { 
-		_diceColor = "yellow_";
+		color = "yellow_";
 	}
 	if (diceType == "none") {
-		_diceColor = "black_";
+		color = "black_";
 	}
+
+	return color;
 }
 
 function _isFavoritedKey(actor, key) {
@@ -122,6 +130,7 @@ export class DiceRollContainer {
 		this.specialityText = "";		
 		this.systemText = "";
 		this.powerType = "";
+		this.damageKey = "";
 		this.incomingDamage = 0;
 		this.maxApplicableDamage = null;
 		this.halveBashing = false;
@@ -283,6 +292,41 @@ async function _spendTemporaryWillpower(actor) {
 	return true;
 }
 
+/**
+ * Chat lines that explain what happened to incoming damage after a soak roll.
+ * The halving line is only shown when damage was left to halve, and the "did not fit" line
+ * only when the health track could not take all of it.
+ * @param {DiceRollContainer} diceRoll
+ * @param {number} incoming - Damage before soak
+ * @param {number} successes - Soak successes
+ * @returns {string[]}
+ */
+function _SoakDamageInfo(diceRoll, incoming, successes) {
+	const type = game.i18n.localize(CONFIG.worldofdarkness.damageTypes[diceRoll.damageKey]);
+	const soaked = Math.min(successes, incoming);
+	const remaining = incoming - soaked;
+	const halve = diceRoll.halveBashing === true;
+	const damage = CombatHelper.GetDamageAfterSoak(incoming, successes, null, halve);
+	const marked = CombatHelper.GetDamageAfterSoak(incoming, successes, diceRoll.maxApplicableDamage, halve);
+
+	const lines = [
+		game.i18n.format("wod.dice.incomingdamage", { amount: incoming, type: type }),
+		game.i18n.format("wod.dice.soaked", { amount: soaked })
+	];
+
+	if (halve && (remaining > 0)) {
+		lines.push(game.i18n.format("wod.dice.halvedvampire", { before: remaining, after: damage }));
+	}
+
+	lines.push(game.i18n.format("wod.dice.markedhealth", { amount: marked, type: type }));
+
+	if (damage > marked) {
+		lines.push(game.i18n.format("wod.dice.didnotfit", { amount: damage - marked }));
+	}
+
+	return lines;
+}
+
 // Function to roll dice
 export async function DiceRoller(diceRoll, { recordSpell = false, spellMessage = null } = {}) {
 	const replay = spellMessage?.getFlag("worldofdarkness", "spellReroll");
@@ -329,6 +373,12 @@ export async function DiceRoller(diceRoll, { recordSpell = false, spellMessage =
 		}
 	}
 
+	// Nightmare dice replace dice of the pool, so dice added by Willpower never become Nightmare dice
+	const numSpecialDices = Math.max(0, Math.min(
+		parseInt(diceRoll.numSpecialDices) || 0,
+		diceRoll.numDices + (diceRoll.woundpenalty || 0)
+	));
+
 	if (usewillpower && !replay) {
 		const spent = actor ? await _spendTemporaryWillpower(actor) : false;
 
@@ -357,7 +407,7 @@ export async function DiceRoller(diceRoll, { recordSpell = false, spellMessage =
 	}
 
 	// set correct dice colors
-	_GetDiceColors(actor);
+	const diceColors = GetDiceColors(actor);
 
 	if (targetlist.length == 0) {
 		let target = {
@@ -374,6 +424,13 @@ export async function DiceRoller(diceRoll, { recordSpell = false, spellMessage =
 		diceResult.dices = [];
 		diceResult.successes = success;
 		diceResult.rolledAnySuccesses = rolledAnySuccesses;
+		diceResult.specialDices = 0;
+		diceResult.specialTens = 0;
+
+		// Dice of the pool rolled so far. An extra die from an exploding 10 is not counted.
+		let poolDices = 0;
+		let isExtraDie = false;
+		let isSpecial = false;
 
 		let numberDices = target.numDices + diceRoll.woundpenalty;
 
@@ -382,13 +439,22 @@ export async function DiceRoller(diceRoll, { recordSpell = false, spellMessage =
 		}
 
 		while (numberDices > rolledDices) {
-			let chosenDiceColor = _diceColor;
+			// An extra die is of the same kind as the die that gave it
+			if (!isExtraDie) {
+				poolDices += 1;
+				isSpecial = poolDices <= numSpecialDices;
+
+				if (isSpecial) {
+					diceResult.specialDices += 1;
+				}
+			}
 			let roll = await new Roll("1d10");
 			await roll.evaluate();	
 			allDices.push(roll);
 
 			// Increment the number of dices that've been rolled
 			rolledDices += 1;
+			const rolledBeforeResult = rolledDices;
 			
 			// Evaluate each roll term
 			roll.terms[0].results.forEach((dice) => {
@@ -437,17 +503,24 @@ export async function DiceRoller(diceRoll, { recordSpell = false, spellMessage =
 					rolledOne = true;
 				}
 
-				if ((diceRoll.numSpecialDices >= rolledDices) && (diceRoll.numSpecialDices > 0)) {
-					chosenDiceColor = _specialDiceType;
-				}
-
 				let result = {
 					value: parseInt(dice.result),
-					color: chosenDiceColor				
+					color: isSpecial ? diceColors.special : diceColors.base
+				}
+
+				if (isSpecial) {
+					result.special = true;
+
+					if (dice.result == 10) {
+						diceResult.specialTens += 1;
+					}
 				}
 
 				diceResult.dices.push(result);
 			});
+
+			// An exploding 10 lowers the count, which makes the loop roll one more die
+			isExtraDie = rolledDices < rolledBeforeResult;
 		}
 
 		if ((usewillpower && !rules.willpowerBonusDice) && (success < 1)) {
@@ -478,6 +551,7 @@ export async function DiceRoller(diceRoll, { recordSpell = false, spellMessage =
 		diceResult.successes = `${game.i18n.localize("wod.dice.successes")}: ${success}`;
 		diceResult.rolledAnySuccesses = rolledAnySuccesses;
 		diceResult.rollResult = rollResult;
+		diceResult.hasNormalDices = diceResult.dices.some(die => !die.special);
 
 		allDiceResult.push(diceResult);
 	}
@@ -556,19 +630,10 @@ export async function DiceRoller(diceRoll, { recordSpell = false, spellMessage =
 		info.push(game.i18n.localize("wod.dice.favored"));
 	}
 
-	// Soak: show unsoaked damage when incoming damage was specified
+	// Soak: when incoming damage was specified, show each step from incoming damage to the health track
 	const incomingDamage = parseInt(diceRoll.incomingDamage) || 0;
 	if ((diceRoll.origin === "soak") && (incomingDamage > 0)) {
-		const unsoaked = CombatHelper.GetDamageAfterSoak(
-			incomingDamage,
-			success,
-			diceRoll.maxApplicableDamage,
-			diceRoll.halveBashing === true
-		);
-		info.push(game.i18n.format("wod.dice.unsoakeddamage", {
-			unsoaked: unsoaked,
-			incoming: incomingDamage
-		}));
+		info.push(..._SoakDamageInfo(diceRoll, incomingDamage, success));
 	}
 
 	// Lore powers: mention high-Torment effect in the roll card when it triggers
@@ -679,7 +744,7 @@ export async function InitiativeRoll(diceRoll) {
 	}
 
 	// set correct dice colors
-	_GetDiceColors(actor);
+	const diceColors = GetDiceColors(actor);
 
 	let roll = new Roll("1d10");	
 	await roll.evaluate();
@@ -688,7 +753,7 @@ export async function InitiativeRoll(diceRoll) {
 
 		let result = {
 			value: parseInt(dice.result),
-			color: _diceColor		
+			color: diceColors.base
 		}
 
 		diceResult.dices.push(result);

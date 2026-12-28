@@ -50,11 +50,39 @@
                     </div>
                 </div>
 
+                {{#if result.specialDices}}
+                    <div class="tray-dice-groups">
+                        <div class="tray-dice-group">
+                            <div class="tray-dice-label">{{localize "wod.advantages.nightmare"}}</div>
+                            <div class="tray-dice-list">
+                                {{#each result.dices as |dice key|}}
+                                    {{#if dice.special}}
+                                        <img class="wod-svg{{#if (eq dice.value 10)}} nightmare-ten{{/if}}" src='data:image/svg+xml;utf8,{{SvgHtml 'dice' dice ../../data.actor.type ../../data.actor.system.settings.variantsheet}}' title="{{dice.value}} ({{localize "wod.advantages.nightmare"}})">
+                                    {{/if}}
+                                {{/each}}
+                            </div>
+                        </div>
+                        {{#if result.hasNormalDices}}
+                            <div class="tray-dice-group">
+                                <div class="tray-dice-label">{{localize "wod.dice.normaldice"}}</div>
+                                <div class="tray-dice-list">
+                                    {{#each result.dices as |dice key|}}
+                                        {{#unless dice.special}}
+                                            <img class="wod-svg" src='data:image/svg+xml;utf8,{{SvgHtml 'dice' dice ../../data.actor.type ../../data.actor.system.settings.variantsheet}}' title="{{dice.value}}">
+                                        {{/unless}}
+                                    {{/each}}
+                                </div>
+                            </div>
+                        {{/if}}
+                        <div class="tray-dice-tens">{{localize "wod.dice.nightmaretens" count=result.specialTens}}</div>
+                    </div>
+                {{else}}
                 <div>     
                     {{#each result.dices as |dice key|}}   
                         <img class="wod-svg" src='data:image/svg+xml;utf8,{{SvgHtml 'dice' dice ../../data.actor.type ../../data.actor.system.settings.variantsheet}}' title="{{dice.value}}">
                     {{/each}}
                 </div>
+                {{/if}}
             </div>
         {{/each}}
     {{/if}}

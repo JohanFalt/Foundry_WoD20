@@ -80,6 +80,24 @@ test("editing another entry guards the complete list that contains a capacity Bo
     assert.deepEqual(result, [document("bonus")]);
 });
 
+test("switching off a Power with a linked capacity Bonus clamps the pool in the same revision", async () => {
+    const power = {
+        type: "wod.types.discipline", isactive: true,
+        bonuslist: [{...bonus(2, false), activation: "item"}]
+    };
+    const {actor, source, document, receipt} = itemWriteFixture("Power", power);
+    assert.equal(capacityBonus(source), 2);
+    foundry.documents.modifyBatch = async ops => {
+        assert.deepEqual(ops[0].updates, [{_id: "bonus", system: {isactive: false}}]);
+        assert.equal(ops[1].updates[0]["flags.worldofdarkness.bloodPool.inputs.itembonus"], 1);
+        assert.deepEqual(ops[1].updates[0].system, {max: 10, temporary: 10, perturn: 1});
+        return [[document("bonus")], [document("pool")], receipt(ops)];
+    };
+
+    const result = await writeItems("update", [{_id: "bonus", system: {isactive: false}}], {parent: actor});
+    assert.deepEqual(result, [document("bonus")]);
+});
+
 test("deleting an inactive capacity Bonus shares the revision lane with activation", async () => {
     const {actor, document, receipt} = itemWriteFixture("Bonus", bonus(2, false));
     foundry.documents.modifyBatch = async ops => {

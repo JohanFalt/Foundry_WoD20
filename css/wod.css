@@ -335,18 +335,26 @@
   height: 800px;
 }
 
-.wod-dialog.general-dialog:not(.minimized) {
+.wod-dialog.general-dialog:not(.minimized),
+.wod-dialog.power-dialog:not(.minimized) {
   height: 750px;
   max-height: 750px;
 }
 
-.wod-dialog.general-dialog.compact-roll-dialog:not(.minimized) .window-content {
+/* The compact roll dialogs are only as tall as their content, up to the max-height above.
+   !important beats the height Foundry writes on the window. */
+.wod-dialog.compact-roll-dialog:not(.minimized) {
+  height: auto !important;
+  min-height: 0;
+}
+
+.wod-dialog.compact-roll-dialog:not(.minimized) .window-content {
   display: flex;
   flex-direction: column;
   overflow: hidden;
 }
 
-.wod-dialog.general-dialog.compact-roll-dialog form.compact-roll {
+.wod-dialog.compact-roll-dialog form.compact-roll {
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
@@ -355,41 +363,41 @@
   overflow: hidden;
 }
 
-.wod-dialog.general-dialog.compact-roll-dialog .dialog-roll-body {
+.wod-dialog.compact-roll-dialog .dialog-roll-body {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
   padding-right: 4px;
 }
 
-.wod-dialog.general-dialog.compact-roll-dialog .dialog-roll-footer {
+.wod-dialog.compact-roll-dialog .dialog-roll-footer {
   flex: 0 0 auto;
   margin-top: 4px;
 }
 
-.wod-dialog.general-dialog.compact-roll-dialog .dialog-compact {
+.wod-dialog.compact-roll-dialog .dialog-compact {
   padding-top: 4px;
   padding-bottom: 6px;
   margin-bottom: 6px;
 }
 
-.wod-dialog.general-dialog.compact-roll-dialog .dialog-roll-title {
+.wod-dialog.compact-roll-dialog .dialog-roll-title {
   margin: 0 0 2px 0;
   font-size: var(--wod-font-lg);
 }
 
-.wod-dialog.general-dialog.compact-roll-dialog .dialog-pool-line {
+.wod-dialog.compact-roll-dialog .dialog-pool-line {
   margin-bottom: 6px;
 }
 
-.wod-dialog.general-dialog.compact-roll-dialog .dialog-inline-options {
+.wod-dialog.compact-roll-dialog .dialog-inline-options {
   display: flex;
   flex-flow: row wrap;
   align-items: center;
   gap: 8px 14px;
 }
 
-.wod-dialog.general-dialog.compact-roll-dialog .dialog-inline-option {
+.wod-dialog.compact-roll-dialog .dialog-inline-option {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -397,41 +405,48 @@
   white-space: nowrap;
 }
 
-.wod-dialog.general-dialog.compact-roll-dialog .dialog-inline-bonus .dialog-valueBox {
+.wod-dialog.compact-roll-dialog .dialog-inline-bonus .dialog-valueBox {
   width: 48px;
   margin-left: 4px;
 }
 
-.wod-dialog.general-dialog.compact-roll-dialog .dialog-ability-list,
-.wod-dialog.general-dialog.compact-roll-dialog .dialog-attribute-list {
+.wod-dialog.compact-roll-dialog .dialog-ability-list,
+.wod-dialog.compact-roll-dialog .dialog-attribute-list,
+.wod-dialog.compact-roll-dialog .dialog-realm-list {
   display: flex;
   flex-flow: row wrap;
   justify-content: flex-start;
   gap: 4px;
 }
 
-.wod-dialog.general-dialog.compact-roll-dialog .dialog-ability-button,
-.wod-dialog.general-dialog.compact-roll-dialog .dialog-attribute-button {
+.wod-dialog.compact-roll-dialog .dialog-ability-button,
+.wod-dialog.compact-roll-dialog .dialog-attribute-button,
+.wod-dialog.compact-roll-dialog .dialog-realm-button {
   width: calc(33.333% - 4px);
   height: 28px;
   margin: 0;
   box-sizing: border-box;
 }
 
-.wod-dialog.general-dialog.compact-roll-dialog .dialog-ability-tabs {
+.wod-dialog.compact-roll-dialog .dialog-ability-tabs {
   margin-bottom: 6px;
 }
 
-.wod-dialog.general-dialog.compact-roll-dialog .dialog-ability-tab-button {
+.wod-dialog.compact-roll-dialog .dialog-ability-tab-button {
   height: 28px;
 }
 
-.wod-dialog.general-dialog.compact-roll-dialog .dialog-roll-footer .dialog-area {
+.wod-dialog.compact-roll-dialog .dialog-roll-footer .dialog-area {
   margin-bottom: 0;
 }
 
-.wod-dialog.general-dialog.compact-roll-dialog .dialog-action-buttons {
+.wod-dialog.compact-roll-dialog .dialog-action-buttons {
   margin-top: 6px;
+}
+
+/* Short descriptions should not take up room in the Roll power dialog */
+.wod-dialog.compact-roll-dialog .textarea {
+  min-height: 0;
 }
 
 .wod-dialog.sortdiscipline-dialog:not(.minimized),
@@ -1105,7 +1120,6 @@ input.sheet-infoWidth {
 .wod20 .floating-label-group input:focus ~ .floating-label,
 .wod20 .floating-label-group input:disabled ~ .floating-label,
 .wod20 .floating-label-group input:not(:focus):valid ~ .floating-label,
-.wod20 .weapon-bonuslist .floating-label-group input[readonly] ~ .floating-label,
 .wod20 .floating-label-group select:focus ~ .floating-label,
 .wod20 .floating-label-group select:disabled ~ .floating-label,
 .wod20 .floating-label-group select:not(:focus):valid ~ .floating-label {
@@ -1128,12 +1142,51 @@ input.sheet-infoWidth {
   padding-left: 7px;
 }
 
-/* A weapon's own bonus rows: narrower fields so a row fits the default sheet width. */
-.wod20 .weapon-bonuslist input.sheet-infoValues {
-  width: 140px;
+/* The bonus list on an item: read-only rows, edited in the bonus dialog. */
+.wod20 .bonus-list {
+  clear: both;
+  padding-top: 5px;
 }
-.wod20 .weapon-bonuslist input.sheet-infoValues.smallbox {
-  width: 60px;
+.wod20 .bonus-row {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--main-full-color);
+}
+.wod20 .bonus-row-cells {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 3px;
+  line-height: 20px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.wod20 .bonus-row-cells > div {
+  min-width: 0;
+}
+.wod20 .bonus-row-headline {
+  font-weight: var(--headline-normal-weight);
+}
+.wod20 .bonus-cell-name,
+.wod20 .bonus-cell-section,
+.wod20 .bonus-cell-value {
+  flex: 2 1 0;
+}
+.wod20 .bonus-cell-type {
+  flex: 3 1 0;
+}
+.wod20 .bonus-activation {
+  font-size: var(--wod-font-xs);
+  opacity: 0.7;
+}
+.wod20 .bonus-cell-icons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  width: 48px;
+  flex-shrink: 0;
 }
 .wod20 .floating-label-group select {
   height: 30px;
@@ -1489,6 +1542,27 @@ input.sheet-infoWidth {
   margin-right: 5px;
 }
 
+.wod20 .dialog-cantrip-button {
+  width: auto;
+  min-width: 30%;
+  height: auto;
+  min-height: 34px;
+  margin: 0 5px 5px;
+}
+
+.wod20 .dialog-nightmare-dice {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px;
+}
+
+.wod20 .dialog-nightmare-dice img {
+  width: 24px;
+  height: 24px;
+  border: 0;
+}
+
 .wod20 .dialog-ability-tabs {
   display: flex;
   flex-flow: row nowrap;
@@ -1715,10 +1789,6 @@ input.sheet-infoWidth {
   width: 170px;
 }
 
-.wod20 .effect-itemlist .item-row .width-namebox {
-  width: 300px;
-}
-
 .wod20 .item-row-area.mainpower-row {
     height: 26px;
     line-height: 23px;
@@ -1731,7 +1801,7 @@ input.sheet-infoWidth {
 .wod20 .item-row-area.mainpower-row .power-itemlist .width-namebox {
   font-size: var(--wod-font-xl);
   font-weight: normal;
-  width: 240px;
+  width: 210px;
 }
 
 .wod20 .item-row-area.power-row .power-itemlist .width-namebox,
@@ -1756,14 +1826,9 @@ input.sheet-infoWidth {
   width: 150px;
 }
 
-.wod20 .effect-itemlist .item-row .width-abilitybox {
-  width: 200px;
-}
-
 .wod20 .combat-melee-itemlist .width-mediumbox,
 .wod20 .gear-itemlist .width-mediumbox,
 .wod20 .feature-itemlist .width-mediumbox,
-.wod20 .effect-itemlist .item-row .width-mediumbox,
 .wod20-drag-row .width-mediumbox {
   width: 100px;
 }
@@ -1789,9 +1854,31 @@ input.sheet-infoWidth {
   text-align: center;
 }
 
+/* The effects list: the text columns share the row and wrap, so no text runs into the next column. */
+.wod20 .effect-itemlist .item-row {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  height: auto;
+  line-height: 20px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.wod20 .effect-itemlist .item-row > div {
+  min-width: 0;
+}
+.wod20 .effect-itemlist .item-row .width-namebox {
+  flex: 3 1 0;
+}
+.wod20 .effect-itemlist .item-row .width-abilitybox {
+  flex: 3 1 0;
+}
+.wod20 .effect-itemlist .item-row .width-mediumbox {
+  flex: 2 1 0;
+}
 .wod20 .effect-itemlist .item-row .width-valuebox {
-  width: 75px;
-  text-align:center;
+  flex: 0 0 90px;
+  text-align: center;
 }
 
 .wod20 .width-iconbox,

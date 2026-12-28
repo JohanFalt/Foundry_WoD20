@@ -1,7 +1,10 @@
 import { resolvePCRenownTrait } from "../scripts/renown-helpers.js";
 import { isMissingTrait, missingTraitLabel } from "../scripts/advantage-traits.js";
+import { advantageDiceBonus } from "../scripts/advantage-dice-bonus.js";
+import BonusHelper from "../scripts/bonus-helpers.js";
 import { DiceRoller } from "../scripts/roll-dice.js";
 import { DiceRollContainer } from "../scripts/roll-dice.js";
+import { getNightmare } from "../scripts/nightmare-helpers.js";
 
 import { virtueLabel } from "../scripts/select/virtue-labels.js";
 
@@ -121,6 +124,7 @@ export class DialogRoll extends FormApplication {
 
         // The text is built again on every render
         data.object.specialityText = "";
+        data.object.advantageBonus = 0;
 
         const label = virtueLabel(this.actor, data.object.dice1, "dice1", data.object.traitType);
         if (label !== undefined) data.object.attributeName = label;
@@ -128,6 +132,7 @@ export class DialogRoll extends FormApplication {
         // is dice1 an Attributes
         if ((this.actor.system?.attributes != undefined) && (this.actor.system.attributes[data.object.dice1]?.value != undefined)) {
             data.object.attributeValue = parseInt(this.actor.system.attributes[data.object.dice1].total);
+            data.object.attributeValue += await BonusHelper.GetAttributeDiceBuff(this.actor, data.object.dice1);
             data.object.attributeName = game.i18n.localize(this.actor.system.attributes[data.object.dice1].label);
 
             if (parseInt(this.actor.system.attributes[data.object.dice1].value) >= parseInt(CONFIG.worldofdarkness.specialityLevel)) {
@@ -154,6 +159,7 @@ export class DialogRoll extends FormApplication {
             }
             else if (advantage && advantage.system?.roll != undefined) {
                 data.object.attributeValue = parseInt(advantage.system.roll);
+                data.object.advantageBonus = advantageDiceBonus(this.actor, advantage);
                 data.object.attributeName = game.i18n.localize(advantage.system.label);
 
                 // om willpower
@@ -210,22 +216,6 @@ export class DialogRoll extends FormApplication {
             data.object.attributeValue = parseInt(this.actor.system.advantages.path?.roll);
             data.object.attributeName = game.i18n.localize(this.actor.system.advantages.path?.label);
         }
-        else if ((data.object.dice1 == "art") && (data.object.type == "wod.types.artpower")) {
-            if (!this.object.isUnleashing) {
-                const art = await this.actor.getEmbeddedDocument("Item", data.object.parentid);
-                data.object.attributeValue = art.system.value;
-                data.object.attributeName = art.name;
-            }
-            else {
-                data.object.attributeValue = parseInt(this.actor.system.advantages.glamour.roll);
-                data.object.attributeName = game.i18n.localize(this.actor.system.advantages.glamour.label);
-                data.object.difficulty = 7;
-
-                for (const realm of data.object.selectedRealms) {
-                    realm.isselected = false;
-                }
-            }
-        }
 
         // ability on dice2
         if ((this.actor.type == "PC") && this.actor.api && data.object.dice2 && data.object.dice2 !== "") {
@@ -267,17 +257,6 @@ export class DialogRoll extends FormApplication {
             data.object.abilityValue = parseInt(this.actor.system.advantages.path?.roll);
             data.object.abilityName = game.i18n.localize(this.actor.system.advantages.path?.label);
         } 
-        else if ((data.object.dice1 == "art") && (data.object.type == "wod.types.artpower")) {
-            if (!this.object.isUnleashing) {
-                const realm = data.object._lowestRank();
-                data.object.bonus = parseInt(realm);
-            }
-            else {
-                data.object.abilityValue = parseInt(this.actor.system.advantages.nightmare.roll);
-                data.object.abilityName = game.i18n.localize(this.actor.system.advantages.nightmare.label);
-                data.object.bonus = 0;
-            }
-        }
 
         return data;
     }
@@ -365,8 +344,9 @@ export class DialogRoll extends FormApplication {
 
         this.object.canRoll = this.object.difficulty > -1 ? true : false;
         let woundPenaltyVal = 0;
-        let numSpecialDices = 0;
-        let specialDiceText = "";
+        // Nightmare dice replace dice when Glamour is rolled (C20 p. 274)
+        const hasGlamour = (this.object.dice1 === "glamour") || (this.object.dice2 === "glamour");
+        const numSpecialDices = hasGlamour ? getNightmare(this.actor) : 0;
         let template = [];
 
         if (!this.object.canRoll) {
@@ -380,7 +360,8 @@ export class DialogRoll extends FormApplication {
             template.push(`${this.object.abilityName} (${this.object.abilityValue})`);
         }
 
-        const numDices = parseInt(this.object.attributeValue) + parseInt(this.object.abilityValue) + parseInt(this.object.bonus);
+        const bonus = parseInt(this.object.bonus) + (this.object.advantageBonus || 0);
+        const numDices = parseInt(this.object.attributeValue) + parseInt(this.object.abilityValue) + bonus;
         let specialityText = "";
         this.object.close = true;
 
@@ -394,11 +375,10 @@ export class DialogRoll extends FormApplication {
         dialogRoll.attribute = this.object.dice1;
         dialogRoll.ability = this.object.dice2;
         dialogRoll.dicetext = template;
-        dialogRoll.bonus = parseInt(this.object.bonus);
+        dialogRoll.bonus = bonus;
         dialogRoll.origin = "item";
         dialogRoll.numDices = numDices;
         dialogRoll.numSpecialDices = numSpecialDices;
-        dialogRoll.specialDiceText = specialDiceText;
         dialogRoll.woundpenalty = 0;
         dialogRoll.difficulty = parseInt(this.object.difficulty);          
         dialogRoll.speciality = this.object.useSpeciality;

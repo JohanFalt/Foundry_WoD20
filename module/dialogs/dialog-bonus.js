@@ -2,6 +2,7 @@ import { ADVANTAGE_DICE_BUFF, advantageTargetOptions } from "../scripts/advantag
 import SelectHelper from "../scripts/select-helpers.js"
 import { needsSingleAttribute } from "../scripts/attribute-category.js";
 import { normalizeMovementInput, parseMovementInput } from "../scripts/movement-input.js";
+import { bonusActivation, canFollowRating, isMainPower, FOLLOW_RATING_BONUS_TYPES } from "../scripts/bonus-rating.js";
 
 export class Bonus {
     constructor(actor, item, id) {
@@ -75,6 +76,15 @@ export class DialogBonus extends FormApplication {
         data.object.isWeaponLocal = !!weaponLocal && (this.object.bonus.settingtype === weaponLocal.setting);
         data.object.needsSingleAttribute = needsSingleAttribute(this.object.bonus.type, this.object.bonus.settingtype);
 
+        data.object.canFollowRating = canFollowRating(this.object.item) && FOLLOW_RATING_BONUS_TYPES.includes(this.object.bonus.type);
+        data.object.followsRating = data.object.canFollowRating && !!this.object.bonus.followrating;
+
+        // A weapon's own bonus is ticked in the attack dialog instead.
+        data.object.canChooseActivation = !!this.object.bonus.type && !data.object.isWeaponLocal;
+        data.object.activation = bonusActivation(this.object.bonus, this.object.item);
+        // A main power defaults to "always", so following its box is a choice that has to be stored.
+        data.object.followItemValue = isMainPower(this.object.item) ? "item" : "";
+
         return data;
     }
 
@@ -145,6 +155,9 @@ export class DialogBonus extends FormApplication {
                 element.value = String(this.object.bonus.value ?? 0);
                 return;
             }
+        }
+        else if (dtype == "Boolean") {
+            value = element.checked;
         }
         else if ((dtype == "Number") && (value == "")) {
             value = 0;
@@ -307,6 +320,13 @@ export class DialogBonus extends FormApplication {
             isactive: this.object.bonus.isactive
         };
         if (bonus.type === "movement_buff") bonus.movementmode = this.object.bonus.movementmode ?? "multiply";
+        if (this.object.bonus.followrating && canFollowRating(this.object.item) && FOLLOW_RATING_BONUS_TYPES.includes(bonus.type)) {
+            bonus.followrating = true;
+        }
+        const activation = bonusActivation(this.object.bonus, this.object.item);
+        if (activation && settingtype !== this.object.weaponLocal?.setting) {
+            bonus.activation = activation;
+        }
 
         bonuslist[this.object.bonusId] = bonus;
         await this.object.item.update({ "system.bonuslist": bonuslist });

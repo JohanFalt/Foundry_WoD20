@@ -9,15 +9,19 @@
 
     {{#each (getBonuses actor "" "type") as |bonus key|}}
         <div class="item-row item-row-area">
-            <div class="width-namebox">{{#if (ne bonus.origin "")}}{{bonus.origin}}{{else}}{{bonus.name}}{{/if}}</div>
+            <div class="width-namebox">{{#if (ne bonus.origin "")}}{{bonus.origin}}{{else}}{{bonus.name}}{{/if}}{{#if (eq bonus.activation "always")}} <em>({{localize "wod.labels.bonus.alwaysactive"}})</em>{{/if}}{{#if (eq bonus.activation "inactive")}} <em>({{localize "wod.labels.bonus.inactiveonly"}})</em>{{/if}}</div>
             <div class="width-abilitybox">{{getBonusName bonus.system.type}}</div>
-            <div class="width-mediumbox">{{shorten (localize (getAbility (localize (getAttributes bonus.system.settingtype)) ../actor)) 15}}</div>        
+            <div class="width-mediumbox">{{localize (getAbility (localize (getAttributes bonus.system.settingtype)) ../actor)}}</div>        
             <div class="width-valuebox">{{displayBonusValue bonus.system}}</div>
             <div class="width-valuebox">            
-                {{#if bonus.system.isactive}}
-                    <i class="{{#if (or (ne bonus.origin '') bonus.system.isremovable)}}item-active pointer{{/if}} fa-solid fa-toggle-on" data-item-id="{{bonus._id}}" data-type="isactive"></i>
+                {{#if bonus.activation}}
+                    <i class="fa-solid {{#if bonus.system.isactive}}fa-toggle-on{{else}}fa-toggle-off{{/if}}"></i>
                 {{else}}
-                    <i class="{{#if (or (ne bonus.origin '') bonus.system.isremovable)}}item-active pointer{{/if}} fa-solid fa-toggle-off" data-item-id="{{bonus._id}}" data-type="isactive"></i>
+                    {{#if bonus.system.isactive}}
+                        <i class="{{#if (or (ne bonus.origin '') bonus.system.isremovable)}}item-active pointer{{/if}} fa-solid fa-toggle-on" data-item-id="{{bonus._id}}" data-type="isactive"></i>
+                    {{else}}
+                        <i class="{{#if (or (ne bonus.origin '') bonus.system.isremovable)}}item-active pointer{{/if}} fa-solid fa-toggle-off" data-item-id="{{bonus._id}}" data-type="isactive"></i>
+                    {{/if}}
                 {{/if}}
                 {{#if (eq ../locked false)}}            
                         <a class="item-edit" 

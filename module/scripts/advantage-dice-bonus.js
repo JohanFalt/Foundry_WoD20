@@ -1,3 +1,5 @@
+import { bonusValue, isEntryActive } from "./bonus-rating.js";
+
 // A target is portable across actors. A source UUID is needed only to distinguish
 // rollable Advantages sharing the same group and id (for example the Faith tracks).
 export const ADVANTAGE_DICE_BUFF = "advantage_dice_buff";
@@ -72,9 +74,9 @@ export function advantageDiceBonus(actor, ...used) {
     for (const item of actor.items) {
         const entries = Array.isArray(item.system?.bonuslist) ? item.system.bonuslist : [];
         for (const entry of item.type === "Bonus" ? [item.system, ...entries] : entries) {
-            if (entry?.type !== ADVANTAGE_DICE_BUFF || !entry.isactive) continue;
+            if (entry?.type !== ADVANTAGE_DICE_BUFF || !isEntryActive(entry, item)) continue;
             const target = resolveTarget(tracks, entry.settingtype);
-            if (target && used.includes(target)) dice += Number.parseInt(entry.value, 10) || 0;
+            if (target && used.includes(target)) dice += Number.parseInt(bonusValue(actor, item, entry), 10) || 0;
         }
     }
     return dice;

@@ -1,3 +1,5 @@
+import { isEntryActive } from "./bonus-rating.js";
+
 // The revision receipt lives on the pool, so it travels with the pool on export.
 // Every write deletes the current token and creates the next one under a random ID. A delayed batch
 // then asks to delete a token which no longer exists, and the server refuses the whole batch.
@@ -22,15 +24,16 @@ function editsCapacityInput(before, after, systemChanges = {}) {
     const standalone = [before, after].some(item => item?.type === "Bonus" && item.system?.type === bonusType);
     const list = [before, after].some(item => hasCapacityBonus(item?.system?.bonuslist));
     if (!after) return standalone || list;
-    return (list && "bonuslist" in systemChanges) ||
+    return (list && ["bonuslist", "isactive", "type"].some(field => field in systemChanges)) ||
         (standalone && ["type", "value", "isactive"].some(field => field in systemChanges));
 }
 
 export function capacityBonus(item) {
-    const value = bonus => bonus?.type === bonusType && bonus.isactive === true
+    const value = (bonus, active) => bonus?.type === bonusType && active
         ? Number(bonus.value) || 0 : 0;
     const entries = Object.values(item?.system?.bonuslist ?? {});
-    return entries.reduce((total, entry) => total + value(entry), item?.type === "Bonus" ? value(item.system) : 0);
+    const standalone = item?.type === "Bonus" ? value(item.system, item.system?.isactive === true) : 0;
+    return entries.reduce((total, entry) => total + value(entry, isEntryActive(entry, item)), standalone);
 }
 
 export function poolValues(actor, generation, base, total, current, perturn) {
