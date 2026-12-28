@@ -13,6 +13,9 @@
                 + {{object.abilityName}} ({{object.abilityValue}})
             {{/if}}
             
+            {{#if object.advantageBonus}}
+                ({{localize "wod.labels.bonus.advantagedicebonus"}}: {{object.advantageBonus}})
+            {{/if}}
             {{#if (gt object.bonus 0)}} 
                 + {{object.bonus}}
             {{/if}}
@@ -65,4 +68,4 @@
         <button id="closeButton" class="button fullSplatColor pointer closebutton dialog-two-button">{{localize "wod.dialog.close"}}</button>
     </div>
 
-</form>
+</form>

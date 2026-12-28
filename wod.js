@@ -583,7 +583,56 @@ Hooks.once("ready", async function () {
 				<p>For detailed documentation and guides, please visit the <a href="https://github.com/JohanFalt/Foundry_WoD20/wiki" target="_blank">Wiki main page</a>. As you explore the new features, I'd love to hear your feedback! If you encounter any issues or have suggestions for improvements, please let me know.</p>
 				<p>Thank you for being part of the World of Darkness community, and I hope you enjoy the new features in v6!</p>`
 			], 'readmessage01');
-		}		
+		}
+
+		if (!game.settings.get('worldofdarkness', 'readmessage02')) {
+			MigrationWizard.show([
+				// Page 1: Overview
+				`<h2>New options for bonuses</h2>
+				<p>Bonuses have new options, added to handle powers such as <strong>Potence</strong>, <strong>Fortitude</strong> and <strong>Celerity</strong>. Their effect follows the rating, and parts of it apply all the time while other parts change when the power is activated.</p>
+				<ul style="margin-left: 20px; margin-top: 10px;">
+					<li><strong>Follows the rating</strong> - the bonus equals the item's value and grows with it</li>
+					<li><strong>Activation</strong> - decides when a bonus counts</li>
+					<li>Main powers can now have bonuses of their own, and have a box for activating them</li>
+				</ul>
+				<p>Your existing bonuses work as before.</p>`,
+
+				// Page 2: Follows the rating
+				`<h2>Follows the rating</h2>
+				<p>Tick <strong>Follows the rating</strong> in the bonus window and the bonus is always equal to the item's value. For a power that belongs to a main power, the main power's value is used. You no longer have to change the bonus when the rating goes up.</p>
+				<p>You can put the bonus on the main power itself, or on a power listed under it.</p>`,
+
+				// Page 3: Activation
+				`<h2>Activation</h2>
+				<p>A bonus on a power, item or trait has a new field called <strong>Activation</strong>:</p>
+				<ul style="margin-left: 20px; margin-top: 10px;">
+					<li><strong>Follows the item</strong> - on when the item is active, as before</li>
+					<li><strong>Always active</strong> - counts even when the item is not active</li>
+					<li><strong>When not active</strong> - counts only while the item is not active</li>
+				</ul>
+				<p>A bonus on a main power starts as <strong>Always active</strong>.</p>
+				<p>The Effects tab marks bonuses that are always active or only active when the item is not.</p>`,
+
+				// Page 4: Example
+				`<h2>Example: Potence</h2>
+				<p>Potence gives extra dice, which can be turned into automatic successes for a turn. To set this up, add two bonuses directly to the Potence Discipline, both for Strength and both with <strong>Follows the rating</strong>:</p>
+				<ul style="margin-left: 20px; margin-top: 10px;">
+					<li><strong>Attribute dice bonus</strong> with Activation <strong>When not active</strong>. Do not pick <strong>Attribute bonus</strong>, which raises Strength itself</li>
+					<li><strong>Automatic attribute successes</strong> with Activation <strong>Follows the item</strong></li>
+				</ul>
+				<p>Tick the box on the Potence row when the blood point is spent and untick it after the turn. The blood point is still spent by hand.</p>
+				<p>The extra dice do not get their own line in the roll window. They are included in the Strength number.</p>`,
+
+				// Page 5: Example
+				`<h2>Example: Fortitude and Celerity</h2>
+				<p>Both bonuses can be put directly on the Discipline with Activation <strong>Always active</strong>. Tick <strong>Follows the rating</strong>, so no value has to be set.</p>
+				<ul style="margin-left: 20px; margin-top: 10px;">
+					<li><strong>Fortitude</strong> - a <strong>Soak bonus</strong> for <strong>All</strong> damage types. A vampire then soaks bashing and lethal damage with Stamina and Fortitude, and aggravated damage with Fortitude only</li>
+					<li><strong>Celerity</strong> - an <strong>Attribute dice bonus</strong> (not <strong>Attribute bonus</strong>) for Dexterity</li>
+				</ul>
+				<p>Extra actions from Celerity are handled by hand: spend the blood points and leave the dots you use out of your Dexterity rolls that turn.</p>`
+			], 'readmessage02');
+		}
 
 		if ((installedVersion !== systemVersion || installedVersion === null || test)) {
 			await migration.UpdateWorld(installedVersion, systemVersion);

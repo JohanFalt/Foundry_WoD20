@@ -1247,7 +1247,8 @@ export default class SelectHelper {
 
         listData.Level10Value = this.GetValueList(1, 11, "", "- " + game.i18n.localize("wod.labels.select") + " -");
 
-        listData.ZeroToNine = this.GetValueList(0, 10, 0, "- " + game.i18n.localize("wod.labels.select") + " -"); 
+        // No "- Select -" entry: an empty "Bonus to max rating" is not a value.
+        listData.ZeroToNine = this.GetValueList(0, 10, 0).filter(option => option.value !== "");
 
         listData.DifficultyList = this.GetValueList(CONFIG.worldofdarkness.lowestDifficulty, 10, -1, "- " + game.i18n.localize("wod.labels.donotshow") + " -"); 
 

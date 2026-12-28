@@ -330,6 +330,7 @@ export class DialogSoakRoll extends FormApplication {
         soakRoll.dicetext = template;
         soakRoll.bonus = parseInt(this.object.bonus);
         soakRoll.origin = "soak";
+        soakRoll.damageKey = this.object.damageKey;
         soakRoll.numDices = numDices;
         soakRoll.woundpenalty = 0;
         soakRoll.difficulty = this.object.difficulty;     
