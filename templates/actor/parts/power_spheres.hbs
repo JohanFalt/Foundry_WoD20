@@ -15,13 +15,13 @@
 						{{#if (eq sphere.system.id ../actor.system.bio.splatfields.affinity.value)}}
 							title="{{localize 'wod.bio.mage.affinitysphere'}}"
 						{{/if}}>
-						{{localize sphere.system.label}}
+						{{localize sphere.system.label}}{{#if (and (eq ../locked false) (ne sphere.system.value sphere.rating))}} ({{sphere.rating}}){{/if}}
 					</div>
 
 					<div class="resource-value" 
 						data-itemid="{{sphere._id}}"
 						data-key="{{sphere.system.id}}"
-						data-value="{{sphere.system.value}}" 
+						data-value="{{#if ../locked}}{{sphere.rating}}{{else}}{{sphere.system.value}}{{/if}}"
 						data-name="system.value">
 
 						{{#numLoop sphere.system.max}}					
@@ -34,7 +34,7 @@
 							{{> "systems/worldofdarkness/templates/actor/parts/list_icons.hbs" showedit=true item=sphere locked=../locked edittitle="wod.labels.edit.sphere" collapseclass="power"}}
 						</div>
 					{{else}}
-						{{#if (gte sphere.system.value 4)}}
+						{{#if (gte sphere.rating 4)}}
 							<div class="pullRight speciality-magic-icon">
 								<i class="fa-solid fa-circle-exclamation {{#if (eq sphere.system.speciality '')}}item-warning{{else}}item-notice{{/if}}" title="{{sphere.system.speciality}}"></i>
 							</div>

@@ -1,3 +1,4 @@
+import { visibleSpheres, effectiveSphereRating } from "../scripts/sphere-rating.js";
 import { advantageDiceBonus } from "../scripts/advantage-dice-bonus.js";
 import { DiceRoller } from "../scripts/roll-dice.js";
 import { DiceRollContainer } from "../scripts/roll-dice.js";
@@ -213,8 +214,7 @@ export class DialogAreteCasting extends FormApplication {
         data.actorData = this.actor.system;          // used in the dialog html
 
         if (this.actor.type === "PC") {
-             data.spheres = this.actor.items.filter(item => item.type === "Sphere" && item.system.settings.isvisible);
-             data.spheres = data.spheres.sort((a, b) => Number(a.system.settings.order) - Number(b.system.settings.order));
+            data.spheres = visibleSpheres(this.actor);
         }
 
         return data;
@@ -428,6 +428,27 @@ export class DialogAreteCasting extends FormApplication {
         let extraInfo = [];
         let action = "";
 
+        if (this.actor.type === "PC" && this.actor.system.settings.splat === "mage") {
+            const available = visibleSpheres(this.actor);
+            const invalid = [];
+            for (const [id, selected] of Object.entries(this.object.selectedSpheres)) {
+                const sphere = available.find(item => item.system.id === id);
+                const limit = sphere?.rating ?? 0;
+                if (selected > limit) {
+                    const name = game.i18n.localize(sphere?.system.label || CONFIG.worldofdarkness.allSpheres[id] || id);
+                    invalid.push(`${name} (${selected} > ${limit})`);
+                }
+            }
+            if (invalid.length) {
+                event?.preventDefault();
+                this.object.selectedSpheres = [];
+                ui.notifications.warn(game.i18n.format("wod.dialog.aretecasting.reselectSpheres", {spheres: invalid.join(", ")}));
+                this.object.canCast = false;
+                this.render();
+                return;
+            }
+        }
+
         this.object.canCast = this._calculateDifficulty(true);
 
         if (this.object.canCast) {
@@ -501,7 +522,7 @@ export class DialogAreteCasting extends FormApplication {
                     if (this.actor.type === "PC") {
                         const spheres = this.actor.items.find(item => item.type === "Sphere" && item.system.id === sphere);
 
-                        if (spheres.system.value >= parseInt(CONFIG.worldofdarkness.specialityLevel) && this.object.useSpeciality) {
+                        if (this.object.useSpeciality && effectiveSphereRating(this.actor, spheres) >= parseInt(CONFIG.worldofdarkness.specialityLevel)) {
                             specialityRoll = true;
                             specialityText = specialityText != "" ? specialityText + ", " + spheres.system.speciality : spheres.system.speciality;
                         }

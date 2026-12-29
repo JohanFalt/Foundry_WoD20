@@ -1216,6 +1216,9 @@ export default class SelectHelper {
         }             
 
         if (listData.BonusLista && (!data.actor || data.actor.type === "PC")) {
+            if (!data.actor || data.actor.system?.settings?.splat === "mage") {
+                listData.BonusLista.push({value: "sphere_buff", label: game.i18n.localize("wod.labels.bonus.spherebonus"), group: game.i18n.localize("wod.spheres.spheres")});
+            }
             listData.BonusLista.push({value: "advantage_dice_buff", label: game.i18n.localize("wod.labels.bonus.advantagedicebonus"), group: game.i18n.localize("wod.advantages.advantages")});
         }
 

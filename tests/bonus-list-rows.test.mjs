@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { installEnvWithRegister as installFoundryEnv } from "./helpers/advantage-register.mjs";
 
-installFoundryEnv({ config: { attributeSettings: "20th" } });
+installFoundryEnv({ config: { attributeSettings: "20th", allSpheres: { prime: "wod.spheres.prime" } } });
 
 const helpers = new Map();
 globalThis.Handlebars = { registerHelper: (name, fn) => helpers.set(name, fn) };
@@ -23,6 +23,7 @@ test("the Section column shows a label for every kind of bonus target", () => {
     assert.equal(section("soak_buff", ""), "wod.health.all");
     assert.equal(section("health_buff", "hurt"), "wod.health.hurt");
     assert.equal(section("movement_buff", "walk"), "wod.combat.movement.walk");
+    assert.equal(section("sphere_buff", "prime"), "wod.spheres.prime");
 });
 
 test("a weapon's own bonus shows its default in the attack dialog", () => {

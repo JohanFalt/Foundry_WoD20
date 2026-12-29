@@ -650,7 +650,9 @@ export const registerHandlebarsHelpers = function () {
 									<div class="width-valuebox">${game.i18n.localize("wod.labels.modifier")}</div>
 								</div>`;
 				for (const bonus of meaningfulBonuses) {
-					const target = bonus.type === ADVANTAGE_DICE_BUFF
+					const target = bonus.type === "sphere_buff"
+                        ? game.i18n.localize(CONFIG.worldofdarkness.allSpheres[bonus.settingtype] ?? "")
+                        : bonus.type === ADVANTAGE_DICE_BUFF
 						? Handlebars.escapeExpression(advantageTargetLabel(actor, bonus.settingtype))
 						: game.i18n.localize(getAbility(actor, game.i18n.localize(getAttributes(bonus.settingtype))));
 					detailshtml += `<div class="item-row-area description-itemlist">
@@ -1206,6 +1208,7 @@ export const registerHandlebarsHelpers = function () {
 		if (type === "soak_buff") return localize(`wod.health.${setting || "all"}`);
 		if (!setting) return "";
 		if (type === ADVANTAGE_DICE_BUFF) return advantageTargetLabel(actor, setting);
+		if (type === "sphere_buff") return localize(config.allSpheres?.[setting] ?? setting);
 		if (type === "health_buff") return localize(`wod.health.${setting}`);
 		if (type === "movement_buff") return localize(`wod.combat.movement.${setting}`);
 		if (type.startsWith("ability_")) {

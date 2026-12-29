@@ -1,3 +1,12 @@
+{{#*inline "bonusValueOptions"}}
+<div class="infobox headline splatFont">{{localize 'wod.dialog.bonus.bonusvalue'}}</div>
+<div class="centerText" data-area="bonusvalue">
+	{{#numFromLoop -10 10}}
+		<button class="button fullSplatColor pointer item-bonusvalue-button actionbutton {{#if (eq ../object.bonus.value this)}}active{{/if}} {{#if (eq this 0)}}dialog-ten-button{{else}}dialog-one-button{{/if}}" data-source="value" data-value="{{this}}" data-dtype="Number">{{this}}</button>
+	{{/numFromLoop}}
+</div>
+{{/inline}}
+
 <form class="{{cssClass}} {{sheettype}}" autocomplete="off">
 
 	<div class="sheet-item">
@@ -114,6 +123,18 @@
 
 				{{/if}}
 			</div>
+
+			{{#if (eq object.bonus.type "sphere_buff")}}
+                <label class="dialog-area">{{localize "wod.spheres.spheres"}}
+                    <select class="selectdata" data-source="settingtype">
+                        <option value=""></option>
+                        {{selectOptions config.allSpheres selected=object.bonus.settingtype localize=true}}
+                    </select>
+                </label>
+                <div class="dialog-area" style="width: 520px;">
+                    {{> bonusValueOptions}}
+                </div>
+            {{/if}}
 
 			{{#if (eq object.bonus.type "advantage_dice_buff")}}
                 <label class="dialog-area">{{localize "wod.labels.bonus.chooseadvantage"}}
@@ -251,12 +272,7 @@
 			{{#if (eqAny object.bonus.type "attribute_buff" "attribute_dice_buff" "attribute_diff" "advantage_dice_buff" "ability_buff" "ability_diff" "attack_buff" "attack_diff" "soak_diff" "frenzy_buff" "frenzy_diff")}}
 			{{#unless object.followsRating}}
 				<div class="dialog-area" style="width: 520px;">
-					<div class="infobox headline splatFont">{{localize 'wod.dialog.bonus.bonusvalue'}}</div>
-					<div class="centerText" data-area="bonusvalue">
-						{{#numFromLoop -10 10}}
-							<button class="button fullSplatColor pointer item-bonusvalue-button actionbutton {{#if (eq ../object.bonus.value this)}}active{{/if}} {{#if (eq this 0)}}dialog-ten-button{{else}}dialog-one-button{{/if}}" data-source="value" data-value="{{this}}" data-dtype="Number">{{this}}</button>
-						{{/numFromLoop}}
-					</div>
+					{{> bonusValueOptions}}
 				</div>
 
 			{{/unless}}

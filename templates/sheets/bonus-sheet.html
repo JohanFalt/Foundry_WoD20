@@ -1,3 +1,12 @@
+{{#*inline "bonusValueOptions"}}
+<div class="infobox headline splatFont">{{localize 'wod.dialog.bonus.bonusvalue'}}</div>
+<div class="centerText" data-area="bonusvalue">
+	{{#numFromLoop -10 10}}
+		<button id="value" class="button fullSplatColor pointer item-bonusvalue-button {{#if (eq ../item.system.value this)}}active{{/if}} {{#if (eq this 0)}}dialog-ten-button{{else}}dialog-one-button{{/if}}" value="{{this}}">{{this}}</button>
+	{{/numFromLoop}}
+</div>
+{{/inline}}
+
 <form class="{{cssClass}} {{sheettype}}" autocomplete="off">
 
 	<div class="sheet-item">
@@ -103,6 +112,18 @@
 
 				{{/if}}
 			</div>
+
+			{{#if (eq item.system.type "sphere_buff")}}
+                <label class="dialog-area">{{localize "wod.spheres.spheres"}}
+                    <select name="system.settingtype">
+                        <option value=""></option>
+                        {{selectOptions config.allSpheres selected=item.system.settingtype localize=true}}
+                    </select>
+                </label>
+                <div class="dialog-area" style="width: 520px;">
+                    {{> bonusValueOptions}}
+                </div>
+            {{/if}}
 
 			{{#if (eq item.system.type "advantage_dice_buff")}}
                 <label class="dialog-area">{{localize "wod.labels.bonus.chooseadvantage"}}
@@ -225,12 +246,7 @@
 
 			{{#if (eqAny item.system.type "attribute_buff" "attribute_dice_buff" "attribute_diff" "advantage_dice_buff" "ability_buff" "ability_diff" "attack_buff" "attack_diff" "soak_diff" "frenzy_buff" "frenzy_diff")}}
 				<div class="dialog-area" style="width: 520px;">
-					<div class="infobox headline splatFont">{{localize 'wod.dialog.bonus.bonusvalue'}}</div>
-					<div class="centerText" data-area="bonusvalue">
-						{{#numFromLoop -10 10}}
-							<button id="value" class="button fullSplatColor pointer item-bonusvalue-button {{#if (eq ../item.system.value this)}}active{{/if}} {{#if (eq this 0)}}dialog-ten-button{{else}}dialog-one-button{{/if}}" value="{{this}}">{{this}}</button>
-						{{/numFromLoop}}
-					</div>
+					{{> bonusValueOptions}}
 				</div>
 			{{/if}}			
 			

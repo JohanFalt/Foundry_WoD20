@@ -1,3 +1,4 @@
+import { visibleSpheres } from "../../scripts/sphere-rating.js";
 import { dataability } from "../../../assets/data/sheet/ability.js";
 import ActionHelper from "../../scripts/action-helpers.js";
 import BonusHelper from "../../scripts/bonus-helpers.js";
@@ -1504,8 +1505,7 @@ export const preparePowersContext = async function (context, actor) {
 	context.aspectsByFormId = AspectHelper.buildAspectsByFormId(actor);
 
 	// Spheres
-	context.spheres = actor.items.filter(item => item.type === "Sphere" && item.system.settings.isvisible);
-	context.spheres = context.spheres.sort((a, b) => Number(a.system.settings.order) - Number(b.system.settings.order));
+	context.spheres = visibleSpheres(actor);
 
 	// Realms
 	context.realms = actor.items.filter(item => item.type === "Realm" && item.system.settings.isvisible);
@@ -1578,6 +1578,9 @@ export const prepareEffectContext = async function (context, actor) {
 	bonuslist = BonusHelper.GetAllAttributeBonus(actor, bonuslist, "attribute_buff");
 	bonuslist = BonusHelper.GetAllAttributeBonus(actor, bonuslist, "attribute_dice_buff");
 	bonuslist = BonusHelper.GetAllAttributeBonus(actor, bonuslist, "advantage_dice_buff");
+	if (actor.system.settings.splat === "mage") {
+		bonuslist = BonusHelper.GetAllAttributeBonus(actor, bonuslist, "sphere_buff");
+	}
 	bonuslist = BonusHelper.GetAllAttributeBonus(actor, bonuslist, "attribute_auto_buff");
 	bonuslist = BonusHelper.GetAllAttributeBonus(actor, bonuslist, "attribute_fixed_value");
 	bonuslist = BonusHelper.GetAllAttributeBonus(actor, bonuslist, "ability_buff");
