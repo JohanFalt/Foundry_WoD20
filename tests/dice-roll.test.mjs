@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { installFoundryEnv } from "./helpers/foundry-env.mjs";
 import { installScriptedRoll } from "./helpers/scripted-roll.mjs";
 import { createPcActor, createAdvantage, createAbility, actorDocument } from "./helpers/fake-actor.mjs";
+import { mockPowerBalance } from "./helpers/power-balance.mjs";
 
 installFoundryEnv();
 const { DiceRoller, DiceRollContainer } = await import("../module/scripts/roll-dice.js");
@@ -20,6 +21,7 @@ async function roll({ faces, actor = createPcActor(), config = {}, settings = {}
     const diceRoll = new DiceRollContainer(actor);
     diceRoll.numDices = faces.length;
     configure(diceRoll);
+    if (diceRoll.usewillpower) mockPowerBalance(actor, "willpower");
 
     const success = await DiceRoller(diceRoll);
     const card = env.renderedTemplates.at(-1)?.data.data;
@@ -28,11 +30,7 @@ async function roll({ faces, actor = createPcActor(), config = {}, settings = {}
 }
 
 function willpower(temporary) {
-    const item = createAdvantage({ id: "willpower", temporary });
-    item.update = async changes => {
-        item.system.temporary = changes["system.temporary"];
-    };
-    return item;
+    return createAdvantage({id: "willpower", temporary});
 }
 
 test("each die of 6 or more is a success, and a 10 counts once", async () => {
@@ -490,3 +488,28 @@ test("without Nightmare dice no die is marked", async () => {
     assert.equal(result.specialDices, 0);
     assert.deepEqual(special(result), [false, false]);
 });
+
+for (const bonusDice of [false, true]) {
+    test(`an unconfirmed Willpower payment rolls without the ${bonusDice ? "bonus dice" : "automatic success"}`, async () => {
+        const actor = createPcActor({items: [willpower(1)]});
+        const env = installFoundryEnv({actors: [actor], config: {willpowerBonusDice: bonusDice}});
+        const {pool} = mockPowerBalance(actor, "willpower");
+        const scripted = installScriptedRoll([3]);
+        let attempted = 0;
+        foundry.documents.modifyBatch = async operations => {
+            attempted++;
+            assert.equal(scripted.rolls.length, 0);
+            return operations.map(() => []);
+        };
+        const roll = new DiceRollContainer(actor);
+        roll.numDices = 1;
+        roll.usewillpower = true;
+        assert.equal(await DiceRoller(roll), 0);
+        assert.equal(attempted, 1);
+        assert.equal(scripted.rolls.length, 1);
+        assert.equal(pool.temporary, 1);
+        assert.equal(env.warnings.length, 1);
+        assert.match(env.warnings[0], /powerCost.unconfirmed/);
+        assert.equal(env.chatMessages.length, 1);
+    });
+}

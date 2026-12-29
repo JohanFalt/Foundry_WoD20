@@ -1,3 +1,4 @@
+import { payPowerCost } from "./power-costs.js";
 import BonusHelper from "./bonus-helpers.js";
 import CombatHelper from "./combat-helpers.js";
 
@@ -256,43 +257,6 @@ function _EvaluateEvocationTorment(dices, difficulty, permanentTorment, mode) {
 }
 
 /**
- * Spend one temporary Willpower point.
- * PC actors store Willpower as an Advantage item; legacy actors use system.advantages.willpower.
- * @param {Actor} actor
- * @returns {Promise<boolean>} true if a point was spent
- */
-async function _spendTemporaryWillpower(actor) {
-	if (!actor) {
-		return false;
-	}
-
-	if (actor.type === "PC") {
-		const willpower = actor.items.find(item =>
-			item.type === "Advantage" && item.system?.id === "willpower"
-		);
-
-		if (!willpower || parseInt(willpower.system.temporary) <= 0) {
-			return false;
-		}
-
-		await willpower.update({
-			"system.temporary": parseInt(willpower.system.temporary) - 1
-		});
-		return true;
-	}
-
-	const current = parseInt(actor.system.advantages?.willpower?.temporary ?? 0);
-	if (current <= 0) {
-		return false;
-	}
-
-	await actor.update({
-		"system.advantages.willpower.temporary": current - 1
-	});
-	return true;
-}
-
-/**
  * Chat lines that explain what happened to incoming damage after a soak roll.
  * The halving line is only shown when damage was left to halve, and the "did not fit" line
  * only when the health track could not take all of it.
@@ -380,13 +344,11 @@ export async function DiceRoller(diceRoll, { recordSpell = false, spellMessage =
 	));
 
 	if (usewillpower && !replay) {
-		const spent = actor ? await _spendTemporaryWillpower(actor) : false;
+		const spent = actor && await payPowerCost(actor, {resource: "willpower", amount: 1}, () =>
+			ui.notifications.warn(game.i18n.format("wod.dice.nowillpower", {name: actor.name})));
 
 		if (!spent) {
 			usewillpower = false;
-			if (actor) {
-				ui.notifications.warn(game.i18n.format("wod.dice.nowillpower", {name: actor.name}));
-			}
 		}
 		else if (rules.willpowerBonusDice) {
 			canBotch = false;

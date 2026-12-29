@@ -169,25 +169,13 @@ export default class WerewolfActorSheet extends MortalActorSheet {
 	async _onShiftForm(event) {
 		event.preventDefault();
 
-		let actorData = foundry.utils.duplicate(this.actor);
+		if (this.actor.type !== CONFIG.worldofdarkness.sheettype.werewolf) return;
 
-		if (actorData.type != CONFIG.worldofdarkness.sheettype.werewolf) {
-			return;
-		}
-
-		const element = event.currentTarget;
-		const dataset = element.dataset;
 		const fromForm = this.actor.system.settings.presentform;
-		const toForm = dataset.form;
+		const toForm = event.currentTarget.dataset.form;
+		const shapes = Object.fromEntries(Object.entries(this.actor.system.shapes).map(([key, shape]) =>
+			[key, {isactive: shape.label === toForm}]));
 
-		for (const i in actorData.system.shapes) {
-			actorData.system.shapes[i].isactive = false;
-
-			if (actorData.system.shapes[i].label == toForm) {
-				actorData.system.shapes[i].isactive = true;
-			}			
-		}			
-		
 		// Update Bonus items based on active shape
 		const bonuses = this.actor.items.filter(item => item.type === "Bonus" && 
 			(item.system.parentid === "glabro" || item.system.parentid === "crinos" || 
@@ -195,7 +183,7 @@ export default class WerewolfActorSheet extends MortalActorSheet {
 		
 		const bonusUpdates = [];
 		for (const bonus of bonuses) {
-			const shouldBeActive = actorData.system.shapes[bonus.system.parentid]?.isactive || false;
+			const shouldBeActive = shapes[bonus.system.parentid]?.isactive || false;
 			
 			if (bonus.system.isactive !== shouldBeActive) {
 				bonusUpdates.push({
@@ -209,8 +197,7 @@ export default class WerewolfActorSheet extends MortalActorSheet {
 			await this.actor.updateEmbeddedDocuments("Item", bonusUpdates);
 		}
 
-		actorData.system.settings.isupdated = false;
-		await this.actor.update(actorData);
+		await this.actor.update({system: {shapes, settings: {isupdated: false}}});
 		
 		await TokenHelper.formShift(this.actor, fromForm, toForm);
 		this.render();

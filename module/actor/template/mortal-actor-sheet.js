@@ -9,7 +9,7 @@ import ItemHelper from "../../scripts/item-helpers.js";
 import SelectHelper from "../../scripts/select-helpers.js"
 import CombatHelper from "../../scripts/combat-helpers.js";
 import BonusHelper from "../../scripts/bonus-helpers.js";
-import { creatureSystemChanges, isGiftCostResource, writePowerBalance } from "../../scripts/power-costs.js";
+import { legacyPowerSystemChanges, isGiftCostResource, writePowerBalance } from "../../scripts/power-costs.js";
 
 
 import { calculateHealth } from "../../scripts/health.js";
@@ -336,12 +336,12 @@ export default class MortalActorSheet extends foundry.appv1.sheets.ActorSheet {
 
 	_actorSheetEdit() {
 		const actorData = foundry.utils.duplicate(this.actor);
-		const before = this.actor.type === "Creature" ? foundry.utils.duplicate(actorData.system) : null;
+		const before = (this.actor.type === "Creature" || this.actor.type === "Werewolf") ? foundry.utils.duplicate(actorData.system) : null;
 		return {actorData, before};
 	}
 
 	_saveActorSheetEdit(actorData, before) {
-		return this.actor.update(before ? creatureSystemChanges(before, actorData.system) : actorData);
+		return this.actor.update(before ? legacyPowerSystemChanges(before, actorData.system, this.actor.type) : actorData);
 	}
 
 	async _setDarkAges(event) {
@@ -1455,6 +1455,16 @@ export default class MortalActorSheet extends foundry.appv1.sheets.ActorSheet {
 			}		
 		}
 		
+		if (this.actor.type === "Werewolf" && area === "advantages" && fields[2] === "permanent" &&
+			(ability === "gnosis" || ability === "willpower")) {
+			const {permanent, temporary} = actorData.system.advantages[ability];
+			if (temporary > permanent) {
+				return writePowerBalance(this.actor, ability, permanent, {
+					[`system.advantages.${ability}.permanent`]: permanent, "system.settings.isupdated": false
+				});
+			}
+		}
+
 		actorData.system.settings.isupdated = false;
 		await this._saveActorSheetEdit(actorData, before);
 	}		

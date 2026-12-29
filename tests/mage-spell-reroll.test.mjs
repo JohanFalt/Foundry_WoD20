@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { installFoundryEnv } from "./helpers/foundry-env.mjs";
 import { actorDocument, createPcActor, createAdvantage } from "./helpers/fake-actor.mjs";
 import { installScriptedRoll } from "./helpers/scripted-roll.mjs";
+import { mockPowerBalance } from "./helpers/power-balance.mjs";
 
 installFoundryEnv();
 const { DialogAreteCasting, Rote } = await import("../module/dialogs/dialog-aretecasting.js");
@@ -19,15 +20,12 @@ function laboratory(type, { bonusDice = false, wp = 1 } = {}) {
     const arete = createAdvantage({ id: "arete" });
     arete.system.roll = 3;
     const willpower = createAdvantage({ id: "willpower", temporary: wp });
-    willpower.update = async data => {
-        changes.push(data);
-        willpower.system.temporary = data["system.temporary"];
-    };
     if (type === "PC") {
         actor.items.push(arete, willpower, { type: "Sphere", system: sphere });
         actor.api = { getAdvantage: key => actor.items.find(item => item.system.id === key) };
     }
     const env = installFoundryEnv({ actors: [actor], config: { willpowerBonusDice: bonusDice, specialityLevel: 4 } });
+    mockPowerBalance(actor, "willpower", patch => changes.push(patch));
     game.scenes = new Map();
     game.messages = new Map();
     game.user = { id: "caster", isGM: false };

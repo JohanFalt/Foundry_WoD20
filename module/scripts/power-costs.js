@@ -20,13 +20,17 @@ const resources = {
     }
 };
 
-export function creatureSystemChanges(before, after) {
+export function legacyPowerSystemChanges(before, after, type) {
     const {advantages, ...system} = foundry.utils.diffObject(before, after);
-    // Essence is written with its receipt and effects by writePowerBalance.
-    const {essence, ...otherAdvantages} = advantages ?? {};
-    const {temporary, ...essenceSettings} = essence ?? {};
-    if (Object.keys(essenceSettings).length) otherAdvantages.essence = essenceSettings;
-    if (Object.keys(otherAdvantages).length) system.advantages = otherAdvantages;
+    // Balances are written with their receipts by writePowerBalance.
+    const balances = type === "Creature" ? ["essence"] : Object.keys(giftResources);
+    const changedAdvantages = {...advantages};
+    for (const resource of balances) {
+        const {temporary, ...other} = changedAdvantages[resource] ?? {};
+        if (Object.keys(other).length) changedAdvantages[resource] = other;
+        else delete changedAdvantages[resource];
+    }
+    if (Object.keys(changedAdvantages).length) system.advantages = changedAdvantages;
     return {system};
 }
 
@@ -133,14 +137,14 @@ export async function writePowerBalance(document, resource, remaining, changes =
     return false;
 }
 
-export async function payPowerCost(actor, {resource, amount}) {
+export async function payPowerCost(actor, {resource, amount}, onInsufficient = () => warnPowerCost("insufficient", resource)) {
     if (amount === 0) return true;
     const onActor = actor.type !== "PC";
     const document = onActor ? (resource !== "essence" || actor.type === "Creature" ? actor : null) :
         actor.items.find(item => item.type === "Advantage" && item.system.id === resource);
     const current = document ? Number(balance(document, resource, onActor)) : NaN;
     if (!Number.isSafeInteger(current) || current < amount) {
-        warnPowerCost("insufficient", resource);
+        onInsufficient();
         return false;
     }
     return writePowerBalance(document, resource, current - amount);
