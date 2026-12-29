@@ -14,6 +14,15 @@ const GROUP_LABELS = {
 
 export const TRAIT_GROUPS = Object.keys(GROUP_LABELS);
 
+export function advantageRollValue({permanent, temporary, settings}, rollPermanent) {
+    if (settings.usepermanent && settings.usetemporary) {
+        if (settings.usebothrolls) return permanent + temporary;
+        return rollPermanent ? permanent : Math.min(permanent, temporary);
+    }
+    if (settings.usepermanent) return permanent;
+    return settings.usetemporary ? temporary : 0;
+}
+
 /** The traits of one group in a game. Without a game: the group over all games, each id once. */
 export function traitsFor(gameId, group) {
     const register = game.worldofdarkness?.advantageTraits ?? {};

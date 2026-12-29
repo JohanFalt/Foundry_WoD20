@@ -1569,6 +1569,8 @@
 				"isrollable": false,				
 				"rollresult": "power",
 				"essenceCost": 0,
+				"giftCostResource": "",
+				"giftCostAmount": 0,
 				"spendwillpower": false,
 				"spendrage": false,
 				"spendgnosis": false,

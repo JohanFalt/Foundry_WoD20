@@ -48,6 +48,7 @@ async function checkRoll(actor, type, dice1, dice2, count, captions) {
     const item = { _id: "power", name: "Test power", type: "Power", system: {
         type: "wod.types." + type, dice1, dice2, bonus: 0, difficulty: 6, description: "", details: ""
     } };
+    actor.items.push(item);
     const dialog = new DialogPower(actor, type === "power" ? new Power(item) : new Gift(item));
     const { object } = await dialog.getData();
     const shown = [`${object.attributeName} (${object.attributeValue})`];
@@ -56,6 +57,7 @@ async function checkRoll(actor, type, dice1, dice2, count, captions) {
 
     const dice = installScriptedRoll(Array(Math.max(count, 1)).fill(6));
     await dialog._rollPower();
+    actor.items.pop();
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(dice.rolls.length, count);
     assert.equal(env.chatMessages.length, 1);

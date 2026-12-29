@@ -2,7 +2,7 @@
 
     <div class="dialog-roll-body">
         <div class="dialog-area dialog-compact">
-            <div class="headline splatFont dialog-roll-title">{{localize "wod.dice.rollof"}} {{object.name}}</div>
+            <div class="headline splatFont dialog-roll-title">{{#if object.cost.activateOnly}}{{localize "wod.powerCost.activate"}}{{else}}{{localize "wod.dice.rollof"}}{{/if}} {{object.name}}</div>
 
             {{#if object.cost.resource}}
                 <div class="infobox" data-cost-resource="{{object.cost.resource}}" data-cost-amount="{{object.cost.amount}}">
@@ -10,6 +10,7 @@
                 </div>
             {{/if}}
 
+            {{#unless object.cost.activateOnly}}
             <div class="infobox dialog-pool-line">
                 {{object.attributeName}} ({{object.attributeValue}})
 
@@ -59,10 +60,11 @@
                     <input class="editable dialog-valueBox" type="text" name="bonus" value="{{object.bonus}}" autofocus />
                 </label>
             </div>
+            {{/unless}}
         </div>
 
         {{!-- TODO: Only legacy actors --}}
-        {{#if (or (eq object.dice1 "custom") (eq object.dice2 "custom"))}}
+        {{#if (and (not object.cost.activateOnly) (or (eq object.dice1 "custom") (eq object.dice2 "custom")))}}
             <div class="dialog-area dialog-compact">
                 <div class="infobox centerText">
                     {{#if (eq config.powerAbilities.length 0)}}
@@ -131,14 +133,16 @@
 
     <div class="dialog-roll-footer">
         <div class="dialog-area dialog-compact">
+            {{#unless object.cost.activateOnly}}
             <div class="headline splatFont">{{localize "wod.labels.difficulty"}}</div>
             <div class="infobox centerText">
                 {{#numFromLoop config.lowestDifficulty 10}}
                     <button id="difficulty" class="button fullSplatColor pointer dialog-difficulty-button {{isActive ../object.difficulty this}}" value="{{this}}" data-index="{{this}}">{{this}}</button>
                 {{/numFromLoop}}
             </div>
+            {{/unless}}
             <div class="centerText dialog-action-buttons">
-                <button id="actionButton" class="button fullSplatColor pointer actionbutton dialog-two-button">{{localize "wod.dice.roll"}}</button>
+                <button id="actionButton" class="button fullSplatColor pointer actionbutton dialog-two-button">{{#if object.cost.activateOnly}}{{localize "wod.powerCost.activate"}}{{else}}{{localize "wod.dice.roll"}}{{/if}}</button>
                 <button id="closeButton" class="button fullSplatColor pointer closebutton dialog-two-button">{{localize "wod.dialog.close"}}</button>
             </div>
         </div>

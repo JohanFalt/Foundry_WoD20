@@ -1431,6 +1431,9 @@
 			"unconfirmed": "The Essence change could not be confirmed. Check your balance before trying again."
 		},
 		"powerCost": {
+			"resource": "Cost Resource",
+			"activate": "Activate",
+			"none": "None",
 			"unavailable": "This power is no longer available.",
 			"invalid": "Choose a resource and enter a non-negative whole number for its cost.",
 			"changed": "The cost or activation changed. Review it and confirm again.",

@@ -1,6 +1,20 @@
 import { calculateTotals } from "../../scripts/totals.js";
 import { resolveWeaponEra } from "../../scripts/select/era.js";
-import { isSpiritCharm, parsePowerCost } from "../../scripts/power-costs.js";
+import { isGift, isGiftCostResource, isSpiritCharm, parsePowerCost, warnPowerCost } from "../../scripts/power-costs.js";
+import { advantageRollValue } from "../../scripts/advantage-traits.js";
+
+function validateGiftCost(item, changes) {
+	const system = changes.system;
+	if (!system || !isGift({type: item.type, system: {type: system.type ?? item.system?.type}})) return true;
+	if (Object.hasOwn(system, "giftCostResource") && system.giftCostResource !== "" &&
+		!isGiftCostResource(system.giftCostResource)) return false;
+	if (Object.hasOwn(system, "giftCostAmount")) {
+		const amount = parsePowerCost(system.giftCostAmount);
+		if (amount === null) return false;
+		system.giftCostAmount = amount;
+	}
+	return true;
+}
 
 /**
  * Extend the basic Item with some very simple modifications.
@@ -17,6 +31,13 @@ export class WoDItem extends Item {
 
     async _preCreate(data, options, user) {
 		await super._preCreate(data, options, user);
+		if (!validateGiftCost(this, data)) {
+			warnPowerCost("invalid");
+			return false;
+		}
+		if (Object.hasOwn(data.system ?? {}, "giftCostAmount") && isGift(this)) {
+			this.updateSource({"system.giftCostAmount": data.system.giftCostAmount});
+		}
 		if (isSpiritCharm(this) && Object.hasOwn(data.system ?? {}, "essenceCost")) {
 			const cost = parsePowerCost(data.system.essenceCost);
 			if (cost === null) {
@@ -110,6 +131,10 @@ export class WoDItem extends Item {
 	}
 
 	async _preUpdate(updateData, options, user) {
+		if (!validateGiftCost(this, updateData)) {
+			warnPowerCost("invalid");
+			return false;
+		}
 		if (isSpiritCharm(this) && Object.hasOwn(updateData.system ?? {}, "essenceCost")) {
 			const cost = parsePowerCost(updateData.system.essenceCost);
 			if (cost === null) {
@@ -309,28 +334,9 @@ export class WoDItem extends Item {
 			 	}
 			}
 
-			// Set roll for advantages that use roll
 			if (itemData.system?.settings?.useroll) {
-				itemData.system.roll = 0;
-
-			 	if ((itemData.system.settings.usepermanent) && (itemData.system.settings.usetemporary)) {
-					if (itemData.system.settings.usebothrolls) {
-						itemData.system.roll = itemData.system.permanent + itemData.system.temporary;
-					}
-			 		else if (advantageRollSetting) {
-			 			itemData.system.roll = itemData.system.permanent;
-			 		}
-			 		else if ((itemData.system.settings.usepermanent) && (itemData.system.settings.usetemporary)) {
-			 			itemData.system.roll = itemData.system.permanent > itemData.system.temporary ? itemData.system.temporary : itemData.system.permanent; 
-			 		}
-			 	}
-			 	else if (itemData.system.settings.usepermanent) {
-			 		itemData.system.roll = itemData.system.permanent;
-			 	}
-			 	else if (itemData.system.settings.usetemporary) {
-			 		itemData.system.roll = itemData.system.temporary;
-			 	}
-			} 
+				itemData.system.roll = advantageRollValue(itemData.system, advantageRollSetting);
+			}
         }
         catch (err) {
             err.message = `Failed _handleAdvantagesCalculations Item ${itemData.name}: ${err.message}`;

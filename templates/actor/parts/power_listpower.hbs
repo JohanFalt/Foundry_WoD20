@@ -47,6 +47,13 @@
                 {{/if}}
             </div>
 
+        {{else if (and (eq item.system.type "wod.types.gift") item.system.giftCostResource)}}
+            <div class="width-namebox vrollable"
+                data-type="{{config.sheettype.mortal}}"
+                data-object="{{item.system.type}}"
+                data-rollitem="true"
+                data-action="rollDice"
+                data-itemid="{{item._id}}">{{item.name}}</div>
         {{else}}
             <div class="width-namebox">{{item.name}}</div>
         {{/if}}            

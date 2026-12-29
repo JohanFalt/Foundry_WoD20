@@ -3,7 +3,7 @@
         <div class="width-iconbox draggable"><i class="icon fa-solid fa-grip-vertical"></i></div>
         <div class="item-activeBox"><input class="item-active pointer" name="item.system.isactive" type="checkbox" data-item-id="{{item._id}}" data-type="isactive" {{isChecked item.system.isactive}}></input></div>
 
-        <div class="width-namebox {{#if item.system.isrollable}}vrollable{{/if}}" 
+        <div class="width-namebox {{#if (or item.system.isrollable (and (eq item.system.type "wod.types.gift") item.system.giftCostResource))}}vrollable{{/if}}"
             data-type="{{config.sheettype.mortal}}"
             data-object="{{item.system.type}}"
             data-rollitem="true"

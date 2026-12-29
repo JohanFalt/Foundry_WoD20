@@ -423,6 +423,21 @@
 							<input name="system.isrollable" type="checkbox" {{isChecked data.system.isrollable}} />
 						</div>
 
+						{{#if (eq data.system.type "wod.types.gift")}}
+							<label class="infobox bioInformationArea floating-label-group">
+								<select class="sheet-infoValues editable" name="system.giftCostResource">
+									<option value="" {{#unless data.system.giftCostResource}}selected{{/unless}}>{{localize "wod.powerCost.none"}}</option>
+									<option value="gnosis" {{#if (eq data.system.giftCostResource "gnosis")}}selected{{/if}}>{{localize "wod.advantages.gnosis"}}</option>
+									<option value="rage" {{#if (eq data.system.giftCostResource "rage")}}selected{{/if}}>{{localize "wod.advantages.rage"}}</option>
+									<option value="willpower" {{#if (eq data.system.giftCostResource "willpower")}}selected{{/if}}>{{localize "wod.advantages.willpower"}}</option>
+								</select>
+								<span class="floating-label">{{localize "wod.powerCost.resource"}}</span>
+							</label>
+							<label class="infobox bioInformationArea floating-label-group">
+								<input class="sheet-infoValues smallbox editable" name="system.giftCostAmount" type="number" min="0" step="1" value="{{data.system.giftCostAmount}}" />
+								<span class="floating-label">{{localize "wod.labels.cost"}}</span>
+							</label>
+						{{/if}}
 						{{#if (eq data.system.type "wod.types.charm")}}
 							<label class="infobox bioInformationArea floating-label-group">
 								<input class="sheet-infoValues smallbox editable" name="system.essenceCost" type="number" min="0" step="1" value="{{data.system.essenceCost}}" />

@@ -9,6 +9,7 @@ import ItemHelper from "../../scripts/item-helpers.js";
 import SelectHelper from "../../scripts/select-helpers.js"
 import CombatHelper from "../../scripts/combat-helpers.js";
 import BonusHelper from "../../scripts/bonus-helpers.js";
+import { isGiftCostResource, writePowerBalance } from "../../scripts/power-costs.js";
 
 
 import { calculateHealth } from "../../scripts/health.js";
@@ -876,6 +877,14 @@ export default class MortalActorSheet extends foundry.appv1.sheets.ActorSheet {
 				return;
 			}			
 	
+			const [, resource, track] = fields;
+			if (fields[0] === "advantages" && track === "temporary" && isGiftCostResource(resource)) {
+				const {temporary, permanent} = this.actor.system.advantages[resource];
+				const value = index + 1;
+				const next = Number(temporary) === value ? value - 1 : value;
+				return writePowerBalance(this.actor, resource, resource === "rage" ? next : Math.min(next, permanent));
+			}
+
 			if (abilityType == "secondary") {
 				await this._updateSecondaryAbility(parent[0].dataset.key, index + 1);
 			}

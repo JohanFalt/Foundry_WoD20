@@ -1,6 +1,15 @@
+import { advantageRollValue } from "./advantage-traits.js";
+
 const SCOPE = "worldofdarkness";
 
+const giftResources = {
+    gnosis: {flag: "gnosisCostReceipt", lock: "GnosisFirstSpend", marker: "Gnosis balance"},
+    rage: {flag: "rageCostReceipt", lock: "RageFirstPayment", marker: "Rage balance"},
+    willpower: {flag: "willpowerCostReceipt", lock: "Willpower1stLock", marker: "Willpower balance"}
+};
+
 const resources = {
+    ...giftResources,
     essence: {
         flag: "essenceReceipt", lock: "EssenceFirstLock", marker: "Essence balance",
         insufficient: "wod.charmEssence.insufficient", unconfirmed: "wod.charmEssence.unconfirmed"
@@ -15,6 +24,14 @@ export function isSpiritCharm(item) {
     return item?.type === "Power" && item.system?.type === "wod.types.charm";
 }
 
+export function isGift(item) {
+    return item?.type === "Power" && item.system?.type === "wod.types.gift";
+}
+
+export function isGiftCostResource(resource) {
+    return Object.hasOwn(giftResources, resource);
+}
+
 export function parsePowerCost(value) {
     if (value == null) return 0;
     if (typeof value === "string") value = Number(value.trim());
@@ -25,6 +42,11 @@ export function readPowerCost(item) {
     if (isSpiritCharm(item)) return {resource: "essence", amount: parsePowerCost(item.system.essenceCost)};
     if (item?.type === "Power" && item.system?.type === "wod.types.arcanoipower") {
         return {resource: "pathos", amount: item.flags?.[SCOPE]?.pathosCost === 1 ? 1 : 0};
+    }
+    if (isGift(item)) {
+        const resource = item.system.giftCostResource ?? "";
+        const amount = resource ? (isGiftCostResource(resource) ? parsePowerCost(item.system.giftCostAmount) : null) : 0;
+        return {resource, amount, activateOnly: isGiftCostResource(resource) && item.system.isrollable === false};
     }
     return null;
 }
@@ -44,7 +66,7 @@ function balance(data, resource, onActor) {
     return onActor ? data.system.advantages[resource]?.temporary : data.system.temporary;
 }
 
-export async function writePowerBalance(document, resource, remaining) {
+export async function writePowerBalance(document, resource, remaining, changes = {}) {
     const {flag, lock, marker} = resources[resource];
     const onActor = document.type !== "Advantage";
     const actor = onActor ? document : document.parent;
@@ -59,10 +81,17 @@ export async function writePowerBalance(document, resource, remaining) {
             _id, name: marker, disabled: true, transfer: false, flags: {[SCOPE]: {[flag]: receipt}}
         }));
         const path = onActor ? `system.advantages.${resource}.temporary` : "system.temporary";
+        const patch = {...changes, _id: document.id, [path]: remaining, [`flags.${SCOPE}.${flag}`]: receipt};
+        if (!onActor && document.system.settings?.useroll) {
+            patch["system.roll"] = advantageRollValue({
+                settings: document.system.settings,
+                permanent: changes["system.permanent"] ?? document.system.permanent,
+                temporary: remaining
+            }, CONFIG.worldofdarkness.rollSettings);
+        }
         const operations = [
             // Render after the final effect creation so legacy actor sheets have finished resetting.
-            {action: "update", documentName: onActor ? "Actor" : "Item", parent: document.parent, render: false,
-                updates: [{_id: document.id, [path]: remaining, [`flags.${SCOPE}.${flag}`]: receipt}]},
+            {action: "update", documentName: onActor ? "Actor" : "Item", parent: document.parent, render: false, updates: [patch]},
             {action: "create", documentName: "ActiveEffect", parent: document, keepId: true, data: markers}
         ];
         if (previous) operations.unshift({
@@ -90,8 +119,8 @@ export async function writePowerBalance(document, resource, remaining) {
 
 export async function payPowerCost(actor, {resource, amount}) {
     if (amount === 0) return true;
-    const onActor = resource === "essence";
-    const document = onActor ? (actor.type === "Creature" ? actor : null) :
+    const onActor = actor.type !== "PC";
+    const document = onActor ? (resource !== "essence" || actor.type === "Creature" ? actor : null) :
         actor.items.find(item => item.type === "Advantage" && item.system.id === resource);
     const current = document ? Number(balance(document, resource, onActor)) : NaN;
     if (!Number.isSafeInteger(current) || current < amount) {

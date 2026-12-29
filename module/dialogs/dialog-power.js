@@ -1222,7 +1222,8 @@ export class DialogPower extends FormApplication {
 
         const item = this.actor.items.get(this.object._id);
         const cost = readPowerCost(item);
-        if (!this.actor.isOwner || !cost || item.system.type !== this.object.type || item.system.isrollable === false) {
+        if (!cost || item.system.type !== this.object.type ||
+            (item.system.isrollable === false && !cost.activateOnly)) {
             warnPowerCost("unavailable");
             return;
         }
@@ -1230,14 +1231,18 @@ export class DialogPower extends FormApplication {
             warnPowerCost("invalid");
             return;
         }
-        if (cost.resource !== shown.resource || cost.amount !== shown.amount) {
+        if (cost.resource !== shown.resource || cost.amount !== shown.amount || cost.activateOnly !== shown.activateOnly) {
             this.object.cost = cost;
             warnPowerCost("changed");
             this.render();
             return;
         }
-        if (!this.object.canRoll) {
+        if (!cost.activateOnly && !this.object.canRoll) {
             ui.notifications.warn(game.i18n.localize("wod.dialog.missingdifficulty"));
+            return;
+        }
+        if (!this.actor.isOwner && (cost.amount > 0 || cost.activateOnly || this.object instanceof Charm)) {
+            warnPowerCost("unavailable");
             return;
         }
 
@@ -1245,9 +1250,10 @@ export class DialogPower extends FormApplication {
         try {
             if (!await payPowerCost(this.actor, cost)) return;
             if (this.object instanceof Charm) this.object.rollresult = item.system.rollresult ?? "power";
-            this.object.close = true;
-            await this._rollConfirmedPower();
-            this.close();
+            const close = cost.amount > 0 || cost.activateOnly || this.object instanceof Charm;
+            if (close) this.object.close = true;
+            if (!cost.activateOnly) await this._rollConfirmedPower();
+            if (close) this.close();
         } finally {
             this._costPending = false;
         }

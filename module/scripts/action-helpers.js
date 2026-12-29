@@ -1,4 +1,4 @@
-import { writePowerBalance } from "./power-costs.js";
+import { isGiftCostResource, writePowerBalance } from "./power-costs.js";
 import { advantageDiceBonus } from "./advantage-dice-bonus.js";
 import { calculateTotals } from "../scripts/totals.js";
 import { BIO_VIEWERS, isBioFieldVisible } from "./bio-visibility.js";
@@ -1006,10 +1006,18 @@ export const OnDotCounterChange = async function (event, target) {
 		
 		setNested(itemData, path, newValue);
 
-		if (this.actor.type === "PC" && this.actor.system.settings.splat === "wraith" &&
-			item.type === "Advantage" && item.system.id === "pathos" && parent_dataset.name === "system.temporary") {
-			await writePowerBalance(item, "pathos", itemData.system.temporary);
-			return;
+		if (this.actor.type === "PC" && item.type === "Advantage" &&
+			(isGiftCostResource(item.system.id) || (item.system.id === "pathos" && this.actor.system.settings.splat === "wraith"))) {
+			if (parent_dataset.name === "system.temporary") {
+				return writePowerBalance(item, item.system.id, itemData.system.temporary);
+			}
+			if (parent_dataset.name === "system.permanent" && item.system.settings?.highertemporary === false &&
+				item.system.settings.usepermanent && item.system.settings.usetemporary) {
+				const temporary = Math.min(item.system.temporary, itemData.system.permanent);
+				if (temporary !== item.system.temporary) {
+					return writePowerBalance(item, item.system.id, temporary, {"system.permanent": itemData.system.permanent});
+				}
+			}
 		}
 		await item.update(itemData);
 	} 
