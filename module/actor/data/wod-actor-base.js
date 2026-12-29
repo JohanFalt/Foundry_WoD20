@@ -4,7 +4,7 @@ import CreateHelper from "../../scripts/create-helpers.js";
 import Functions from "../../functions.js";
 import PCActorAPI from "../api-handler.js";
 import { affectsRatingTotals } from "../../scripts/bonus-rating.js";
-import { legacyPowerSystemChanges } from "../../scripts/power-costs.js";
+import { actorSystemChanges, writePowerBalance } from "../../scripts/power-costs.js";
 
 /**
  * Extend the base Actor entity by defining a custom roll data structure which is ideal for the Simple system.
@@ -804,7 +804,7 @@ export class WoDActor extends Actor {
                 }
                 
                 updateData = foundry.utils.duplicate(actor);
-                const before = (actor.type === "Creature" || actor.type === "Werewolf") ? foundry.utils.duplicate(updateData.system) : null;
+                const before = foundry.utils.duplicate(updateData.system);
 
                 if ((actor.type != CONFIG.worldofdarkness.sheettype.vampire) && (actor.type != "PC")) {
                     for (const i in updateData.system?.abilities) {
@@ -898,7 +898,15 @@ export class WoDActor extends Actor {
                 updateData.system.movement = await CombatHelper.CalculateMovement(updateData);
 
                 updateData.system.settings.isupdated = true;
-                await actor.update(before ? legacyPowerSystemChanges(before, updateData.system, actor.type) : updateData);
+                await actor.update(actorSystemChanges(before, updateData.system, actor.type));
+
+                // Automatic caps use the live balance after the recalculation has been saved.
+                const {advantages, settings} = actor._source.system;
+                for (const resource of ["willpower", "gnosis"]) {
+                    if (resource === "gnosis" && !settings.hasrage && !settings.hasgnosis) continue;
+                    const {permanent, temporary} = advantages[resource] ?? {};
+                    if (temporary > permanent) await writePowerBalance(actor, resource, permanent);
+                }
             }
             catch (err) {
                 ui.notifications.error(`Cannot update Actor ${actor?.name}. Please check console for details.`);
@@ -928,10 +936,10 @@ export class WoDActor extends Actor {
         (async () => {
             try {
                 let actorData = foundry.utils.duplicate(this);
-                const before = (this.type === "Creature" || this.type === "Werewolf") ? foundry.utils.duplicate(actorData.system) : null;
+                const before = foundry.utils.duplicate(actorData.system);
                 actorData = await calculateTotals(actorData);
                 actorData.system.settings.isupdated = true;
-                await this.update(before ? legacyPowerSystemChanges(before, actorData.system, this.type) : actorData);
+                await this.update(actorSystemChanges(before, actorData.system, this.type));
             } catch (err) {
                 ui.notifications.error(`Cannot update Actor ${this?.name} after item change. Please check console for details.`);
                 console.error(err);

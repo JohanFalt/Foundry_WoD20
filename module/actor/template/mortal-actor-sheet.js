@@ -9,7 +9,7 @@ import ItemHelper from "../../scripts/item-helpers.js";
 import SelectHelper from "../../scripts/select-helpers.js"
 import CombatHelper from "../../scripts/combat-helpers.js";
 import BonusHelper from "../../scripts/bonus-helpers.js";
-import { legacyPowerSystemChanges, isGiftCostResource, writePowerBalance } from "../../scripts/power-costs.js";
+import { actorSystemChanges, isActorPowerResource, writePowerBalance } from "../../scripts/power-costs.js";
 
 
 import { calculateHealth } from "../../scripts/health.js";
@@ -336,12 +336,12 @@ export default class MortalActorSheet extends foundry.appv1.sheets.ActorSheet {
 
 	_actorSheetEdit() {
 		const actorData = foundry.utils.duplicate(this.actor);
-		const before = (this.actor.type === "Creature" || this.actor.type === "Werewolf") ? foundry.utils.duplicate(actorData.system) : null;
+		const before = foundry.utils.duplicate(actorData.system);
 		return {actorData, before};
 	}
 
 	_saveActorSheetEdit(actorData, before) {
-		return this.actor.update(before ? legacyPowerSystemChanges(before, actorData.system, this.actor.type) : actorData);
+		return this.actor.update(actorSystemChanges(before, actorData.system, this.actor.type));
 	}
 
 	async _setDarkAges(event) {
@@ -888,11 +888,8 @@ export default class MortalActorSheet extends foundry.appv1.sheets.ActorSheet {
 			}			
 	
 			const [, resource, track] = fields;
-			if (fields[0] === "advantages" && track === "temporary" && isGiftCostResource(resource)) {
-				const {temporary, permanent} = this.actor.system.advantages[resource];
-				const value = index + 1;
-				const next = Number(temporary) === value ? value - 1 : value;
-				return writePowerBalance(this.actor, resource, resource === "rage" ? next : Math.min(next, permanent));
+			if (fields[0] === "advantages" && track === "temporary" && isActorPowerResource(this.actor.type, resource)) {
+				return this._assignToActorField(fields, index + 1);
 			}
 
 			if (abilityType == "secondary") {
@@ -1363,9 +1360,15 @@ export default class MortalActorSheet extends foundry.appv1.sheets.ActorSheet {
 	* If any changes are done to the Actor values.
 	*/
 	async _assignToActorField(fields, value) {
+		const [area, ability, track] = fields;
+		if (area === "advantages" && track === "temporary" && isActorPowerResource(this.actor.type, ability)) {
+			const {temporary, permanent} = this.actor.system.advantages[ability];
+			const next = Number(temporary) === value ? value - 1 : value;
+			const capped = ability === "gnosis" || ability === "willpower";
+			return writePowerBalance(this.actor, ability, capped ? Math.min(next, permanent) : next);
+		}
+
 		const {actorData, before} = this._actorSheetEdit();
-		let area = fields[0];	
-		const ability = fields[1];	
 
 		if (area === "advantages") {			
 			const abilityType = fields[2];
@@ -1455,10 +1458,11 @@ export default class MortalActorSheet extends foundry.appv1.sheets.ActorSheet {
 			}		
 		}
 		
-		if (this.actor.type === "Werewolf" && area === "advantages" && fields[2] === "permanent" &&
-			(ability === "gnosis" || ability === "willpower")) {
+		if (area === "advantages" && track === "permanent" &&
+			(ability === "willpower" || (ability === "gnosis" &&
+				(actorData.system.settings.hasrage || actorData.system.settings.hasgnosis)))) {
 			const {permanent, temporary} = actorData.system.advantages[ability];
-			if (temporary > permanent) {
+			if (permanent !== before.advantages[ability].permanent && temporary > permanent) {
 				return writePowerBalance(this.actor, ability, permanent, {
 					[`system.advantages.${ability}.permanent`]: permanent, "system.settings.isupdated": false
 				});

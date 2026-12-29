@@ -123,15 +123,15 @@ export default class ExaltedActorSheet extends MortalActorSheet {
 		}
 		// favored box
 		if (dataset.attribute == "true") {
-			const actorData = foundry.utils.duplicate(this.actor);
+			const {actorData, before} = this._actorSheetEdit();
 			actorData.system.attributes[dataset.key].isfavorited = !this.actor.system.attributes[dataset.key].isfavorited;
-			await this.actor.update(actorData);
+			await this._saveActorSheetEdit(actorData, before);
 			this.render();
 		}
 		else if (dataset.ability == "true") {
-			const actorData = foundry.utils.duplicate(this.actor);
+			const {actorData, before} = this._actorSheetEdit();
 			actorData.system.abilities[dataset.key].isfavorited = !this.actor.system.abilities[dataset.key].isfavorited;
-			await this.actor.update(actorData);
+			await this._saveActorSheetEdit(actorData, before);
 			this.render();
 		}
 		else {
@@ -147,7 +147,7 @@ export default class ExaltedActorSheet extends MortalActorSheet {
 	}
 	
 	async _assignToExalted(fields, value) {
-		const actorData = foundry.utils.duplicate(this.actor);
+		const {actorData, before} = this._actorSheetEdit();
 
 		let area = fields[0];	
 		const ability = fields[1];	
@@ -178,7 +178,7 @@ export default class ExaltedActorSheet extends MortalActorSheet {
 		}
 
 		actorData.system.settings.isupdated = false;
-		await this.actor.update(actorData);
+		await this._saveActorSheetEdit(actorData, before);
 		this.render();
 	}	
 }

@@ -204,7 +204,7 @@ export default class WerewolfActorSheet extends MortalActorSheet {
 	}
 	
 	async _assignToWerewolf(fields, value) {
-		const actorData = foundry.utils.duplicate(this.actor);
+		const {actorData, before} = this._actorSheetEdit();
 
 		if ((fields[0] === "advantages") || (fields[0] === "renown")) {
 			let renowntype = fields[1];
@@ -228,6 +228,6 @@ export default class WerewolfActorSheet extends MortalActorSheet {
 		}
 		
 		actorData.system.settings.isupdated = false;
-		await this.actor.update(actorData);
+		await this._saveActorSheetEdit(actorData, before);
 	}	
 }

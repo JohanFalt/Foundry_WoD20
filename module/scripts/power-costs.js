@@ -20,13 +20,13 @@ const resources = {
     }
 };
 
-export function legacyPowerSystemChanges(before, after, type) {
+export function actorSystemChanges(before, after, type) {
     const {advantages, ...system} = foundry.utils.diffObject(before, after);
     // Balances are written with their receipts by writePowerBalance.
-    const balances = type === "Creature" ? ["essence"] : Object.keys(giftResources);
     const changedAdvantages = {...advantages};
-    for (const resource of balances) {
-        const {temporary, ...other} = changedAdvantages[resource] ?? {};
+    for (const resource of Object.keys(changedAdvantages)) {
+        if (!isActorPowerResource(type, resource)) continue;
+        const {temporary, ...other} = changedAdvantages[resource];
         if (Object.keys(other).length) changedAdvantages[resource] = other;
         else delete changedAdvantages[resource];
     }
@@ -44,6 +44,11 @@ export function isGift(item) {
 
 export function isGiftCostResource(resource) {
     return Object.hasOwn(giftResources, resource);
+}
+
+export function isActorPowerResource(type, resource) {
+    return type !== "PC" && (isGiftCostResource(resource) ||
+        (type === "Creature" && resource === "essence") || (type === "Wraith" && resource === "pathos"));
 }
 
 export function parsePowerCost(value) {
@@ -95,7 +100,7 @@ export async function writePowerBalance(document, resource, remaining, changes =
             _id, name: marker, disabled: true, transfer: false, flags: {[SCOPE]: {[flag]: receipt}}
         }));
         const path = onActor ? `system.advantages.${resource}.temporary` : "system.temporary";
-        const patch = {...changes, _id: document.id, [path]: remaining, [`flags.${SCOPE}.${flag}`]: receipt};
+        let patch = {...changes, _id: document.id, [path]: remaining, [`flags.${SCOPE}.${flag}`]: receipt};
         if (!onActor && document.system.settings?.useroll) {
             patch["system.roll"] = advantageRollValue({
                 settings: document.system.settings,
@@ -104,9 +109,15 @@ export async function writePowerBalance(document, resource, remaining, changes =
             }, CONFIG.worldofdarkness.rollSettings);
         }
         const updateLast = actor.isToken === true;
+        const preserveDelta = updateLast && onActor && resource === "essence";
+        if (preserveDelta) {
+            // Embedded effect writes can clear existing overrides on the parent delta.
+            const {items, effects, ...overrides} = document.parent.delta.toObject();
+            patch = {...foundry.utils.flattenObject(overrides), ...patch};
+        }
         const update = {
             action: "update", documentName: onActor ? "Actor" : "Item", parent: document.parent,
-            render: updateLast, updates: [patch]
+            render: updateLast, diff: !preserveDelta, updates: [patch]
         };
         const create = {
             action: "create", documentName: "ActiveEffect", parent: document, keepId: true, render: !updateLast, data: markers
@@ -140,7 +151,7 @@ export async function writePowerBalance(document, resource, remaining, changes =
 export async function payPowerCost(actor, {resource, amount}, onInsufficient = () => warnPowerCost("insufficient", resource)) {
     if (amount === 0) return true;
     const onActor = actor.type !== "PC";
-    const document = onActor ? (resource !== "essence" || actor.type === "Creature" ? actor : null) :
+    const document = onActor ? (isActorPowerResource(actor.type, resource) ? actor : null) :
         actor.items.find(item => item.type === "Advantage" && item.system.id === resource);
     const current = document ? Number(balance(document, resource, onActor)) : NaN;
     if (!Number.isSafeInteger(current) || current < amount) {

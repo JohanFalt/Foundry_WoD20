@@ -161,7 +161,7 @@ export default class MageActorSheet extends MortalActorSheet {
 			return;
 		}
 		
-		const actorData = foundry.utils.duplicate(this.actor);
+		const {actorData, before} = this._actorSheetEdit();
 		
 		const result = calculateQuintessenceChange(
 			oldState,
@@ -173,7 +173,7 @@ export default class MageActorSheet extends MortalActorSheet {
 		if (result && result.quintessenceTemporary !== undefined) {
 			actorData.system.quintessence.temporary = result.quintessenceTemporary;
 			actorData.system.settings.isupdated = false;
-			await this.actor.update(actorData);
+			await this._saveActorSheetEdit(actorData, before);
 		}
 	}
 
@@ -191,7 +191,7 @@ export default class MageActorSheet extends MortalActorSheet {
 			return;
 		}
 
-		const actorData = foundry.utils.duplicate(this.actor);
+		const {actorData, before} = this._actorSheetEdit();
 
 		const result = calculateParadoxChange(
 			oldState,
@@ -208,12 +208,12 @@ export default class MageActorSheet extends MortalActorSheet {
 				actorData.system.paradox.temporary = result.paradoxTemporary;
 			}
 			actorData.system.settings.isupdated = false;
-			await this.actor.update(actorData);
+			await this._saveActorSheetEdit(actorData, before);
 		}
 	}
 
 	async _assignToMage(fields, value) {
-		const actorData = foundry.utils.duplicate(this.actor);
+		const {actorData, before} = this._actorSheetEdit();
 
 		if (fields[1] === "arete") {
 			if (actorData.system.advantages.arete.permanent == value) {
@@ -233,7 +233,7 @@ export default class MageActorSheet extends MortalActorSheet {
 		}
 
 		actorData.system.settings.isupdated = false;
-		await this.actor.update(actorData);
+		await this._saveActorSheetEdit(actorData, before);
 	}
 }
 

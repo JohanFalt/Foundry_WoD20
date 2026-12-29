@@ -146,7 +146,7 @@ export default class ChangingBreedActorSheet extends MortalActorSheet {
 	async _onShiftForm(event) {
 		event.preventDefault();
 
-		const actorData = foundry.utils.duplicate(this.actor);
+		const {actorData, before} = this._actorSheetEdit();
 
 		if (actorData.type != CONFIG.worldofdarkness.sheettype.changingbreed) {
 			ui.notifications.error('Not Changing breed aborts!');
@@ -169,11 +169,11 @@ export default class ChangingBreedActorSheet extends MortalActorSheet {
 		}		
 
 		actorData.system.settings.isupdated = false;
-		await this.actor.update(actorData);
+		await this._saveActorSheetEdit(actorData, before);
 	}
 
 	async _assignToWerewolf(fields, value) {
-		const actorData = foundry.utils.duplicate(this.actor);
+		const {actorData, before} = this._actorSheetEdit();
 
 		if ((fields[0] === "advantages") || (fields[0] === "renown")) {
 			let renowntype = fields[1];
@@ -197,6 +197,6 @@ export default class ChangingBreedActorSheet extends MortalActorSheet {
 		}
 		
 		actorData.system.settings.isupdated = false;
-		await this.actor.update(actorData);
+		await this._saveActorSheetEdit(actorData, before);
 	}
 }

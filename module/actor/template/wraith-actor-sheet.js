@@ -160,7 +160,7 @@ export default class WraithActorSheet extends MortalActorSheet {
 			return;
 		}
 		
-		const actorData = foundry.utils.duplicate(this.actor);
+		const {actorData, before} = this._actorSheetEdit();
 
 		if (oldState == "") {
 			actorData.system.health.damage.corpus.bashing = parseInt(actorData.system.health.damage.corpus.bashing) + 1;
@@ -190,7 +190,7 @@ export default class WraithActorSheet extends MortalActorSheet {
 		}
 
 		actorData.system.settings.isupdated = false;
-		await this.actor.update(actorData);
+		await this._saveActorSheetEdit(actorData, before);
 		this.render();
 	}
 
@@ -207,7 +207,7 @@ export default class WraithActorSheet extends MortalActorSheet {
 			return;
 		}
 
-		const actorData = foundry.utils.duplicate(this.actor);
+		const {actorData, before} = this._actorSheetEdit();
 
 		if (oldState == "") {
 			return
@@ -235,12 +235,12 @@ export default class WraithActorSheet extends MortalActorSheet {
 		}
 
 		actorData.system.settings.isupdated = false;
-		await this.actor.update(actorData);
+		await this._saveActorSheetEdit(actorData, before);
 		this.render();
 	}
 	
 	async _assignToWraith(fields, value) {
-		const actorData = foundry.utils.duplicate(this.actor);
+		const {actorData, before} = this._actorSheetEdit();
 
 		let area = fields[0];	
 		const ability = fields[1];	
@@ -271,7 +271,7 @@ export default class WraithActorSheet extends MortalActorSheet {
 		}
 
 		actorData.system.settings.isupdated = false;
-		await this.actor.update(actorData);
+		await this._saveActorSheetEdit(actorData, before);
 		this.render();
 	}
 }

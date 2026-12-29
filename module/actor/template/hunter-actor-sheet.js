@@ -128,7 +128,7 @@ export default class HunterActorSheet extends MortalActorSheet {
 	}
 
 	async _assignToHunter(fields, value) {
-		const actorData = foundry.utils.duplicate(this.actor);
+		const {actorData, before} = this._actorSheetEdit();
 
 		let area = fields[0];	
 		const ability = fields[1];	
@@ -159,7 +159,7 @@ export default class HunterActorSheet extends MortalActorSheet {
 		}
 
 		actorData.system.settings.isupdated = false;
-		await this.actor.update(actorData);
+		await this._saveActorSheetEdit(actorData, before);
 		this.render();
 	}	
 }

@@ -1,4 +1,15 @@
 import { wod } from "../../module/config.js";
+import { isDeepStrictEqual } from "node:util";
+
+function diffObject(before, after) {
+    return Object.fromEntries(Object.entries(after).flatMap(([key, value]) => {
+        if (isDeepStrictEqual(before[key], value)) return [];
+        if (value?.constructor === Object && before[key]?.constructor === Object) {
+            return [[key, diffObject(before[key], value)]];
+        }
+        return [[key, value]];
+    }));
+}
 
 /**
  * Installs the subset of Foundry VTT globals that system modules read.
@@ -89,7 +100,8 @@ export function installFoundryEnv({ config = {}, settings = {}, actors = [], com
 
     globalThis.foundry = {
         utils: {
-            duplicate: value => structuredClone(value)
+            duplicate: value => structuredClone(value),
+            diffObject
         },
         applications: {
             api: {

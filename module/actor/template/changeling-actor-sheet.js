@@ -136,13 +136,13 @@ export default class ChangelingActorSheet extends MortalActorSheet {
 		}
 
 		const abilityType = dataset.switchtype;
-		const actorData = foundry.utils.duplicate(this.actor);
+		const {actorData, before} = this._actorSheetEdit();
 		const source = dataset.source;
 
 		if (source == "soak") {
 			actorData.system.settings.soak.chimerical[abilityType].isrollable = !actorData.system.settings.soak.chimerical[abilityType].isrollable;
 			actorData.system.settings.isupdated = false;
-			await this.actor.update(actorData);
+			await this._saveActorSheetEdit(actorData, before);
 		}		
 	}
 	
@@ -232,7 +232,7 @@ export default class ChangelingActorSheet extends MortalActorSheet {
 			return;
 		}
 		
-		const actorData = foundry.utils.duplicate(this.actor);
+		const {actorData, before} = this._actorSheetEdit();
 
 		if (oldState == "") {
 			actorData.system.health.damage.chimerical.bashing = parseInt(actorData.system.health.damage.chimerical.bashing) + 1;
@@ -262,7 +262,7 @@ export default class ChangelingActorSheet extends MortalActorSheet {
 		}
 
 		actorData.system.settings.isupdated = false;
-		await this.actor.update(actorData);
+		await this._saveActorSheetEdit(actorData, before);
 	}
 
 	async _onSquareChimericalClear(event) {
@@ -277,7 +277,7 @@ export default class ChangelingActorSheet extends MortalActorSheet {
 			return;
 		}
 
-		const actorData = foundry.utils.duplicate(this.actor);
+		const {actorData, before} = this._actorSheetEdit();
 
 		if (oldState == "") {
 			return
@@ -293,7 +293,7 @@ export default class ChangelingActorSheet extends MortalActorSheet {
 		}
 
 		actorData.system.settings.isupdated = false;
-		await this.actor.update(actorData);
+		await this._saveActorSheetEdit(actorData, before);
 	}
 
 	async _handleImbalance(event) {
@@ -310,7 +310,7 @@ export default class ChangelingActorSheet extends MortalActorSheet {
 
 		//index += 1
 
-		const actorData = foundry.utils.duplicate(this.actor);
+		const {actorData, before} = this._actorSheetEdit();
 		let clickvalue = actorData.system.advantages.willpower.permanent - index;
 
 		//if ((index == 1) && (actorData.system.advantages.willpower.imbalance == 1)) {
@@ -333,11 +333,11 @@ export default class ChangelingActorSheet extends MortalActorSheet {
 		}
 
 		actorData.system.settings.isupdated = false;
-		await this.actor.update(actorData);
+		await this._saveActorSheetEdit(actorData, before);
 	}
 
 	async _assignToChangeling(fields, value) {
-		const actorData = foundry.utils.duplicate(this.actor);
+		const {actorData, before} = this._actorSheetEdit();
 
 		if (fields[2] === "glamour") {
 			if (fields[3] === "temporary") {
@@ -387,7 +387,7 @@ export default class ChangelingActorSheet extends MortalActorSheet {
 		}
 		
 		actorData.system.settings.isupdated = false;
-		await this.actor.update(actorData);
+		await this._saveActorSheetEdit(actorData, before);
 	}
 }
 

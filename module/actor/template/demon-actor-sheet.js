@@ -169,7 +169,7 @@ export default class DemonActorSheet extends MortalActorSheet {
 	}
 
 	async _assignToDemon(fields, value) {
-		const actorData = foundry.utils.duplicate(this.actor);
+		const {actorData, before} = this._actorSheetEdit();
 
 		let area = fields[0];	
 		const ability = fields[1];	
@@ -200,7 +200,7 @@ export default class DemonActorSheet extends MortalActorSheet {
 		}
 
 		actorData.system.settings.isupdated = false;
-		await this.actor.update(actorData);
+		await this._saveActorSheetEdit(actorData, before);
 		//this.render();
 	}	
 }

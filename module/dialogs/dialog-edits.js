@@ -118,23 +118,9 @@ export class DialogBio extends FormApplication {
 
     async _save(event) {  
         this.object.custom = document.getElementById("custom").value;
-        const actorData = foundry.utils.duplicate(this.actor);
-
-        //tribe
-        if (this.object.id.length == 1) {
-            const property = this.object.id[0]; 
-            actorData.system.custom[property] = this.object.custom;
-        }
-        //advantages.path.label
-        else {
-            const area = this.object.id[0];	
-            const property = this.object.id[1];
-            const value = this.object.id[2];
-            
-            actorData.system[area][property].custom = this.object.custom;
-        }
-        actorData.system.settings.isupdated = false;
-        await this.actor.update(actorData);
+        const [area, property] = this.object.id;
+        const path = this.object.id.length === 1 ? `system.custom.${area}` : `system.${area}.${property}.custom`;
+        await this.actor.update({[path]: this.object.custom, "system.settings.isupdated": false});
         this.close();
     }
 }
@@ -200,10 +186,10 @@ export class DialogAttribute extends FormApplication {
     async _save(event) {  
         this.object.speciality = document.getElementById("speciality").value;
 
-        const actorData = foundry.utils.duplicate(this.actor);
-        actorData.system.attributes[this.object.id].speciality = this.object.speciality;
-        actorData.system.settings.isupdated = false;
-        await this.actor.update(actorData);
+        await this.actor.update({
+            [`system.attributes.${this.object.id}.speciality`]: this.object.speciality,
+            "system.settings.isupdated": false
+        });
         this.close();
     }
 }
@@ -287,10 +273,10 @@ export class DialogAbility extends FormApplication {
 		    await item.update(itemData);
         }
         else {
-            const actorData = foundry.utils.duplicate(this.actor);
-            actorData.system.abilities[this.object.id].altlabel = this.object.altlabel;
-            actorData.system.abilities[this.object.id].speciality = this.object.speciality;
-            await this.actor.update(actorData);            
+            await this.actor.update({
+                [`system.abilities.${this.object.id}.altlabel`]: this.object.altlabel,
+                [`system.abilities.${this.object.id}.speciality`]: this.object.speciality
+            });
         }
 
         this.close();
@@ -365,12 +351,13 @@ export class DialogSphere extends FormApplication {
         
         this.object.istechnocracy = document.getElementById("technocracy").checked;
 
-        const actorData = foundry.utils.duplicate(this.actor);
-        actorData.system.spheres[this.object.id].speciality = this.object.speciality;
-        actorData.system.spheres[this.object.id].istechnocracy = this.object.istechnocracy;
-        actorData.system.spheres[this.object.id].label = await this.setSphereName(this.object.id, this.object.istechnocracy);
-        actorData.system.settings.isupdated = false;
-        await this.actor.update(actorData);
+        const path = `system.spheres.${this.object.id}`;
+        await this.actor.update({
+            [`${path}.speciality`]: this.object.speciality,
+            [`${path}.istechnocracy`]: this.object.istechnocracy,
+            [`${path}.label`]: await this.setSphereName(this.object.id, this.object.istechnocracy),
+            "system.settings.isupdated": false
+        });
 
         this.close();
     }

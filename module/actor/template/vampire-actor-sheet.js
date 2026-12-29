@@ -100,7 +100,7 @@ export default class VampireActorSheet extends MortalActorSheet {
 			return;
 		}
 
-		const actorData = foundry.utils.duplicate(this.actor);
+		const {actorData, before} = this._actorSheetEdit();
 		let selectedGeneration = actorData.system.generation;
 		let generationModifier = 0;
 		let error = false;				
@@ -138,7 +138,7 @@ export default class VampireActorSheet extends MortalActorSheet {
 
 		actorData.system.generationmod = generationModifier;
 		actorData.system.settings.isupdated = false;
-		await this.actor.update(actorData);
+		await this._saveActorSheetEdit(actorData, before);
 		this.render();
 	}
 	

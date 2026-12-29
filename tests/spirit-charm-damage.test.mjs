@@ -91,14 +91,26 @@ test("Blast uses its Rage pool for exactly one aggravated damage card", async ()
     assert.match(card.title, /wod\.health\.aggravated/);
 });
 
-test("a synthetic Creature writes its balance after the effect writes", async () => {
+test("a synthetic Creature restores its saved ActorDelta overrides after the effect writes", async () => {
     const {actor, dialog, batches, env} = await preparePower("aggravated", {cost: 3, essence: 4});
     actor.isToken = true;
-    actor.parent = {documentName: "Token"};
+    actor.parent = {documentName: "Token", delta: {toObject: () => ({
+        system: {attributes: {dexterity: {bonus: 2}}}, items: [{_id: "Blast"}], effects: [{_id: "old"}]
+    })}};
+    foundry.utils.flattenObject = function flattenObject(data) {
+        return Object.fromEntries(Object.entries(data).flatMap(([key, value]) =>
+            value?.constructor === Object ? Object.entries(flattenObject(value)).map(([path, entry]) =>
+                [`${key}.${path}`, entry]) : [[key, value]]));
+    };
     await dialog._rollPower();
 
     assert.deepEqual(batches[0].map(op => [op.action, op.render]), [["create", false], ["update", true]]);
-    assert.equal(batches[0][1].parent, actor.parent);
+    const [, update] = batches[0];
+    assert.equal(update.parent, actor.parent);
+    assert.equal(update.diff, false);
+    assert.equal(update.updates[0]["system.attributes.dexterity.bonus"], 2);
+    assert.equal(update.updates[0].items, undefined);
+    assert.equal(update.updates[0].effects, undefined);
     assert.equal(actor.system.advantages.essence.temporary, 1);
     assert.equal(env.chatMessages.length, 1);
 });
