@@ -4,6 +4,12 @@
         <div class="dialog-area dialog-compact">
             <div class="headline splatFont dialog-roll-title">{{localize "wod.dice.rollof"}} {{object.name}}</div>
 
+            {{#if object.cost.resource}}
+                <div class="infobox" data-cost-resource="{{object.cost.resource}}" data-cost-amount="{{object.cost.amount}}">
+                    {{localize "wod.labels.cost"}}: {{object.cost.amount}} {{localize (concat "wod.advantages." object.cost.resource)}}
+                </div>
+            {{/if}}
+
             <div class="infobox dialog-pool-line">
                 {{object.attributeName}} ({{object.attributeValue}})
 
@@ -21,10 +27,6 @@
                     + {{object.bonus}}
                 {{/if}}
             </div>
-
-            {{#if object.pathosCost}}
-                <div class="infobox">{{localize "wod.labels.cost"}}: {{object.pathosCost}} {{localize "wod.advantages.pathos"}}</div>
-            {{/if}}
 
             {{#if nightmarePreview}}
                 <div class="infobox centerText dialog-pool-line">

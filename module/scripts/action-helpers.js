@@ -1,4 +1,4 @@
-import { writePathosBalance } from "./pathos.js";
+import { writePowerBalance } from "./power-costs.js";
 import { advantageDiceBonus } from "./advantage-dice-bonus.js";
 import { calculateTotals } from "../scripts/totals.js";
 import { BIO_VIEWERS, isBioFieldVisible } from "./bio-visibility.js";
@@ -1008,7 +1008,7 @@ export const OnDotCounterChange = async function (event, target) {
 
 		if (this.actor.type === "PC" && this.actor.system.settings.splat === "wraith" &&
 			item.type === "Advantage" && item.system.id === "pathos" && parent_dataset.name === "system.temporary") {
-			await writePathosBalance(item, itemData.system.temporary);
+			await writePowerBalance(item, "pathos", itemData.system.temporary);
 			return;
 		}
 		await item.update(itemData);

@@ -1,5 +1,6 @@
 import { calculateTotals } from "../../scripts/totals.js";
 import { resolveWeaponEra } from "../../scripts/select/era.js";
+import { isSpiritCharm, parsePowerCost } from "../../scripts/power-costs.js";
 
 /**
  * Extend the basic Item with some very simple modifications.
@@ -16,6 +17,14 @@ export class WoDItem extends Item {
 
     async _preCreate(data, options, user) {
 		await super._preCreate(data, options, user);
+		if (isSpiritCharm(this) && Object.hasOwn(data.system ?? {}, "essenceCost")) {
+			const cost = parsePowerCost(data.system.essenceCost);
+			if (cost === null) {
+				ui.notifications.warn(game.i18n.localize("wod.charmEssence.invalid"));
+				return false;
+			}
+			this.updateSource({"system.essenceCost": cost});
+		}
 		
 		try {
 			const updates = {};
@@ -101,6 +110,14 @@ export class WoDItem extends Item {
 	}
 
 	async _preUpdate(updateData, options, user) {
+		if (isSpiritCharm(this) && Object.hasOwn(updateData.system ?? {}, "essenceCost")) {
+			const cost = parsePowerCost(updateData.system.essenceCost);
+			if (cost === null) {
+				ui.notifications.warn(game.i18n.localize("wod.charmEssence.invalid"));
+				return false;
+			}
+			updateData.system.essenceCost = cost;
+		}
 		try {
 			if (!updateData.system) {
 				updateData.system = {};

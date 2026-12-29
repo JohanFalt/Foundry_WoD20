@@ -34,15 +34,18 @@ function setup(current, flagged = true) {
         return operations.map(op => op.action === "update" ? [pool] :
             (op.ids ?? op.data.map(doc => doc._id)).map(marker));
     }};
-    const dialog = new DialogPower(actor, new ArcanoiPower({...wings, flags: flagged ? wings.flags : {},
-        system: {...wings.system, parentid: argos._id}}));
-    return {env, dialog, pool, writes, setReceipt: value => { token = value; }};
+    const art = {...wings, _id: "phantom-wings", flags: flagged ? structuredClone(wings.flags) : {},
+        system: {...wings.system, parentid: argos._id}};
+    actor.items.push(art);
+    const dialog = new DialogPower(actor, new ArcanoiPower(art));
+    dialog.close = () => {};
+    return {env, dialog, pool, writes, art, setReceipt: value => { token = value; }};
 }
 
 test("Phantom Wings spends only on confirmation and rolls Wits + Argos once", async () => {
     const {env, dialog, pool, writes} = setup(4);
     await dialog.getData();
-    assert.equal(dialog.object.pathosCost, 1);
+    assert.equal(dialog.object.cost.amount, 1);
     assert.deepEqual(writes, []);
     const dice = installScriptedRoll([8, 4, 2, 9, 3]);
     await Promise.all([dialog._rollPower(), dialog._rollPower()]);
@@ -73,6 +76,24 @@ test("Pathos is rechecked at confirmation and an unpriced Arcanos still rolls at
         assert.equal(dice.rolls.length, priced ? 0 : 5);
         assert.equal(env.chatMessages.length, priced ? 0 : 1);
     }
+});
+
+test("an Arcanos with a newly configured Pathos cost requires another confirmation", async () => {
+    const {env, dialog, pool, writes, art} = setup(4, false);
+    await dialog.getData();
+    const dice = installScriptedRoll(Array(5).fill(7));
+    art.flags = wings.flags;
+
+    await dialog._rollPower();
+    assert.equal(dialog.object.cost.amount, 1);
+    assert.deepEqual(env.warnings, ["wod.powerCost.changed"]);
+    assert.equal(writes.length, 0);
+    assert.equal(dice.rolls.length, 0);
+
+    await dialog._rollPower();
+    assert.equal(pool.system.temporary, 3);
+    assert.equal(writes.length, 1);
+    assert.equal(dice.rolls.length, 5);
 });
 
 for (const failure of ["id only", "foreign receipt", "missing lock", "unconfirmed deletion"]) {

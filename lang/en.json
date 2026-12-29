@@ -1424,6 +1424,19 @@
 			"spent": "Spent",
 			"experience": "Experience"
 		},
+		"charmEssence": {
+			"cost": "Essence Cost",
+			"invalid": "Essence Cost must be a non-negative whole number.",
+			"insufficient": "Not enough Essence to use this Charm.",
+			"unconfirmed": "The Essence change could not be confirmed. Check your balance before trying again."
+		},
+		"powerCost": {
+			"unavailable": "This power is no longer available.",
+			"invalid": "Choose a resource and enter a non-negative whole number for its cost.",
+			"changed": "The cost or activation changed. Review it and confirm again.",
+			"insufficient": "Not enough {resource} to use this power.",
+			"unconfirmed": "The {resource} change could not be confirmed. Check your balance before trying again."
+		},
 		"powerSync": {
 			"title": "Update power from compendium",
 			"hint": "Select the groups to replace. Unselected groups keep their local values.",

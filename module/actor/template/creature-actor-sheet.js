@@ -1,6 +1,7 @@
 import { default as MortalActorSheet } from "./mortal-actor-sheet.js";
 import ActionHelper from "../../scripts/action-helpers.js";
 import CreateHelper from "../../scripts/create-helpers.js";
+import { writePowerBalance } from "../../scripts/power-costs.js";
 
 export default class CreatureActorSheet extends MortalActorSheet {
 	
@@ -111,7 +112,6 @@ export default class CreatureActorSheet extends MortalActorSheet {
 		const index = Number(dataset.index);
 		const parent = $(element.parentNode);
 		const fieldStrings = parent[0].dataset.name;
-		const fields = fieldStrings.split(".");
 		const steps = parent.find(".resource-value-step");
 
 		if ((this.locked) && 
@@ -125,8 +125,14 @@ export default class CreatureActorSheet extends MortalActorSheet {
 			return;
 		}
 
-		if (index < 0 || index > steps.length) {
+		if (!Number.isInteger(index) || index < 0 || index >= steps.length) {
 			return;
+		}
+
+		if (fieldStrings === "advantages.essence.temporary") {
+			const value = index + 1;
+			const current = Number(this.actor.system.advantages.essence.temporary);
+			return writePowerBalance(this.actor, "essence", current === value ? value - 1 : value);
 		}
 
 		steps.removeClass("active");
@@ -136,8 +142,6 @@ export default class CreatureActorSheet extends MortalActorSheet {
 				$(this).addClass("active");
 			}
 		});
-
-		this._assignToCreature(fields, index + 1);
 	}
 
 	async _onsheetChange(event) {
@@ -165,21 +169,5 @@ export default class CreatureActorSheet extends MortalActorSheet {
 		}
 
 		return super._onsheetChange(event);
-	}
-
-	async _assignToCreature(fields, value) {
-		const actorData = foundry.utils.duplicate(this.actor);
-
-		if (fields[1] === "essence") {
-			if (actorData.system.advantages[fields[1]][fields[2]] == value) {
-				actorData.system.advantages[fields[1]][fields[2]] = parseInt(actorData.system.advantages[fields[1]][fields[2]]) - 1;
-			}
-			else {
-				actorData.system.advantages[fields[1]][fields[2]] = parseInt(value);
-			}
-
-			actorData.system.settings.isupdated = false;
-			await this.actor.update(actorData);
-		}
 	}
 }

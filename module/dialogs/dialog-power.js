@@ -1,4 +1,3 @@
-import { writePathosBalance } from "../scripts/pathos.js";
 import { advantageDiceBonus } from "../scripts/advantage-dice-bonus.js";
 import { DiceRoller } from "../scripts/roll-dice.js";
 import { DiceRollContainer } from "../scripts/roll-dice.js";
@@ -9,9 +8,11 @@ import BonusHelper from "../scripts/bonus-helpers.js";
 import { resolvePCRenownTrait } from "../scripts/renown-helpers.js";
 import { isMissingTrait, missingTraitLabel } from "../scripts/advantage-traits.js";
 import { countNightmareDice, getNightmare, getNightmarePreview } from "../scripts/nightmare-helpers.js";
+import { readPowerCost, payPowerCost, warnPowerCost } from "../scripts/power-costs.js";
 
 export class BasePower {
     constructor(item) {
+        this.cost = readPowerCost(item);
         this.attributeValue = 0;
         this.attributeName = "";
 
@@ -216,15 +217,12 @@ export class LorePower extends BasePower {
     }
 }
 
-const pendingPathos = new WeakSet();
-
 export class ArcanoiPower extends BasePower {
     constructor(item) {
         super(item);
 
         this.parentid = item.system["parentid"];
 
-        this.pathosCost = item.flags?.worldofdarkness?.pathosCost === 1 ? 1 : 0;
         this.sheettype = "wraithDialog";
     }
 }
@@ -271,8 +269,8 @@ export class DialogPower extends FormApplication {
     constructor(actor, power) {
         super(power, {submitOnChange: true, closeOnSubmit: false});
         this.actor = actor;
-        if (power instanceof ArcanoiPower && (actor.type !== "PC" || actor.system.settings.splat !== "wraith")) {
-            power.pathosCost = 0;
+        if (power.cost?.resource === "pathos" && (actor.type !== "PC" || actor.system.settings.splat !== "wraith")) {
+            power.cost = null;
         }
         this.isDialog = true;
         let hasRealms = false;
@@ -1204,41 +1202,65 @@ export class DialogPower extends FormApplication {
         return selected;
     }
 
-    // Roll the power. In a cantrip, Nightmare dice replace dice of the pool (C20 p. 194, 274-275).
     async _rollPower(event) {
+        const shown = this.object.cost;
+        if (shown) event?.preventDefault();
         if (this.object.close) {
             this.close();
             return;
         }
 
-        this.object.canRoll = this.object.difficulty > -1 ? true : false;
+        this.object.canRoll = this.object.difficulty > -1;
+        if (!shown) {
+            if (!this.object.canRoll) {
+                ui.notifications.warn(game.i18n.localize("wod.dialog.missingdifficulty"));
+                return;
+            }
+            return this._rollConfirmedPower();
+        }
+        if (this._costPending) return;
+
+        const item = this.actor.items.get(this.object._id);
+        const cost = readPowerCost(item);
+        if (!this.actor.isOwner || !cost || item.system.type !== this.object.type || item.system.isrollable === false) {
+            warnPowerCost("unavailable");
+            return;
+        }
+        if (cost.amount === null) {
+            warnPowerCost("invalid");
+            return;
+        }
+        if (cost.resource !== shown.resource || cost.amount !== shown.amount) {
+            this.object.cost = cost;
+            warnPowerCost("changed");
+            this.render();
+            return;
+        }
+        if (!this.object.canRoll) {
+            ui.notifications.warn(game.i18n.localize("wod.dialog.missingdifficulty"));
+            return;
+        }
+
+        this._costPending = true;
+        try {
+            if (!await payPowerCost(this.actor, cost)) return;
+            if (this.object instanceof Charm) this.object.rollresult = item.system.rollresult ?? "power";
+            this.object.close = true;
+            await this._rollConfirmedPower();
+            this.close();
+        } finally {
+            this._costPending = false;
+        }
+    }
+
+    // In a cantrip, Nightmare dice replace dice of the pool (C20 p. 194, 274-275).
+    async _rollConfirmedPower() {
         let woundPenaltyVal = 0;
         let numSpecialDices = 0;
         let template = [];
         let extraInfo = [];
 
         let selectedRealms = [];
-
-        if (!this.object.canRoll) {
-            ui.notifications.warn(game.i18n.localize("wod.dialog.missingdifficulty"));
-            return;
-        }
-
-        if (this.object.pathosCost) {
-            if (!this.actor.isOwner) return;
-            const pool = this.actor.items.find(item => item.type === "Advantage" && item.system.id === "pathos");
-            if (!pool || pool.system.temporary < this.object.pathosCost) {
-                ui.notifications.warn(game.i18n.localize("wod.dialog.power.insufficientPathos"));
-                return;
-            }
-            if (pendingPathos.has(pool)) return;
-            pendingPathos.add(pool);
-            try {
-                if (!await writePathosBalance(pool, pool.system.temporary - this.object.pathosCost)) return;
-            } finally {
-                pendingPathos.delete(pool);
-            }
-        }
 
         if ((this.object.dice1 == "custom") || (this.object.dice2 == "custom")) {
             let item = await this.actor.getEmbeddedDocument("Item", this.object._id);
@@ -1341,8 +1363,7 @@ export class DialogPower extends FormApplication {
         powerRoll.systemText = this.object.system;
         powerRoll.usewillpower = this.object.useWillpower;
         
-        if (this.object.pathosCost && this.rendered) this.close();
-        DiceRoller(powerRoll);
+        return DiceRoller(powerRoll);
     }
 
     /* clicked to close form */
