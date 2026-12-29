@@ -1429,7 +1429,7 @@
 			"activate": "Activate",
 			"cost": "Cost: {cost} Yin Chi. Current Yin Chi: {balance}. Resolve concealment and its conditions at the table.",
 			"empty": "You do not have enough Yin Chi to activate Shrouded Moon.",
-			"unconfirmed": "The Yin Chi spend could not be confirmed. Check your balance before trying again."
+			"unconfirmed": "The Yin Chi change could not be confirmed. Check your balance before trying again."
 		},
 		"powerSync": {
 			"title": "Update power from compendium",

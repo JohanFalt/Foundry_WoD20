@@ -1,5 +1,6 @@
 import { calculateTotals } from "../../scripts/totals.js";
 import { resolveWeaponEra } from "../../scripts/select/era.js";
+import { isShroudedMoon } from "../../scripts/shrouded-moon.js";
 
 /**
  * Extend the basic Item with some very simple modifications.
@@ -102,6 +103,11 @@ export class WoDItem extends Item {
 
 	async _preUpdate(updateData, options, user) {
 		try {
+			if (updateData.name !== undefined && updateData.name !== this.name && isShroudedMoon(this.parent, this)) {
+				updateData.flags ??= {};
+				updateData.flags.worldofdarkness ??= {};
+				updateData.flags.worldofdarkness.shroudedMoon = true;
+			}
 			if (!updateData.system) {
 				updateData.system = {};
 			}
