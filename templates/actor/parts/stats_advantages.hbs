@@ -21,7 +21,17 @@
 		{{#each advantages as |advantage id|}}
 			{{{getGetStatArea_v2 ../actor advantage}}}
 
-			{{#if (eq advantage.system.id "bloodpool")}}
+			{{#if (and ../ghostSoul (eq advantage.system.id "chi"))}}
+                <div class="centerText" data-ghost-soul="{{../ghostSoul.active}}">
+                    {{#if ../ghostSoul.active}}<span>{{localize "wod.ghostSoul.active"}}</span>{{/if}}
+                    {{#if ../isOwner}}
+                        <button type="button" data-action="setGhostSoul" data-activate="{{#if ../ghostSoul.active}}false{{else}}true{{/if}}">
+                            {{#if ../ghostSoul.active}}{{localize "wod.ghostSoul.end"}}{{else}}{{localize "wod.ghostSoul.activate"}}{{/if}}
+                        </button>
+                    {{/if}}
+                </div>
+            {{/if}}
+            {{#if (eq advantage.system.id "bloodpool")}}
 				<div class="information-area centerText">{{localize "wod.advantages.perturn"}}: {{advantage.system.perturn}}</div>
 				{{#if ../bloodUseLimit}}
 					<div class="information-area centerText">{{localize "wod.advantages.bloodpooluselimit"}}: {{../bloodUseLimit}}</div>

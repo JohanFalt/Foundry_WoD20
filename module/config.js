@@ -47,7 +47,8 @@ wod.sheetsettings = {
 
 wod.variant = {
     vampire: {
-        kindredeast: "wod.bio.vampire.kindredeast"
+        kindredeast: "wod.bio.vampire.kindredeast",
+        relentlessage: "The Relentless Age"
     },
     changeling: {
         dauntain: "wod.bio.changeling.dauntain",

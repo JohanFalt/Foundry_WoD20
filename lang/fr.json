@@ -28,6 +28,15 @@
 	"TYPES.Item.Sphere": "Sphere",
 	"TYPES.Item.Realm": "Royaume",
 	"wod": {
+		"ghostSoul": {
+			"name": "Âme fantôme",
+			"activate": "Activer l’Âme fantôme (1 Chi)",
+			"confirm": "Dépenser 1 Chi pour activer l’Âme fantôme pour cette scène ?",
+			"active": "Âme fantôme active",
+			"end": "Mettre fin à l’Âme fantôme",
+			"confirmEnd": "Mettre fin à l’Âme fantôme pour cette scène ?",
+			"noChi": "L’Âme fantôme nécessite 1 Chi. Votre réserve de Chi est vide."
+		},
 		"system": {
 			"world": "Monde mis à jour!",
 			"specialtyPreview": "Spécialités des attributs et des capacités",
@@ -1131,6 +1140,7 @@
 			"yin": "Yin",
 			"yang": "Yang",
 			"yangchi": "Yang chi",
+			"chi": "Chi",
 			"dharma": "Dharma",
 			"hun": "Hun",
 			"po": "P'o",

@@ -1,4 +1,5 @@
 import { advantageDiceBonus } from "./advantage-dice-bonus.js";
+import { ghostSoulPool, writeChiChange } from "../ui/ghost-soul.js";
 import { calculateTotals } from "../scripts/totals.js";
 import { BIO_VIEWERS, isBioFieldVisible } from "./bio-visibility.js";
 
@@ -989,9 +990,11 @@ export const OnDotCounterChange = async function (event, target) {
 		}
 
 		const itemData = foundry.utils.duplicate(item);
+		const editsChi = ghostSoulPool(this.actor) === item &&
+			(parent_dataset.name === "system.temporary" || parent_dataset.name === "system.permanent");
 
 		// Handle if temporary value of an Advantage can't be higher then permanent.
-		if ((item.type === "Advantage") && 
+		if (!editsChi && (item.type === "Advantage") &&
 				(item.system?.settings?.highertemporary === false) && 
 				(item.system?.settings?.usepermanent === true) && 
 				(item.system?.settings?.usetemporary === true)) {
@@ -1003,8 +1006,13 @@ export const OnDotCounterChange = async function (event, target) {
 			}
 		}
 		
-		setNested(itemData, path, newValue);		
+		setNested(itemData, path, newValue);
 
+		if (editsChi) {
+			const {temporary, permanent} = itemData.system;
+			await writeChiChange(item, {temporary, permanent});
+			return;
+		}
 		await item.update(itemData);
 	} 
 	else {

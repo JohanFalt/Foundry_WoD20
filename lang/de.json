@@ -28,6 +28,15 @@
 	"TYPES.Item.Sphere": "Sphere",
 	"TYPES.Item.Realm": "Realm",
 	"wod": {
+		"ghostSoul": {
+			"name": "Geisterseele",
+			"activate": "Geisterseele aktivieren (1 Chi)",
+			"confirm": "1 Chi ausgeben, um die Geisterseele für diese Szene zu aktivieren?",
+			"active": "Geisterseele aktiv",
+			"end": "Geisterseele beenden",
+			"confirmEnd": "Geisterseele für diese Szene beenden?",
+			"noChi": "Die Geisterseele benötigt 1 Chi. Dein Chi-Vorrat ist leer."
+		},
 		"system": {
 			"world": "Spiel aktualisiert!",
 			"specialtyPreview": "Spezialisierungen der Attribute und Fähigkeiten",
@@ -1131,6 +1140,7 @@
 			"yin": "Yin",
 			"yang": "Yang",
 			"yangchi": "Yang chi",
+			"chi": "Chi",
 			"dharma": "Dharma",
 			"hun": "Hun",
 			"po": "P'o",
