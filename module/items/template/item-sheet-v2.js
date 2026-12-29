@@ -4,6 +4,7 @@ import { ActionEdit } from "../../scripts/item-actions.js";
 import { ActionRemove } from "../../scripts/item-actions.js";
 import { ActionSwitch } from "../../scripts/item-actions.js";
 import DropHelper from "../../scripts/drop-helpers.js";
+import { ghostSoulPool, writeChiChange } from "../../ui/ghost-soul.js";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api
 
@@ -152,6 +153,12 @@ export default class WoDItemSheetV2 extends HandlebarsApplicationMixin(foundry.a
 				}
 			} else {
 				value = target.value
+			}
+
+			if (target.name === "system.permanent" && ghostSoulPool(this.item.parent) === this.item) {
+				const permanent = target.value.trim() ? Number(target.value) : NaN;
+				await writeChiChange(this.item, {temporary: this.item.system.temporary, permanent});
+				return;
 			}
 
 			// Make the update for the field

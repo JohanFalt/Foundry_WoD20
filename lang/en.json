@@ -36,7 +36,8 @@
 			"active": "Ghost Soul active",
 			"end": "End Ghost Soul",
 			"confirmEnd": "End Ghost Soul for this scene?",
-			"noChi": "Ghost Soul requires 1 Chi. Your Chi pool is empty."
+			"noChi": "Ghost Soul requires 1 Chi. Your Chi pool is empty.",
+			"unconfirmed": "The Chi change could not be confirmed. Check your balance and Ghost Soul before trying again."
 		},
 		"system": {
 			"world": "World updated!",
