@@ -423,6 +423,12 @@
 							<input name="system.isrollable" type="checkbox" {{isChecked data.system.isrollable}} />
 						</div>
 
+						{{#if (eq data.system.type "wod.types.charm")}}
+							<label class="infobox bioInformationArea floating-label-group">
+								<input class="sheet-infoValues smallbox editable" name="system.essenceCost" type="number" min="0" step="1" value="{{data.system.essenceCost}}" />
+								<span class="floating-label">{{localize "wod.charmEssence.cost"}}</span>
+							</label>
+						{{/if}}
 						{{#if data.system.isrollable}}
 							{{> "systems/worldofdarkness/templates/sheets/parts/power_rollable.html"}}
 						{{/if}}

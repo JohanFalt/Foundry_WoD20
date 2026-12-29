@@ -311,6 +311,10 @@ export const registerHandlebarsHelpers = function () {
 			splat_temporary = CONFIG.worldofdarkness.sheettype.wraith;
 		}
 
+		if (statname === "essence" && actor.type === CONFIG.worldofdarkness.sheettype.creature) {
+			splat_temporary = actor.type;
+		}
+
 		// wereweolf and shifter renown
 		if ((statname == "glory") || (statname == "honor") || (statname == "wisdom")) {
 			path = "renown";

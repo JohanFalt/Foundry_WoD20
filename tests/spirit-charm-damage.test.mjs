@@ -5,24 +5,33 @@ import { installFoundryEnv } from "./helpers/foundry-env.mjs";
 import { installScriptedRoll } from "./helpers/scripted-roll.mjs";
 
 installFoundryEnv();
+foundry.appv1 = {sheets: {ActorSheet: class {}}};
+Item.prototype._preUpdate = async () => {};
 const { Charm, DialogPower, Gift } = await import("../module/dialogs/dialog-power.js");
+const { default: CreatureActorSheet } = await import("../module/actor/template/creature-actor-sheet.js");
+const { WoDItem } = await import("../module/items/data/wod-item-base.js");
+const { writeEssenceBalance } = await import("../module/scripts/charm-essence.js");
 
 function spirit() {
     return {
-        _id: "spirit-1", name: "Spirit", type: "Creature", items: [],
+        _id: "spirit-1", id: "spirit-1", uuid: "Actor.spirit-1", name: "Spirit", type: "Creature", isOwner: true, items: [],
         system: {
             settings: { splat: "spirit", powers: { hasarts: false } },
             listdata: { powerAbilities: [] },
-            advantages: { rage: { roll: 6, label: "wod.advantages.rage" } },
+            advantages: { rage: { roll: 6, label: "wod.advantages.rage" }, essence: {temporary: 0} },
             health: { damage: { woundpenalty: 0, woundlevel: "" } },
             conditions: {}
         }
     };
 }
 
-async function rollPower(rollResult, { woundPenalty = 0, settings = {}, powerClass = Charm, name = "Blast" } = {}) {
+async function preparePower(rollResult, {
+    woundPenalty = 0, settings = {}, powerClass = Charm, name = "Blast", cost, essence = 0
+} = {}) {
     const actor = spirit();
     actor.system.health.damage.woundpenalty = woundPenalty;
+    actor.system.advantages.essence.temporary = essence;
+    actor._source = {system: actor.system};
     const env = installFoundryEnv({ actors: [actor], settings });
     const dice = installScriptedRoll([6, 7, 8, 2, 4, 9]);
     const system = {
@@ -30,10 +39,44 @@ async function rollPower(rollResult, { woundPenalty = 0, settings = {}, powerCla
         bonus: 0, difficulty: 6, description: "", details: ""
     };
     if (rollResult !== undefined) system.rollresult = rollResult;
-    const dialog = new DialogPower(actor, new powerClass({ _id: "test-power", type: "Power", name, system }));
+    if (cost !== undefined) system.essenceCost = cost;
+    const item = {_id: "test-power", type: "Power", name, system};
+    actor.items.push(item);
+    actor.items.get = id => actor.items.find(document => document._id === id);
+    const dialog = new DialogPower(actor, new powerClass(item));
+    dialog.close = () => {};
+
+    const batches = [], markers = new Set();
+    let receipt, seq = 0;
+    actor.getFlag = () => receipt;
+    foundry.utils.randomID = () => "EssReceipt" + String(++seq).padStart(6, "0");
+    foundry.documents = {modifyBatch: async operations => {
+        batches.push(operations);
+        const [change] = operations.at(-2).updates;
+        const create = operations.at(-1), deleted = operations[0].ids ?? [];
+        assert.equal(create.keepId, true);
+        assert.equal(create.parent, actor);
+        for (const effect of create.data) assert.match(effect._id, /^[A-Za-z0-9]{16}$/);
+        if (deleted.some(id => !markers.has(id)) || create.data.some(effect => markers.has(effect._id))) {
+            return operations.map(() => []);
+        }
+        for (const id of deleted) markers.delete(id);
+        for (const effect of create.data) markers.add(effect._id);
+        assert.equal(change._id, actor.id);
+        actor.system.advantages.essence.temporary = change["system.advantages.essence.temporary"];
+        receipt = change["flags.worldofdarkness.essenceReceipt"];
+        const asEffect = id => ({id, parent: actor, documentName: "ActiveEffect", getFlag: () => receipt});
+        const results = [[actor], create.data.map(effect => asEffect(effect._id))];
+        if (deleted.length) results.unshift(deleted.map(asEffect));
+        return results;
+    }};
     await dialog.getData();
+    return {env, dice, dialog, actor, item, batches, markers};
+}
+
+async function rollPower(rollResult, options) {
+    const { env, dice, dialog } = await preparePower(rollResult, options);
     await dialog._rollPower();
-    await new Promise(resolve => setImmediate(resolve));
     return { env, dice };
 }
 
@@ -99,5 +142,92 @@ for (const [name, powerClass, rollResult] of [
         assert.equal(card.type, "power");
         assert.equal(card.action, name);
         assert.doesNotMatch(card.title, /wod\.health\.aggravated/);
+    });
+}
+
+test("the Charm document accepts empty cost and rejects negative and fractional costs", async () => {
+    const {env, item} = await preparePower("power");
+    for (const [input, expected] of [["", 0], ["3", 3], [0, 0]]) {
+        const change = {system: {essenceCost: input}};
+        await WoDItem.prototype._preUpdate.call(item, change);
+        assert.equal(change.system.essenceCost, expected);
+    }
+    for (const essenceCost of [-1, 1.5, "invalid"]) {
+        assert.equal(await WoDItem.prototype._preUpdate.call(item, {system: {essenceCost}}), false);
+    }
+    assert.deepEqual(env.warnings, Array(3).fill("wod.charmEssence.invalid"));
+});
+
+for (const cost of [0, 1]) {
+    test(`an open Charm priced at ${cost} requires confirmation after its cost becomes 3`, async () => {
+        const {env, dice, dialog, actor, item, batches} = await preparePower("power", {cost, essence: 4});
+        item.system.essenceCost = 3;
+        await dialog._rollPower();
+        assert.equal(dialog.object.essenceCost, 3);
+        assert.deepEqual(env.warnings, ["wod.charmEssence.changed"]);
+        assert.equal(actor.system.advantages.essence.temporary, 4);
+        assert.equal(batches.length, 0);
+        assert.equal(dice.rolls.length, 0);
+        assert.equal(env.chatMessages.length, 0);
+
+        await dialog._rollPower();
+        assert.equal(batches.length, 1);
+        assert.equal(actor.system.advantages.essence.temporary, 1);
+        assert.equal(dice.rolls.length, 6);
+        assert.equal(env.chatMessages.length, 1);
+    });
+}
+
+test("insufficient Essence or a removed Charm produces no write, roll or card", async () => {
+    const {env, dice, actor, dialog, batches} = await preparePower("power", {cost: 3, essence: 2});
+    await dialog._rollPower();
+    actor.items.pop();
+    await dialog._rollPower();
+    assert.deepEqual(env.warnings, ["wod.charmEssence.insufficient", "wod.charmEssence.unavailable"]);
+    assert.equal(batches.length, 0);
+    assert.equal(dice.rolls.length, 0);
+    assert.equal(env.chatMessages.length, 0);
+});
+
+for (const seeded of [false, true]) {
+    test(`late Essence payment cannot undo a sheet edit (${seeded ? "existing receipt" : "first write"})`, async t => {
+        const {env, dice, dialog, actor, batches, markers} = await preparePower("aggravated", {cost: 1, essence: 4});
+        if (seeded) assert.equal(await writeEssenceBalance(actor, 4), true);
+        const commit = foundry.documents.modifyBatch;
+        let release;
+        const prepared = new Promise(resolve => {
+            foundry.documents.modifyBatch = operations => {
+                foundry.documents.modifyBatch = commit;
+                return new Promise(finish => {
+                    release = () => finish(commit(operations));
+                    resolve(operations);
+                });
+            };
+        });
+        const attempt = dialog._rollPower();
+        const held = await prepared;
+        const parent = {0: {dataset: {name: "advantages.essence.temporary"}}, find: () => ({length: 10})};
+        const original = globalThis.$;
+        globalThis.$ = () => parent;
+        t.after(() => { if (original === undefined) delete globalThis.$; else globalThis.$ = original; });
+        const click = () => CreatureActorSheet.prototype._onDotCounterCreatureChange.call({actor, locked: true}, {
+            preventDefault() {}, currentTarget: {dataset: {index: "0", type: CONFIG.worldofdarkness.sheettype.creature}}
+        });
+        try {
+            assert.equal(held.at(-2).updates[0]["system.advantages.essence.temporary"], 3);
+            assert.equal(dice.rolls.length, 0);
+            assert.equal(env.chatMessages.length, 0);
+            await click();
+            await click();
+        } finally {
+            release();
+        }
+        await attempt;
+        assert.equal(actor.system.advantages.essence.temporary, 0);
+        assert.deepEqual([...markers], ["EssenceFirstLock", actor.getFlag()]);
+        assert.equal(batches.length, seeded ? 4 : 3);
+        assert.deepEqual(env.warnings, ["wod.charmEssence.unconfirmed"]);
+        assert.equal(dice.rolls.length, 0);
+        assert.equal(env.chatMessages.length, 0);
     });
 }

@@ -4,6 +4,12 @@
         <div class="dialog-area dialog-compact">
             <div class="headline splatFont dialog-roll-title">{{localize "wod.dice.rollof"}} {{object.name}}</div>
 
+            {{#if (eq object.sheettype "spiritDialog")}}
+                <div class="infobox" data-essence-cost="{{object.essenceCost}}">
+                    {{localize "wod.charmEssence.cost"}}: {{object.essenceCost}}
+                </div>
+            {{/if}}
+
             <div class="infobox dialog-pool-line">
                 {{object.attributeName}} ({{object.attributeValue}})
 

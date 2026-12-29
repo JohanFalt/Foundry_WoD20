@@ -8,6 +8,7 @@ import BonusHelper from "../scripts/bonus-helpers.js";
 import { resolvePCRenownTrait } from "../scripts/renown-helpers.js";
 import { isMissingTrait, missingTraitLabel } from "../scripts/advantage-traits.js";
 import { countNightmareDice, getNightmare, getNightmarePreview } from "../scripts/nightmare-helpers.js";
+import { isSpiritCharm, parseEssenceCost, writeEssenceBalance } from "../scripts/charm-essence.js";
 
 export class BasePower {
     constructor(item) {
@@ -70,6 +71,7 @@ export class Charm extends BasePower {
         this.sheettype = "spiritDialog";
         this.itemType = item.type;
         this.rollresult = item.system.rollresult ?? "power";
+        this.essenceCost = parseEssenceCost(item.system.essenceCost);
     }
 }
 
@@ -1197,25 +1199,70 @@ export class DialogPower extends FormApplication {
         return selected;
     }
 
-    // Roll the power. In a cantrip, Nightmare dice replace dice of the pool (C20 p. 194, 274-275).
+    async _confirmCharmEssence() {
+        const item = this.actor.items.get(this.object._id);
+        if (!this.actor.isOwner || !isSpiritCharm(item) || item.system.isrollable === false) {
+            ui.notifications.warn(game.i18n.localize("wod.charmEssence.unavailable"));
+            return false;
+        }
+
+        const cost = parseEssenceCost(item.system.essenceCost);
+        if (cost === null) {
+            ui.notifications.warn(game.i18n.localize("wod.charmEssence.invalid"));
+            return false;
+        }
+        if (cost !== this.object.essenceCost) {
+            this.object.essenceCost = cost;
+            ui.notifications.warn(game.i18n.localize("wod.charmEssence.changed"));
+            this.render();
+            return false;
+        }
+
+        this.object.rollresult = item.system.rollresult ?? "power";
+        if (cost === 0) return true;
+        const balance = Number(this.actor.system.advantages?.essence?.temporary);
+        if (this.actor.type !== "Creature" || !Number.isSafeInteger(balance) || balance < cost) {
+            ui.notifications.warn(game.i18n.localize("wod.charmEssence.insufficient"));
+            return false;
+        }
+        return writeEssenceBalance(this.actor, balance - cost);
+    }
+
     async _rollPower(event) {
+        const isCharm = this.object instanceof Charm;
+        if (isCharm) event?.preventDefault();
         if (this.object.close) {
             this.close();
             return;
         }
 
         this.object.canRoll = this.object.difficulty > -1 ? true : false;
+        if (!this.object.canRoll) {
+            ui.notifications.warn(game.i18n.localize("wod.dialog.missingdifficulty"));
+            return;
+        }
+
+        if (!isCharm) return this._rollConfirmedPower();
+        if (this._charmPending) return;
+        this._charmPending = true;
+        try {
+            if (!await this._confirmCharmEssence()) return;
+            this.object.close = true;
+            await this._rollConfirmedPower();
+            this.close();
+        } finally {
+            this._charmPending = false;
+        }
+    }
+
+    // In a cantrip, Nightmare dice replace dice of the pool (C20 p. 194, 274-275).
+    async _rollConfirmedPower() {
         let woundPenaltyVal = 0;
         let numSpecialDices = 0;
         let template = [];
         let extraInfo = [];
 
         let selectedRealms = [];
-
-        if (!this.object.canRoll) {
-            ui.notifications.warn(game.i18n.localize("wod.dialog.missingdifficulty"));
-            return;
-        }
 
         if ((this.object.dice1 == "custom") || (this.object.dice2 == "custom")) {
             let item = await this.actor.getEmbeddedDocument("Item", this.object._id);
@@ -1318,7 +1365,7 @@ export class DialogPower extends FormApplication {
         powerRoll.systemText = this.object.system;
         powerRoll.usewillpower = this.object.useWillpower;
         
-        DiceRoller(powerRoll);
+        return DiceRoller(powerRoll);
     }
 
     /* clicked to close form */

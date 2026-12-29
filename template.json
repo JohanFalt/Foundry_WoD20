@@ -1568,6 +1568,7 @@
 				"difficulty": 0,
 				"isrollable": false,				
 				"rollresult": "power",
+				"essenceCost": 0,
 				"spendwillpower": false,
 				"spendrage": false,
 				"spendgnosis": false,
