@@ -53,7 +53,10 @@ async function preparePower(rollResult, {
     foundry.utils.randomID = () => "EssReceipt" + String(++seq).padStart(6, "0");
     foundry.documents = {modifyBatch: async operations => {
         batches.push(operations);
-        const [change] = operations.find(op => op.action === "update").updates;
+        const update = operations.find(op => op.action === "update");
+        const [change] = update.updates;
+        const onToken = update.documentName === "Token";
+        const prefix = onToken ? "delta." : "";
         const create = operations.find(op => op.action === "create"), deleted = operations[0].ids ?? [];
         assert.equal(create.keepId, true);
         assert.equal(create.parent, actor);
@@ -63,11 +66,11 @@ async function preparePower(rollResult, {
         }
         for (const id of deleted) markers.delete(id);
         for (const effect of create.data) markers.add(effect._id);
-        assert.equal(change._id, actor.id);
-        actor.system.advantages.essence.temporary = change["system.advantages.essence.temporary"];
-        receipt = change["flags.worldofdarkness.essenceReceipt"];
+        assert.equal(change._id, onToken ? actor.parent.id : actor.id);
+        actor.system.advantages.essence.temporary = change[prefix + "system.advantages.essence.temporary"];
+        receipt = change[prefix + "flags.worldofdarkness.essenceReceipt"];
         const asEffect = id => ({id, parent: actor, documentName: "ActiveEffect", getFlag: () => receipt});
-        return operations.map(op => op.action === "update" ? [actor] :
+        return operations.map(op => op === update ? [onToken ? actor.parent : actor] :
             (op.ids ?? op.data.map(effect => effect._id)).map(asEffect));
     }};
     await dialog.getData();
@@ -91,28 +94,47 @@ test("Blast uses its Rage pool for exactly one aggravated damage card", async ()
     assert.match(card.title, /wod\.health\.aggravated/);
 });
 
-test("a synthetic Creature restores its saved ActorDelta overrides after the effect writes", async () => {
-    const {actor, dialog, batches, env} = await preparePower("aggravated", {cost: 3, essence: 4});
+test("a synthetic Creature sends only the cost and receipt, preserving later independent edits", async () => {
+    const {actor, dialog, batches, env, markers} = await preparePower("aggravated", {cost: 3, essence: 4});
     actor.isToken = true;
-    actor.parent = {documentName: "Token", delta: {toObject: () => ({
-        system: {attributes: {dexterity: {bonus: 2}}}, items: [{_id: "Blast"}], effects: [{_id: "old"}]
-    })}};
-    foundry.utils.flattenObject = function flattenObject(data) {
-        return Object.fromEntries(Object.entries(data).flatMap(([key, value]) =>
-            value?.constructor === Object ? Object.entries(flattenObject(value)).map(([path, entry]) =>
-                [`${key}.${path}`, entry]) : [[key, value]]));
+    actor.effects = markers;
+    actor.parent = {id: "spirit-token", actor, parent: {documentName: "Scene"}};
+    actor.system.attributes = {dexterity: {bonus: 2, total: 5}};
+    actor.system.initiative = {bonus: 1};
+    const apply = foundry.documents.modifyBatch;
+    const prepared = Promise.withResolvers(), send = Promise.withResolvers();
+    foundry.documents.modifyBatch = async operations => {
+        prepared.resolve();
+        await send.promise;
+        return apply(operations);
     };
-    await dialog._rollPower();
+    const activation = dialog._rollPower();
+    await prepared.promise;
+    actor.system.attributes.dexterity = {bonus: 3, total: 6};
+    actor.system.initiative.bonus = 2;
+    send.resolve();
+    await activation;
 
     assert.deepEqual(batches[0].map(op => [op.action, op.render]), [["create", false], ["update", true]]);
     const [, update] = batches[0];
-    assert.equal(update.parent, actor.parent);
-    assert.equal(update.diff, false);
-    assert.equal(update.updates[0]["system.attributes.dexterity.bonus"], 2);
-    assert.equal(update.updates[0].items, undefined);
-    assert.equal(update.updates[0].effects, undefined);
+    assert.equal(update.parent, actor.parent.parent);
+    assert.equal(update.documentName, "Token");
+    const [patch] = update.updates;
+    assert.deepEqual(Object.keys(patch), ["_id", "delta.system.advantages.essence.temporary",
+        "delta.flags.worldofdarkness.essenceReceipt", "delta.effects"]);
+    assert.deepEqual(patch["delta.effects"], batches[0][0].data);
+    assert.deepEqual(actor.system.attributes.dexterity, {bonus: 3, total: 6});
+    assert.equal(actor.system.initiative.bonus, 2);
     assert.equal(actor.system.advantages.essence.temporary, 1);
     assert.equal(env.chatMessages.length, 1);
+
+    const previous = actor.getFlag();
+    assert.equal(await writePowerBalance(actor, "essence", 0), true);
+    const [discard, create, second] = batches[1];
+    assert.deepEqual(discard.ids, [previous]);
+    assert.deepEqual(second.updates[0]["delta.effects"], [{_id: previous, _tombstone: true}, ...create.data]);
+    assert.equal(actor.system.advantages.essence.temporary, 0);
+    assert.ok(!markers.has(previous) && markers.has(actor.getFlag()));
 });
 
 test("all Charm damage choices use damage cards", async () => {

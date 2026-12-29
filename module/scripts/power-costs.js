@@ -100,7 +100,7 @@ export async function writePowerBalance(document, resource, remaining, changes =
             _id, name: marker, disabled: true, transfer: false, flags: {[SCOPE]: {[flag]: receipt}}
         }));
         const path = onActor ? `system.advantages.${resource}.temporary` : "system.temporary";
-        let patch = {...changes, _id: document.id, [path]: remaining, [`flags.${SCOPE}.${flag}`]: receipt};
+        const patch = {...changes, [path]: remaining, [`flags.${SCOPE}.${flag}`]: receipt};
         if (!onActor && document.system.settings?.useroll) {
             patch["system.roll"] = advantageRollValue({
                 settings: document.system.settings,
@@ -109,20 +109,26 @@ export async function writePowerBalance(document, resource, remaining, changes =
             }, CONFIG.worldofdarkness.rollSettings);
         }
         const updateLast = actor.isToken === true;
-        const preserveDelta = updateLast && onActor && resource === "essence";
-        if (preserveDelta) {
-            // Embedded effect writes can clear existing overrides on the parent delta.
-            const {items, effects, ...overrides} = document.parent.delta.toObject();
-            patch = {...foundry.utils.flattenObject(overrides), ...patch};
-        }
-        const update = {
+        const token = updateLast && onActor ? document.parent : null;
+        const update = token ? {
+            action: "update", documentName: "Token", parent: token.parent, render: true,
+            updates: [{
+                _id: token.id,
+                ...Object.fromEntries(Object.entries(patch).map(([key, value]) => [`delta.${key}`, value])),
+                // Merge the new receipt and the previous receipt's tombstone into the token delta.
+                "delta.effects": [
+                    ...(previous ? [{_id: previous, _tombstone: true}] : []),
+                    ...markers
+                ]
+            }]
+        } : {
             action: "update", documentName: onActor ? "Actor" : "Item", parent: document.parent,
-            render: updateLast, diff: !preserveDelta, updates: [patch]
+            render: updateLast, updates: [{_id: document.id, ...patch}]
         };
         const create = {
             action: "create", documentName: "ActiveEffect", parent: document, keepId: true, render: !updateLast, data: markers
         };
-        // Creating effects also writes the token's parent data. Persist its balance after those writes.
+        // Guard writes run first so a conflict prevents the token balance update.
         const operations = updateLast ? [create, update] : [update, create];
         if (previous) operations.unshift({
             action: "delete", documentName: "ActiveEffect", parent: document, render: false, ids: [previous]
@@ -131,12 +137,14 @@ export async function writePowerBalance(document, resource, remaining, changes =
         const results = await foundry.documents.modifyBatch(operations);
         if (Array.isArray(results) && results.length === operations.length && results.every(Array.isArray)) {
             const balanceResults = results[operations.indexOf(update)];
-            const [updated] = balanceResults;
+            const [saved] = balanceResults;
+            const updated = token ? saved?.actor : saved;
             const created = results[operations.indexOf(create)];
             const isMarker = (doc, id) => doc?.documentName === "ActiveEffect" && doc.parent === document && doc.id === id;
             if (balanceResults.length === 1 && updated?.uuid === document.uuid &&
                 balance(updated._source, resource, onActor) === remaining &&
                 updated.getFlag(SCOPE, flag) === receipt && document.getFlag(SCOPE, flag) === receipt &&
+                (!token || (updated.effects.has(receipt) && updated.effects.has(lock) && !updated.effects.has(previous))) &&
                 created.length === markers.length && markers.every(entry => created.some(doc =>
                     isMarker(doc, entry._id) && doc.getFlag(SCOPE, flag) === receipt)) &&
                 (!previous || (results[0].length === 1 && isMarker(results[0][0], previous)))) return true;
