@@ -146,6 +146,9 @@
                                         data-object="{{section.sortAction}}"
                                         data-rollitem="true"
                                         data-itemid="{{item._id}}">{{item.name}}</div>
+                                    {{#if (and @root.isOwner (isShroudedMoon @root.actor item))}}
+                                        <button type="button" class="button fullSplatColor" data-action="activateShroudedMoon" data-itemid="{{item._id}}">{{localize "wod.shroudedMoon.activate"}}</button>
+                                    {{/if}}
                                     {{#if (eq ../../locked false)}}
                                         <div class="pullLeft power-iconbox">
                                             <a class="pointer item-delete" 

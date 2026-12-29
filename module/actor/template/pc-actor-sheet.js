@@ -37,6 +37,7 @@ import { calculateHealth, actorHasCorpus } from "../../scripts/health.js";
 import { calculateTotals } from "../../scripts/totals.js";
 import { augmentationAccess, openAttributeAugmentationFromSheet } from "../../ui/attribute-augmentation-popup.js";
 import { BIO_FIXED_FIELDS, splatFieldId, isBioFieldVisible } from "../../scripts/bio-visibility.js";
+import { useShroudedMoon } from "../../scripts/shrouded-moon.js";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api
 
@@ -124,6 +125,9 @@ export default class PCActorSheet extends HandlebarsApplicationMixin(foundry.app
 			sendChat: SendChat,
 
 			rollDice: RollDice,
+			activateShroudedMoon(_event, button) {
+				return useShroudedMoon(this.actor, button.dataset.itemid);
+			},
 
 			// vampire
 			generationChange: OnGenerationChange,			// Generation reduce/clear

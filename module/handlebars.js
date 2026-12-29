@@ -7,6 +7,7 @@ import ItemHelper from "./scripts/item-helpers.js";
 import { getCorpusDamageStates, getCorpusPermanent } from "./scripts/health.js";
 import { getBioViewer, isBioFieldVisible } from "./scripts/bio-visibility.js";
 import { getPowerSourceUuid } from "./scripts/power-sync-helpers.js";
+import { isShroudedMoon } from "./scripts/shrouded-moon.js";
 
 function displayBonusValue(bonus) {
 	if (bonus?.followrating) return game.i18n.localize("wod.labels.bonus.followrating");
@@ -49,6 +50,7 @@ function getPCAdvantageLabel(actor, id) {
 
 export const registerHandlebarsHelpers = function () {
 	Handlebars.registerHelper("displayBonusValue", displayBonusValue);
+	Handlebars.registerHelper("isShroudedMoon", isShroudedMoon);
 		
 	Handlebars.registerHelper("add", function (num1, num2) {
 		// An empty value counts as 0, so a row of dots is never lost on NaN.

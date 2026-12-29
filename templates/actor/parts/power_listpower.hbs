@@ -12,7 +12,7 @@
                 data-rollitem="true"
                 data-itemid="{{item._id}}">{{item.name}}</div>
 
-        {{else if item.system.isrollable}}
+        {{else if (and item.system.isrollable (not (isShroudedMoon @root.actor item)))}}
 
             <div class="width-namebox vrollable" 
                 data-type="{{config.sheettype.mortal}}"
@@ -53,6 +53,9 @@
                     
     </div>
     <div class="iconBox">
+        {{#if (and @root.isOwner (isShroudedMoon @root.actor item))}}
+            <button type="button" class="button fullSplatColor" data-action="activateShroudedMoon" data-itemid="{{item._id}}">{{localize "wod.shroudedMoon.activate"}}</button>
+        {{/if}}
 
         {{#if (and (eq locked false) showclear)}} 
             <a class="pointer clearPower" title="{{localize 'wod.labels.power.clearpower'}}" data-powertype="power" data-action="powerClear" data-itemid="{{item._id}}"><i class="icon fa-solid fa-lock"></i></a>

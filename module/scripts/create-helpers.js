@@ -2417,6 +2417,22 @@ export default class CreateHelper {
 			}
 		};
 		
+		if (actor.type === "PC" && actor.isOwner && actor.system.settings.variant === "kindredeast") {
+			const name = game.i18n.localize("wod.shroudedMoon.name");
+			allButtons.shroudedMoon = {
+				game: "vampire",
+				button: {
+					label: name,
+					callback: () => this.CreateItem(actor, {
+						name,
+						type: "Power",
+						flags: {worldofdarkness: {shroudedMoon: true}},
+						system: {game: "vampire", type: "wod.types.disciplinepower", reference: "Kindred of the East, p. 106"}
+					})
+				}
+			};
+		}
+
 		// Lägg till rote om actor har spheres
 		if (actor.system.settings.hasspheres) {
 			allButtons.rote = {
