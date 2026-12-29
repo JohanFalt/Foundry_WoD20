@@ -1,4 +1,6 @@
 import { ADVANTAGE_DICE_BUFF, advantageTargetLabel } from "./scripts/advantage-dice-bonus.js";
+import { sphereRatingHint, sphereTargetLabel } from "./scripts/sphere-rating.js";
+import { ADVANTAGE_MAX_BUFF, capacityBonus, capacityTargetLabel, temporaryCap } from "./scripts/advantage-capacity.js";
 import { virtueLabel } from "./scripts/select/virtue-labels.js";
 import { isMissingTrait, missingTraitLabel } from "./scripts/advantage-traits.js";
 import BonusHelper from "./scripts/bonus-helpers.js";
@@ -469,7 +471,13 @@ export const registerHandlebarsHelpers = function () {
 		if (istemporary) {
 			const isCorpus = (statid === "corpus");
 			const corpusPermanent = isCorpus ? getCorpusPermanent(actor) : 0;
-			const boxCount = isCorpus ? corpusPermanent : stat.system.max;
+			// A capacity bonus adds boxes on a row of their own, or blocks the last ones.
+			const bonus = temporaryCap(actor, stat.system) === undefined ? 0 : capacityBonus(actor, statid);
+			const cap = bonus === 0 ? undefined : temporaryCap(actor, stat.system);
+			// With a bonus, a pool with a permanent rating shows that many boxes before the extra row.
+			const baseCount = (cap !== undefined) && ispermanent ? Number(stat.system.permanent) : stat.system.max;
+			const boxCount = isCorpus ? corpusPermanent : Math.max(baseCount, cap ?? 0);
+			const temporary = Math.min(stat.system.temporary, cap ?? stat.system.temporary);
 			const corpusStates = isCorpus ? getCorpusDamageStates(actor) : null;
 
 			let header = `<div class="sheet-boxcontainer"><div class="resource-counter tempSquareRow${isCorpus ? " health" : ""}" data-itemid="${stat._id}" data-key="${statid}" data-value="${stat.system.temporary}" data-name="system.temporary">`;
@@ -483,14 +491,31 @@ export const registerHandlebarsHelpers = function () {
 					mark = corpusStates[value] || "";
 					action = "editHealth";
 				}
-				else if (stat.system.temporary > value) {
+				else if (temporary > value) {
 					mark = "x";
 				}
 
-				temporary_html += `<span class="resource-value-step${isCorpus ? " healthBox" : ""}" data-action="${action}" data-type="${splat_temporary}" data-index="${value}" data-state="${mark}"></span>`;
+				if ((cap !== undefined) && (value === baseCount)) {
+					temporary_html += `<div class="capacity-extra-row">`;
+				}
+
+				if ((cap !== undefined) && (value >= cap)) {
+					temporary_html += `<span class="resource-value-step capacity-blocked" data-index="${value}" data-state=""></span>`;
+					continue;
+				}
+
+				temporary_html += `<span class="resource-value-step${isCorpus ? " healthBox" : ""}${(cap !== undefined) && (value >= baseCount) ? " capacity-extra" : ""}" data-action="${action}" data-type="${splat_temporary}" data-index="${value}" data-state="${mark}"></span>`;
 			}			
 
+			if ((cap !== undefined) && (boxCount > baseCount)) {
+				temporary_html += `</div>`;
+			}
+
 			temporary_html = header + temporary_html + footer;
+
+			if (cap !== undefined) {
+				temporary_html += `<div class="information-area centerText">${temporary}/${cap} (${baseCount} ${bonus > 0 ? "+" : "−"}${Math.abs(bonus)})</div>`;
+			}
 		}
 		
 		html += permanent_html + temporary_html;
@@ -651,9 +676,11 @@ export const registerHandlebarsHelpers = function () {
 								</div>`;
 				for (const bonus of meaningfulBonuses) {
 					const target = bonus.type === "sphere_buff"
-                        ? game.i18n.localize(CONFIG.worldofdarkness.allSpheres[bonus.settingtype] ?? "")
+                        ? Handlebars.escapeExpression(sphereTargetLabel(actor, bonus.settingtype))
                         : bonus.type === ADVANTAGE_DICE_BUFF
 						? Handlebars.escapeExpression(advantageTargetLabel(actor, bonus.settingtype))
+						: bonus.type === ADVANTAGE_MAX_BUFF
+						? Handlebars.escapeExpression(capacityTargetLabel(actor, bonus.settingtype))
 						: game.i18n.localize(getAbility(actor, game.i18n.localize(getAttributes(bonus.settingtype))));
 					detailshtml += `<div class="item-row-area description-itemlist">
 										<div class="width-namebox tooltipText">${game.i18n.localize(CONFIG.worldofdarkness.bonus[bonus.type])}</div>
@@ -1190,6 +1217,9 @@ export const registerHandlebarsHelpers = function () {
 	 * @return {String}
 	 */
 	Handlebars.registerHelper("advantageTargetLabel", advantageTargetLabel);
+	Handlebars.registerHelper("capacityTargetLabel", capacityTargetLabel);
+	Handlebars.registerHelper("sphereTargetLabel", sphereTargetLabel);
+	Handlebars.registerHelper("sphereRatingHint", sphereRatingHint);
 	Handlebars.registerHelper("bonusSettingLabel", function (settingtype) {
 		return CONFIG.worldofdarkness.attributeCategoryBonus?.[settingtype]?.label ?? settingtype;
 	});
@@ -1208,7 +1238,8 @@ export const registerHandlebarsHelpers = function () {
 		if (type === "soak_buff") return localize(`wod.health.${setting || "all"}`);
 		if (!setting) return "";
 		if (type === ADVANTAGE_DICE_BUFF) return advantageTargetLabel(actor, setting);
-		if (type === "sphere_buff") return localize(config.allSpheres?.[setting] ?? setting);
+		if (type === ADVANTAGE_MAX_BUFF) return capacityTargetLabel(actor, setting);
+		if (type === "sphere_buff") return sphereTargetLabel(actor, setting);
 		if (type === "health_buff") return localize(`wod.health.${setting}`);
 		if (type === "movement_buff") return localize(`wod.combat.movement.${setting}`);
 		if (type.startsWith("ability_")) {

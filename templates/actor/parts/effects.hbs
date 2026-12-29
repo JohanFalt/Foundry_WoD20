@@ -15,7 +15,7 @@
             <div class="item-row item-row-area">
                 <div class="width-namebox">{{#if (ne bonus.origin "")}}{{bonus.origin}}{{else}}{{bonus.name}}{{/if}}{{#if (eq bonus.activation "always")}} <em>({{localize "wod.labels.bonus.alwaysactive"}})</em>{{/if}}{{#if (eq bonus.activation "inactive")}} <em>({{localize "wod.labels.bonus.inactiveonly"}})</em>{{/if}}</div>
                 <div class="width-abilitybox">{{getBonusName bonus.system.type}}</div>
-                <div class="width-mediumbox">{{#if (eq bonus.system.type "advantage_dice_buff")}}{{advantageTargetLabel ../actor bonus.system.settingtype}}{{else if (eq bonus.system.type "sphere_buff")}}{{bonusSectionLabel ../actor bonus.system}}{{else}}{{localize (getAbility (localize (getAttributes bonus.system.settingtype)) ../actor)}}{{/if}}</div>
+                <div class="width-mediumbox">{{#if (eq bonus.system.type "advantage_dice_buff")}}{{advantageTargetLabel ../actor bonus.system.settingtype}}{{else if (eq bonus.system.type "advantage_max_buff")}}{{capacityTargetLabel ../actor bonus.system.settingtype}}{{else if (eq bonus.system.type "sphere_buff")}}{{sphereTargetLabel ../actor bonus.system.settingtype}}{{else}}{{localize (getAbility (localize (getAttributes bonus.system.settingtype)) ../actor)}}{{/if}}</div>
                 <div class="width-valuebox">{{displayBonusValue bonus.system}}</div>
                 <div class="width-valuebox">  
                     {{#if bonus.activation}}
@@ -40,4 +40,4 @@
         {{/each}}
     </div>
 
-</section>
+</section>

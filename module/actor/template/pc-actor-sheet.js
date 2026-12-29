@@ -1,4 +1,4 @@
-import { visibleSpheres } from "../../scripts/sphere-rating.js";
+import { visibleSpheres, hasSpheres } from "../../scripts/sphere-rating.js";
 import { dataability } from "../../../assets/data/sheet/ability.js";
 import ActionHelper from "../../scripts/action-helpers.js";
 import BonusHelper from "../../scripts/bonus-helpers.js";
@@ -1578,7 +1578,8 @@ export const prepareEffectContext = async function (context, actor) {
 	bonuslist = BonusHelper.GetAllAttributeBonus(actor, bonuslist, "attribute_buff");
 	bonuslist = BonusHelper.GetAllAttributeBonus(actor, bonuslist, "attribute_dice_buff");
 	bonuslist = BonusHelper.GetAllAttributeBonus(actor, bonuslist, "advantage_dice_buff");
-	if (actor.system.settings.splat === "mage") {
+	bonuslist = BonusHelper.GetAllAttributeBonus(actor, bonuslist, "advantage_max_buff");
+	if (hasSpheres(actor)) {
 		bonuslist = BonusHelper.GetAllAttributeBonus(actor, bonuslist, "sphere_buff");
 	}
 	bonuslist = BonusHelper.GetAllAttributeBonus(actor, bonuslist, "attribute_auto_buff");

@@ -34,8 +34,10 @@ Keep the quotes around the glob. Without them the shell may not expand the patte
 | `totals.test.mjs` | `calculateTotals`: attribute totals and buffs, fixed values, health buffs, soak, armor, initiative, the spirit variant, and repeated calculation. |
 | `combat-helpers.test.mjs` | Health levels, damage capacity, applying damage with overflow, ignored pain and movement. |
 | `health.test.mjs` | `calculateHealth` for a mortal and for a Wraith with Corpus, plus the Corpus helpers. |
+| `advantage-capacity.test.mjs` | Capacity bonuses on Advantages (#1447): the limit for temporary points, lowering stored points above it, the Blood Pool generation step, the target list and the extra and blocked boxes on the PC sheet. |
 | `bonus-helpers.test.mjs` | The `Check` and `Get` functions for attribute, fixed value, soak, initiative, health and movement bonuses. |
 | `bonus-list-rows.test.mjs` | The labels in an item's bonus list: the target in the Section column and a non-default activation. |
+| `sphere-rating.test.mjs` | Sphere rating bonuses (#1556): the effective rating, the Arete and Willpower limit on Spheres and the Arete roll, the target list and casting rotes above the limit. |
 | `dice-roll.test.mjs` | `DiceRoller` with scripted dice: difficulty, tens and ones, botches, willpower, wound penalty, specialities, exploding dice, soak and damage rolls, and which dice are marked as Nightmare dice. |
 | `changeling-unleashing.test.mjs` | The cantrip dialog on PC and legacy: Unleashing, shifting three dice to Nightmare dice, the Nightmare preview, and a difficulty chosen by hand. |
 | `glamour-nightmare.test.mjs` | Nightmare dice when Glamour is rolled outside a cantrip: from the sheet, Powers, Other Traits and items, and the preview in the sheet roll dialog, on PC and legacy. |

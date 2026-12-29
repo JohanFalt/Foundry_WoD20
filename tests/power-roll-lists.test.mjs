@@ -266,17 +266,17 @@ test("the register holds the traits of each game once, without Rank", async () =
     const ids = Object.fromEntries(Object.entries(game.worldofdarkness.advantageTraits).map(([key, groups]) =>
         [key, Object.fromEntries(Object.entries(groups).map(([group, traits]) => [group, traits.map(trait => trait.id)]))]));
     assert.deepEqual(ids, {
-        vampire: { renown: [], virtue: ["conscience", "selfcontrol", "courage"], huntervirtue: [] },
-        demon: { renown: [], virtue: ["conscience", "conviction", "courage"], huntervirtue: [] },
-        werewolf: { renown: ["glory", "honor", "wisdom", "ferocity", "cunning"], virtue: [], huntervirtue: [] },
-        hunter: { renown: [], virtue: [], huntervirtue: ["mercy", "vision", "zeal"] }
+        vampire: { renown: [], virtue: ["conscience", "selfcontrol", "courage"], huntervirtue: [], pools: [] },
+        demon: { renown: [], virtue: ["conscience", "conviction", "courage"], huntervirtue: [], pools: [] },
+        werewolf: { renown: ["glory", "honor", "wisdom", "ferocity", "cunning"], virtue: [], huntervirtue: [], pools: [] },
+        hunter: { renown: [], virtue: [], huntervirtue: ["mercy", "vision", "zeal"], pools: [] }
     });
     assert.equal((await getInstalledPowers([], false)).renown, undefined);
 
     const odd = splat("werewolf", "renown", "", ["newtrack", ""]);
     odd.system.advantages.push({ ...renown("trait"), type: "Trait" }, advantage("rage", { group: "temper" }));
     const register = await registerFrom([odd, { ...odd, type: "Item" }, splat("", "renown", "", ["nogame"])]);
-    assert.deepEqual(register, { werewolf: { renown: [{ id: "newtrack", label: "newtrack" }], virtue: [], huntervirtue: [] } });
+    assert.deepEqual(register, { werewolf: { renown: [{ id: "newtrack", label: "newtrack" }], virtue: [], huntervirtue: [], pools: [] } });
 });
 
 test("unowned Gifts and Rites offer all Renown of their game but not Rank, in the world and in a compendium", () => {

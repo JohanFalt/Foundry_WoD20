@@ -1,4 +1,5 @@
 import { advantageDiceBonus } from "./advantage-dice-bonus.js";
+import { temporaryCap } from "./advantage-capacity.js";
 import { calculateTotals } from "../scripts/totals.js";
 import { BIO_VIEWERS, isBioFieldVisible } from "./bio-visibility.js";
 
@@ -995,14 +996,29 @@ export const OnDotCounterChange = async function (event, target) {
 				(item.system?.settings?.highertemporary === false) && 
 				(item.system?.settings?.usepermanent === true) && 
 				(item.system?.settings?.usetemporary === true)) {
-			if ((parent_dataset.name === "system.permanent") && (newValue < item.system.temporary)) {
-				itemData.system.temporary = parseInt(newValue);
+			// A capacity bonus moves the limit away from the permanent rating.
+			if (parent_dataset.name === "system.permanent") {
+				const limit = temporaryCap(this.actor, {
+					id: item.system.id,
+					settings: item.system.settings,
+					permanent: newValue,
+					max: item.system.max
+				}) ?? newValue;
+
+				if (limit < item.system.temporary) {
+					itemData.system.temporary = parseInt(limit);
+				}
 			}
-			if ((parent_dataset.name === "system.temporary") && (newValue > item.system.permanent)) {
+			if ((parent_dataset.name === "system.temporary") && (temporaryCap(this.actor, item.system) === undefined) && (newValue > item.system.permanent)) {
 				newValue = parseInt(item.system.permanent);
 			}
 		}
 		
+		// A capacity bonus can block the last boxes of a pool.
+		if ((item.type === "Advantage") && (parent_dataset.name === "system.temporary")) {
+			newValue = Math.min(newValue, temporaryCap(this.actor, item.system) ?? newValue);
+		}
+
 		setNested(itemData, path, newValue);		
 
 		await item.update(itemData);

@@ -1,3 +1,4 @@
+import { effectiveTemporary } from "../scripts/advantage-capacity.js";
 import { advantageDiceBonus } from "../scripts/advantage-dice-bonus.js";
 import { DiceRoller } from "../scripts/roll-dice.js";
 import { DiceRollContainer } from "../scripts/roll-dice.js";
@@ -578,7 +579,7 @@ export class DialogPower extends FormApplication {
             item,
             name: game.i18n.localize(trait?.label || `wod.advantages.${id}`),
             roll: parseInt(trait?.roll) || 0,
-            temporary: parseInt(trait?.temporary) || 0
+            temporary: effectiveTemporary(this.actor, trait)
         };
     }
 

@@ -2929,6 +2929,8 @@ export  const updates = async () => {
     }
 
     if (_compareVersion(installedVersion, '7.7.3')) {
+        newfunctions += '<li>[PC Actor] A bonus can raise or lower how many temporary points an Advantage such as Blood Pool or Willpower can hold while it is active; Quintessence, Paradox and Corpus are not affected. <a href="https://github.com/JohanFalt/Foundry_WoD20/issues/1447">[#1447]</a>, <a href="https://github.com/JohanFalt/Foundry_WoD20/pull/1554">[#1554]</a></li>';
+        newfunctions += '<li>[PC Actor MtA] Items and bonuses can raise a Sphere while active, and Spheres and the Arete roll are now limited by Arete and permanent Willpower even without a bonus, so existing mages may see lower values. <a href="https://github.com/JohanFalt/Foundry_WoD20/pull/1556">[#1556]</a></li>';
     }
 
     game.settings.set('worldofdarkness', 'worldVersion', migrationVersion);

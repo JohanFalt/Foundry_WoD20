@@ -43,6 +43,7 @@
  * Notes:
  * - This file is long. Use the `//#region ...` markers below to quickly fold and navigate sections.
  */
+import { hasSpheres } from "./sphere-rating.js";
 import { selectPlaceholder, makeLocalizedOptionMap } from "./select/utils.js";
 import { getEraList, getWeaponEraList, getWeaponConcealList } from "./select/era.js";
 import {
@@ -1216,10 +1217,11 @@ export default class SelectHelper {
         }             
 
         if (listData.BonusLista && (!data.actor || data.actor.type === "PC")) {
-            if (!data.actor || data.actor.system?.settings?.splat === "mage") {
+            if (!data.actor || hasSpheres(data.actor)) {
                 listData.BonusLista.push({value: "sphere_buff", label: game.i18n.localize("wod.labels.bonus.spherebonus"), group: game.i18n.localize("wod.spheres.spheres")});
             }
             listData.BonusLista.push({value: "advantage_dice_buff", label: game.i18n.localize("wod.labels.bonus.advantagedicebonus"), group: game.i18n.localize("wod.advantages.advantages")});
+            listData.BonusLista.push({value: "advantage_max_buff", label: game.i18n.localize("wod.labels.bonus.advantagemaxbonus"), group: game.i18n.localize("wod.advantages.advantages")});
         }
 
         // ******** VALUES 1-5, 1-9, and so on

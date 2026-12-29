@@ -1,4 +1,6 @@
 import { ADVANTAGE_DICE_BUFF, advantageTargetOptions } from "../scripts/advantage-dice-bonus.js";
+import { sphereTargetOptions } from "../scripts/sphere-rating.js";
+import { ADVANTAGE_MAX_BUFF, capacityTargetOptions } from "../scripts/advantage-capacity.js";
 import SelectHelper from "../scripts/select-helpers.js"
 import { needsSingleAttribute } from "../scripts/attribute-category.js";
 import { normalizeMovementInput, parseMovementInput } from "../scripts/movement-input.js";
@@ -62,6 +64,14 @@ export class DialogBonus extends FormApplication {
         data.listData = SelectHelper.SetupItem(this.object.item);
         if (this.object.bonus.type === ADVANTAGE_DICE_BUFF) {
             data.advantageTargets = await advantageTargetOptions(this.actor ?? this.object.item.actor, this.object.bonus.settingtype);
+        }
+
+        if (this.object.bonus.type === ADVANTAGE_MAX_BUFF) {
+            data.capacityTargets = capacityTargetOptions(this.actor ?? this.object.item.actor, this.object.bonus.settingtype);
+        }
+
+        if (this.object.bonus.type === "sphere_buff") {
+            data.sphereTargets = sphereTargetOptions(this.actor ?? this.object.item.actor, this.object.bonus.settingtype);
         }
 
         // A weapon's own entries offer only attack bonuses (see BonusHelper.EditBonus).
@@ -185,7 +195,8 @@ export class DialogBonus extends FormApplication {
         const wasWeaponLocal = !!this.object.weaponLocal
             && this.object.bonus.settingtype === this.object.weaponLocal.setting;
 
-        if (source === "type" && [value, this.object.bonus.type].some(type => type === ADVANTAGE_DICE_BUFF || type === "sphere_buff")) {
+        const ownTargets = [ADVANTAGE_DICE_BUFF, ADVANTAGE_MAX_BUFF, "sphere_buff"];
+        if (source === "type" && (ownTargets.includes(value) || ownTargets.includes(this.object.bonus.type))) {
             this.object.bonus.settingtype = "";
         }
         this.object.bonus[source] = value;
@@ -292,15 +303,26 @@ export class DialogBonus extends FormApplication {
             return;
         }
 
-        if (this.object.bonus.type === "sphere_buff" && !Object.hasOwn(CONFIG.worldofdarkness.allSpheres, this.object.bonus.settingtype)) {
-            ui.notifications.warn(game.i18n.localize("wod.labels.bonus.choosesphere"));
-            return;
+        if (this.object.bonus.type === "sphere_buff") {
+            const choices = sphereTargetOptions(this.actor ?? this.object.item.actor, this.object.bonus.settingtype);
+            if (!choices.some(option => option.value === this.object.bonus.settingtype)) {
+                ui.notifications.warn(game.i18n.localize("wod.labels.bonus.choosesphere"));
+                return;
+            }
         }
 
         if (this.object.bonus.type === ADVANTAGE_DICE_BUFF) {
             const choices = await advantageTargetOptions(this.actor ?? this.object.item.actor, this.object.bonus.settingtype);
             if (!choices.some(option => option.value === this.object.bonus.settingtype)) {
                 ui.notifications.warn(game.i18n.localize("wod.labels.bonus.chooseadvantage"));
+                return;
+            }
+        }
+
+        if (this.object.bonus.type === ADVANTAGE_MAX_BUFF) {
+            const choices = capacityTargetOptions(this.actor ?? this.object.item.actor, this.object.bonus.settingtype);
+            if (!choices.some(option => option.value === this.object.bonus.settingtype)) {
+                ui.notifications.warn(game.i18n.localize("wod.labels.bonus.choosepool"));
                 return;
             }
         }

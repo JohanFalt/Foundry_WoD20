@@ -1,5 +1,6 @@
 import { calculateTotals } from "../../scripts/totals.js";
 import { resolveWeaponEra } from "../../scripts/select/era.js";
+import { temporaryCap } from "../../scripts/advantage-capacity.js";
 
 /**
  * Extend the basic Item with some very simple modifications.
@@ -287,8 +288,19 @@ export class WoDItem extends Item {
 			 	    itemData.system.permanent = itemData.system.max;
 			 	}
 				
-			 	if ((itemData.system.permanent < itemData.system.temporary) && (!itemData.system.settings.highertemporary)) {
-			 	    itemData.system.temporary = itemData.system.permanent;
+				// A capacity bonus on a PC moves the limit of the temporary points away from the permanent rating.
+				let limit = itemData.system.permanent;
+				if (limit !== undefined) {
+					limit = temporaryCap(item.actor, {
+						id: itemData.system.id ?? item.system?.id,
+						settings: itemData.system.settings,
+						permanent: limit,
+						max: itemData.system.max
+					}) ?? limit;
+				}
+
+			 	if ((limit < itemData.system.temporary) && (!itemData.system.settings.highertemporary)) {
+			 	    itemData.system.temporary = limit;
 			 	}
 			}
 

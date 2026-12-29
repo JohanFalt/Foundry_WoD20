@@ -1754,6 +1754,29 @@ input.sheet-infoWidth {
   display: flex;
 }
 
+/* The current Sphere rating, shown when it differs from the stored one. It sits outside the row's
+   flow, in the free end of the name column, because the dots already fill their own room. */
+.wod20 .sphere-itemlist .resource-value {
+  position: relative;
+}
+
+.wod20 .sphere-rating {
+  position: absolute;
+  top: 0;
+  right: 100%;
+  margin-right: 3px;
+  line-height: 18px; /* centres the digits on the dots */
+  font-weight: bold;
+}
+
+.wod20 .sphere-rating.raised {
+  color: #1e7a34;
+}
+
+.wod20 .sphere-rating.lowered {
+  color: #b00020;
+}
+
 .wod20 .item-row-area.power-row {
   border-top: 0;
   border-bottom: 0;
@@ -2817,6 +2840,21 @@ input.sheet-infoWidth {
 .wod20 .resource-counter.tempSquareRow .resource-value-step,
 .wod20 .resource-value.permValueRow .resource-value-step {
   margin-right: 5px;
+}
+
+/* Capacity bonus: extra temporary boxes on their own row, blocked boxes greyed */
+.wod20 .resource-counter .capacity-extra-row {
+  margin-top: 4px;
+}
+
+.wod20 .resource-counter .resource-value-step.capacity-extra {
+  border-style: dashed;
+}
+
+.wod20 .resource-counter .resource-value-step.capacity-blocked {
+  cursor: default;
+  border-color: #8a8a8a;
+  background: #a8a8a8;
 }
 
 .wod20 span.supernaturalAttribute.resource-value-step {

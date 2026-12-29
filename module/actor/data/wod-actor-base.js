@@ -4,6 +4,7 @@ import CreateHelper from "../../scripts/create-helpers.js";
 import Functions from "../../functions.js";
 import PCActorAPI from "../api-handler.js";
 import { affectsRatingTotals } from "../../scripts/bonus-rating.js";
+import { clampToCapacity, temporaryCap } from "../../scripts/advantage-capacity.js";
 
 /**
  * Extend the base Actor entity by defining a custom roll data structure which is ideal for the Simple system.
@@ -308,8 +309,9 @@ export class WoDActor extends Actor {
                     }
 
                     let temporary = parseInt(actorData.system.advantages[key].system.temporary ?? 0);
-                    if ((permanent < temporary) && (!actorData.system.advantages[key].system.settings?.highertemporary)) {
-                        temporary = permanent;
+                    const limit = temporaryCap(actorData, { id: "willpower", settings: adv.system.settings, permanent, max }) ?? permanent;
+                    if ((limit < temporary) && (!actorData.system.advantages[key].system.settings?.highertemporary)) {
+                        temporary = limit;
                     }
 
                     let roll = 0;
@@ -568,6 +570,10 @@ export class WoDActor extends Actor {
                 if (essenceUpdates.length > 0) {
                     itemList.push(...essenceUpdates);
                 }
+            }
+
+            if (this.isOwner) {
+                clampToCapacity(actorData, advantages, itemList);
             }
 
             if (itemList.length > 0) {
@@ -1156,8 +1162,10 @@ export class WoDActor extends Actor {
             actorData.system.advantages[key].system.max = bloodpoolMax;
             actorData.system.advantages[key].system.perturn = bloodSpending;
 
-            if (actorData.system.advantages[key].system.temporary > bloodpoolMax) {
-                actorData.system.advantages[key].system.temporary = bloodpoolMax;
+            // A capacity bonus moves the limit of the blood that can be kept.
+            const cap = temporaryCap(actorData, { id: adv.system.id, settings: adv.system.settings, max: bloodpoolMax }) ?? bloodpoolMax;
+            if (actorData.system.advantages[key].system.temporary > cap) {
+                actorData.system.advantages[key].system.temporary = cap;
             }
 
             itemList.push({
@@ -1753,8 +1761,9 @@ export class WoDActor extends Actor {
                 needsPoolUpdate = true;
             }
             const temporary = parseInt(pool.system.temporary) || 0;
-            if (temporary > poolMax) {
-                poolUpdate["system.temporary"] = poolMax;
+            const cap = temporaryCap(actorData, { id: pool.system.id, settings: pool.system.settings, max: poolMax }) ?? poolMax;
+            if (temporary > cap) {
+                poolUpdate["system.temporary"] = cap;
                 needsPoolUpdate = true;
             }
             if (needsPoolUpdate) {

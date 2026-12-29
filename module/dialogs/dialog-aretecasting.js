@@ -1,4 +1,4 @@
-import { visibleSpheres, effectiveSphereRating } from "../scripts/sphere-rating.js";
+import { visibleSpheres, effectiveSphereRating, areteDice } from "../scripts/sphere-rating.js";
 import { advantageDiceBonus } from "../scripts/advantage-dice-bonus.js";
 import { DiceRoller } from "../scripts/roll-dice.js";
 import { DiceRollContainer } from "../scripts/roll-dice.js";
@@ -428,12 +428,11 @@ export class DialogAreteCasting extends FormApplication {
         let extraInfo = [];
         let action = "";
 
-        if (this.actor.type === "PC" && this.actor.system.settings.splat === "mage") {
-            const available = visibleSpheres(this.actor);
+        if (this.actor.type === "PC") {
             const invalid = [];
             for (const [id, selected] of Object.entries(this.object.selectedSpheres)) {
-                const sphere = available.find(item => item.system.id === id);
-                const limit = sphere?.rating ?? 0;
+                const sphere = this.actor.items.find(item => item.type === "Sphere" && item.system.id === id);
+                const limit = sphere ? effectiveSphereRating(this.actor, sphere) : 0;
                 if (selected > limit) {
                     const name = game.i18n.localize(sphere?.system.label || CONFIG.worldofdarkness.allSpheres[id] || id);
                     invalid.push(`${name} (${selected} > ${limit})`);
@@ -441,8 +440,10 @@ export class DialogAreteCasting extends FormApplication {
             }
             if (invalid.length) {
                 event?.preventDefault();
-                this.object.selectedSpheres = [];
-                ui.notifications.warn(game.i18n.format("wod.dialog.aretecasting.reselectSpheres", {spheres: invalid.join(", ")}));
+                // A rote keeps its Spheres, so it can never be cast with lower ranks than it needs.
+                const message = this.object.isRote ? "roteSpheres" : "reselectSpheres";
+                if (!this.object.isRote) this.object.selectedSpheres = [];
+                ui.notifications.warn(game.i18n.format(`wod.dialog.aretecasting.${message}`, {spheres: invalid.join(", ")}));
                 this.object.canCast = false;
                 this.render();
                 return;
@@ -462,7 +463,7 @@ export class DialogAreteCasting extends FormApplication {
             const arete = this.actor.type === "PC" && this.actor.api?.getAdvantage("arete");
             const advantageBonus = advantageDiceBonus(this.actor, arete);
             if (this.actor.type === "PC") {
-                template.push(`${game.i18n.localize("wod.advantages.arete")} (${arete?.system?.roll ?? 0})`);
+                template.push(`${game.i18n.localize("wod.advantages.arete")} (${areteDice(this.actor)})`);
             }
             else {
                 template.push(`${game.i18n.localize("wod.advantages.arete")} (${this.actor.system.advantages.arete.roll})`);
@@ -545,7 +546,7 @@ export class DialogAreteCasting extends FormApplication {
             let numDices = 0;
             
             if (this.actor.type === "PC") {
-                numDices = parseInt(arete?.system?.roll ?? 0) + parseInt(this.object.areteModifier) + advantageBonus;
+                numDices = areteDice(this.actor) + parseInt(this.object.areteModifier) + advantageBonus;
             }
             else {
                 numDices = parseInt(this.actor.system.advantages.arete.roll) + parseInt(this.object.areteModifier);

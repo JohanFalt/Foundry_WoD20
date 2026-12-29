@@ -2,8 +2,8 @@
  * The Renown, Virtues and Hunter Virtues of each game, as the Splats in `packs/splats` define them.
  *
  * The register is built by `loadAdvantageTraits` in `wodsetup.js` and stored at `ready` as
- * `game.worldofdarkness.advantageTraits`: `{ [game]: { renown, virtue, huntervirtue } }`,
- * where every group is a list of `{ id, label }`.
+ * `game.worldofdarkness.advantageTraits`: `{ [game]: { renown, virtue, huntervirtue, pools } }`,
+ * where every group is a list of `{ id, label }`. `pools` holds the targets of a capacity bonus.
  */
 
 const GROUP_LABELS = {
@@ -26,6 +26,13 @@ export function traitsFor(gameId, group) {
         }
     }
     return [...traits.values()];
+}
+
+/** The Advantages a capacity bonus can target, as `{ id, label }`. Without a game: all games, each id once. */
+export function poolsFor(gameId) {
+    const register = game.worldofdarkness?.advantageTraits ?? {};
+    const groups = gameId ? [register[gameId]] : Object.values(register);
+    return [...new Map(groups.flatMap(group => group?.pools ?? []).map(pool => [pool.id, pool])).values()];
 }
 
 /** The registered trait with its localized name and option group. The given game is searched first. */

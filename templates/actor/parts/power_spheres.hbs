@@ -15,7 +15,7 @@
 						{{#if (eq sphere.system.id ../actor.system.bio.splatfields.affinity.value)}}
 							title="{{localize 'wod.bio.mage.affinitysphere'}}"
 						{{/if}}>
-						{{localize sphere.system.label}}{{#if (and (eq ../locked false) (ne sphere.system.value sphere.rating))}} ({{sphere.rating}}){{/if}}
+						{{localize sphere.system.label}}
 					</div>
 
 					<div class="resource-value" 
@@ -24,6 +24,7 @@
 						data-value="{{#if ../locked}}{{sphere.rating}}{{else}}{{sphere.system.value}}{{/if}}"
 						data-name="system.value">
 
+						{{#if sphere.change}}<span class="sphere-rating {{sphere.change}}" title="{{sphereRatingHint sphere.breakdown}}">{{sphere.rating}}</span>{{/if}}
 						{{#numLoop sphere.system.max}}					
 							<span class="{{#if (gt sphere.system.max 5)}}supernaturalAttribute{{/if}} resource-value-step" data-action="editDot" data-type="{{../../config.sheettype.mage}}" data-index="{{this}}" data-itemid="{{sphere._id}}" data-ability="core"></span>					
 						{{/numLoop}}						

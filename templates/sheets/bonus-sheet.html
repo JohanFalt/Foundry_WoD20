@@ -52,6 +52,36 @@
 					<span class="floating-label">{{localize "wod.labels.type"}}</span>
 				</div>	
 
+				{{#if (eq item.system.type "advantage_max_buff")}}
+					<div class="infobox bioInformationArea floating-label-group">
+						<select class="sheet-infoValues editable" name="system.settingtype">
+							<option value=""></option>
+							{{selectOptions capacityTargets selected=item.system.settingtype}}
+						</select>
+						<span class="floating-label">{{localize "wod.labels.bonus.choosepool"}}</span>
+					</div>
+				{{/if}}
+
+				{{#if (eq item.system.type "sphere_buff")}}
+					<div class="infobox bioInformationArea floating-label-group">
+						<select class="sheet-infoValues editable" name="system.settingtype">
+							<option value=""></option>
+							{{selectOptions sphereTargets selected=item.system.settingtype}}
+						</select>
+						<span class="floating-label">{{localize "wod.spheres.spheres"}}</span>
+					</div>
+				{{/if}}
+
+				{{#if (eq item.system.type "advantage_dice_buff")}}
+					<div class="infobox bioInformationArea floating-label-group">
+						<select class="sheet-infoValues editable" name="system.settingtype">
+							<option value=""></option>
+							{{selectOptions advantageTargets selected=item.system.settingtype}}
+						</select>
+						<span class="floating-label">{{localize "wod.labels.bonus.chooseadvantage"}}</span>
+					</div>
+				{{/if}}
+
 				<div class="information-area information-box">
 					{{#if (eq item.system.type "attribute_buff")}}
 						{{localize "wod.labels.bonus.attributebonushint"}}
@@ -114,24 +144,9 @@
 			</div>
 
 			{{#if (eq item.system.type "sphere_buff")}}
-                <label class="dialog-area">{{localize "wod.spheres.spheres"}}
-                    <select name="system.settingtype">
-                        <option value=""></option>
-                        {{selectOptions config.allSpheres selected=item.system.settingtype localize=true}}
-                    </select>
-                </label>
                 <div class="dialog-area" style="width: 520px;">
                     {{> bonusValueOptions}}
                 </div>
-            {{/if}}
-
-			{{#if (eq item.system.type "advantage_dice_buff")}}
-                <label class="dialog-area">{{localize "wod.labels.bonus.chooseadvantage"}}
-                    <select name="system.settingtype">
-                        <option value=""></option>
-                        {{selectOptions advantageTargets selected=item.system.settingtype}}
-                    </select>
-                </label>
             {{/if}}
 
             {{#if (eqAny item.system.type "attribute_buff" "attribute_dice_buff" "attribute_fixed_value" "attribute_diff" "attribute_auto_buff" "ability_buff" "ability_diff")}}
@@ -244,7 +259,7 @@
 				</div>
 			{{/if}}
 
-			{{#if (eqAny item.system.type "attribute_buff" "attribute_dice_buff" "attribute_diff" "advantage_dice_buff" "ability_buff" "ability_diff" "attack_buff" "attack_diff" "soak_diff" "frenzy_buff" "frenzy_diff")}}
+			{{#if (eqAny item.system.type "attribute_buff" "attribute_dice_buff" "attribute_diff" "advantage_dice_buff" "advantage_max_buff" "ability_buff" "ability_diff" "attack_buff" "attack_diff" "soak_diff" "frenzy_buff" "frenzy_diff")}}
 				<div class="dialog-area" style="width: 520px;">
 					{{> bonusValueOptions}}
 				</div>
@@ -253,4 +268,4 @@
 		</section>
 
 	</div>
-</form>
+</form>

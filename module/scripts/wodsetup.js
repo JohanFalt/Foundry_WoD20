@@ -1,3 +1,4 @@
+import { isCapacityPool } from "./advantage-capacity.js";
 import { TRAIT_GROUPS } from "./advantage-traits.js";
 import { isRenownTrack } from "./renown-helpers.js";
 
@@ -16,9 +17,12 @@ export async function loadAdvantageTraits() {
             const gameId = splat.type === "Splat" ? splat.system.settings?.game : "";
             if (!gameId) continue;
 
-            const groups = register[gameId] ??= Object.fromEntries(TRAIT_GROUPS.map(group => [group, []]));
+            const groups = register[gameId] ??= Object.fromEntries([...TRAIT_GROUPS, "pools"].map(group => [group, []]));
             for (const item of splat.system.advantages ?? []) {
                 const { id, label, group } = item.system ?? {};
+                if (item.type === "Advantage" && isCapacityPool(item.system) && !groups.pools.some(pool => pool.id === id)) {
+                    groups.pools.push({ id, label: label || item.name });
+                }
                 if (item.type !== "Advantage" || !id || !TRAIT_GROUPS.includes(group)) continue;
                 if (group === "renown" && !isRenownTrack(item)) continue;
                 if (groups[group].some(trait => trait.id === id)) continue;

@@ -1,4 +1,5 @@
 import { advantageDiceBonus } from "../scripts/advantage-dice-bonus.js";
+import { effectiveTemporary } from "../scripts/advantage-capacity.js";
 import BonusHelper from "../scripts/bonus-helpers.js";
 import { DiceRoller } from "../scripts/roll-dice.js";
 import { DiceRollContainer } from "../scripts/roll-dice.js";
@@ -232,7 +233,7 @@ export class DialogCheckFrenzy extends FormApplication {
 
         if (this.actor.type == "PC") {
             const bloodpool = this.actor.api?.getAdvantage("bloodpool");
-            temporary = bloodpool ? bloodpool.system?.temporary : undefined;
+            temporary = bloodpool ? effectiveTemporary(this.actor, bloodpool.system) : undefined;
         }
         else {
             temporary = this.actor.system?.advantages?.bloodpool?.temporary;

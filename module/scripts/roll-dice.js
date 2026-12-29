@@ -1,5 +1,6 @@
 import BonusHelper from "./bonus-helpers.js";
 import CombatHelper from "./combat-helpers.js";
+import { effectiveTemporary } from "./advantage-capacity.js";
 
 /**
  * Die colors of an actor. Nightmare dice use a color that differs from the other dice.
@@ -271,12 +272,13 @@ async function _spendTemporaryWillpower(actor) {
 			item.type === "Advantage" && item.system?.id === "willpower"
 		);
 
-		if (!willpower || parseInt(willpower.system.temporary) <= 0) {
+		const temporary = willpower ? effectiveTemporary(actor, willpower.system) : 0;
+		if (temporary <= 0) {
 			return false;
 		}
 
 		await willpower.update({
-			"system.temporary": parseInt(willpower.system.temporary) - 1
+			"system.temporary": temporary - 1
 		});
 		return true;
 	}

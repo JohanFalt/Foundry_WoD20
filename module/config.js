@@ -347,6 +347,7 @@ wod.bonus = {
     attribute_buff: "wod.labels.bonus.attributebonus",
     sphere_buff: "wod.labels.bonus.spherebonus",
     advantage_dice_buff: "wod.labels.bonus.advantagedicebonus",
+    advantage_max_buff: "wod.labels.bonus.advantagemaxbonus",
     attribute_dice_buff: "wod.labels.bonus.attributedicebonus",
     attribute_diff: "wod.labels.bonus.attributediff",    
     attribute_auto_buff: "wod.labels.bonus.attributesucc",
@@ -362,4 +363,4 @@ wod.bonus = {
     attack_diff: "wod.labels.bonus.attackdiff",
     frenzy_buff: "wod.labels.bonus.frenzybuff",
     frenzy_diff: "wod.labels.bonus.frenzydiff"
-}
+}

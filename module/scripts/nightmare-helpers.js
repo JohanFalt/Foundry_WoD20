@@ -2,6 +2,7 @@
  * Changeling Nightmare dice (C20 p. 194, 274-275).
  */
 import { GetDiceColors } from "./roll-dice.js";
+import { effectiveTemporary } from "./advantage-capacity.js";
 
 /** Extra Nightmare dice a player takes to lower the difficulty of a cantrip. */
 export const SHIFTED_NIGHTMARE_DICE = 3;
@@ -14,7 +15,7 @@ export const SHIFTED_NIGHTMARE_DICE = 3;
 export function getNightmare(actor) {
 	const trait = actor?.type === "PC" ? actor.api?.getAdvantage("nightmare")?.system : actor?.system?.advantages?.nightmare;
 
-	return Math.max(0, parseInt(trait?.temporary) || 0);
+	return Math.max(0, effectiveTemporary(actor, trait));
 }
 
 /**
