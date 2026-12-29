@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
+import { isDeepStrictEqual } from "node:util";
 import { installFoundryEnv } from "./helpers/foundry-env.mjs";
 import { installScriptedRoll } from "./helpers/scripted-roll.mjs";
 
@@ -52,8 +53,8 @@ async function preparePower(rollResult, {
     foundry.utils.randomID = () => "EssReceipt" + String(++seq).padStart(6, "0");
     foundry.documents = {modifyBatch: async operations => {
         batches.push(operations);
-        const [change] = operations.at(-2).updates;
-        const create = operations.at(-1), deleted = operations[0].ids ?? [];
+        const [change] = operations.find(op => op.action === "update").updates;
+        const create = operations.find(op => op.action === "create"), deleted = operations[0].ids ?? [];
         assert.equal(create.keepId, true);
         assert.equal(create.parent, actor);
         for (const effect of create.data) assert.match(effect._id, /^[A-Za-z0-9]{16}$/);
@@ -66,9 +67,8 @@ async function preparePower(rollResult, {
         actor.system.advantages.essence.temporary = change["system.advantages.essence.temporary"];
         receipt = change["flags.worldofdarkness.essenceReceipt"];
         const asEffect = id => ({id, parent: actor, documentName: "ActiveEffect", getFlag: () => receipt});
-        const results = [[actor], create.data.map(effect => asEffect(effect._id))];
-        if (deleted.length) results.unshift(deleted.map(asEffect));
-        return results;
+        return operations.map(op => op.action === "update" ? [actor] :
+            (op.ids ?? op.data.map(effect => effect._id)).map(asEffect));
     }};
     await dialog.getData();
     return {env, dice, dialog, actor, item, batches, markers};
@@ -89,6 +89,18 @@ test("Blast uses its Rage pool for exactly one aggravated damage card", async ()
     assert.equal(card.type, "damage");
     assert.equal(card.action, "Blast");
     assert.match(card.title, /wod\.health\.aggravated/);
+});
+
+test("a synthetic Creature writes its balance after the effect writes", async () => {
+    const {actor, dialog, batches, env} = await preparePower("aggravated", {cost: 3, essence: 4});
+    actor.isToken = true;
+    actor.parent = {documentName: "Token"};
+    await dialog._rollPower();
+
+    assert.deepEqual(batches[0].map(op => [op.action, op.render]), [["create", false], ["update", true]]);
+    assert.equal(batches[0][1].parent, actor.parent);
+    assert.equal(actor.system.advantages.essence.temporary, 1);
+    assert.equal(env.chatMessages.length, 1);
 });
 
 test("all Charm damage choices use damage cards", async () => {
@@ -231,3 +243,107 @@ for (const seeded of [false, true]) {
         assert.equal(env.chatMessages.length, 0);
     });
 }
+
+test("Creature recalculation awaiting an Item update cannot undo a confirmed Essence spend", async t => {
+    const {actor, item, dialog, dice, env, markers} = await preparePower("aggravated", {cost: 3, essence: 4});
+    const {createPcActor} = await import("./helpers/fake-actor.mjs");
+    globalThis.Actor = class { _onUpdate() {} };
+    const {WoDActor} = await import("../module/actor/data/wod-actor-base.js");
+    Object.setPrototypeOf(actor, WoDActor.prototype);
+    actor.permission = 3;
+
+    const defaults = createPcActor().system;
+    Object.assign(actor.system, {
+        attributes: defaults.attributes, abilities: {}, initiative: defaults.initiative, soak: defaults.soak,
+        traits: {health: {totalhealthlevels: {max: 0, value: 0}}},
+        health: {...defaults.health, damage: {...defaults.health.damage}},
+        movement: {jog: 14, run: 26}
+    });
+    Object.assign(actor.system.settings, {
+        variant: "spirit", isupdated: true, abilities: {defaultmaxvalue: 5}, powers: {defaultmaxvalue: 5},
+        soak: {bashing: {isrollable: true}, lethal: {isrollable: true}, aggravated: {isrollable: true}}
+    });
+    actor.system.advantages.willpower = {max: 10, permanent: 5, temporary: 5, roll: 5};
+    Object.assign(item.system, {max: 4, secondaryabilityid: ""});
+    const errors = [];
+    ui.notifications.error = message => errors.push(message);
+
+    const sentItem = Promise.withResolvers();
+    const acknowledgeItem = Promise.withResolvers();
+    actor.updateEmbeddedDocuments = async (type, changes) => {
+        assert.equal(type, "Item");
+        assert.deepEqual(changes.map(change => [change._id, change.system.max]), [[item._id, 5]]);
+        sentItem.resolve();
+        await acknowledgeItem.promise;
+        item.system.max = changes[0].system.max;
+    };
+
+    const clone = foundry.utils.duplicate;
+    foundry.utils.duplicate = data => data === actor ? structuredClone({
+        _id: actor.id, type: actor.type, name: actor.name, system: actor.system,
+        items: [...actor.items], flags: {worldofdarkness: {essenceReceipt: actor.getFlag()}}, effects: [...markers]
+    }) : clone(data);
+    foundry.utils.diffObject = function diff(before, after) {
+        return Object.fromEntries(Object.entries(after).flatMap(([key, value]) => {
+            if (isDeepStrictEqual(before[key], value)) return [];
+            if (value?.constructor === Object && before[key]?.constructor === Object) {
+                return [[key, diff(before[key], value)]];
+            }
+            return [[key, value]];
+        }));
+    };
+    function apply(target, patch) {
+        for (const [key, value] of Object.entries(patch)) {
+            if (value?.constructor === Object && target[key]?.constructor === Object) apply(target[key], value);
+            else target[key] = structuredClone(value);
+        }
+    }
+
+    const writes = [];
+    let recalculation;
+    actor.update = async patch => {
+        writes.push(structuredClone(patch));
+        apply(actor, patch);
+        if (writes.length === 1) recalculation = actor._onUpdate(patch, {}, "owner-b");
+        return actor;
+    };
+
+    const sheet = Object.assign(Object.create(CreatureActorSheet.prototype), {actor});
+    await sheet._onsheetChange({preventDefault() {}, currentTarget: {
+        dataset: {source: "attribute", attribute: "dexterity"}, value: "2"
+    }});
+    assert.deepEqual(writes[0], {system: {settings: {isupdated: false}, attributes: {dexterity: {bonus: 2}}}});
+    await sentItem.promise;
+
+    await dialog._rollPower();
+    const aReceipt = actor.getFlag();
+    assert.ok(aReceipt);
+    assert.deepEqual([...markers], ["EssenceFirstLock", aReceipt]);
+    assert.equal(env.chatMessages.length, 1);
+    assert.equal(dice.rolls.length, 6);
+    assert.equal(actor.system.advantages.essence.temporary, 1);
+
+    acknowledgeItem.resolve();
+    await recalculation;
+    assert.deepEqual(errors, []);
+    assert.deepEqual(Object.keys(writes[1]), ["system"]);
+    assert.equal(writes[1].system.advantages?.essence, undefined);
+    assert.equal(actor.system.settings.isupdated, true);
+    assert.equal(actor.system.attributes.dexterity.total, 4);
+    assert.equal(actor.system.movement.jog, 16);
+    assert.equal(actor.system.advantages.essence.temporary, 1);
+    assert.equal(actor.getFlag(), aReceipt);
+    assert.deepEqual([...markers], ["EssenceFirstLock", aReceipt]);
+
+    const track = {0: {dataset: {name: "advantages.essence.temporary"}}, find: () => ({length: 10})};
+    const original = globalThis.$;
+    globalThis.$ = () => track;
+    t.after(() => { if (original === undefined) delete globalThis.$; else globalThis.$ = original; });
+    await sheet._onDotCounterCreatureChange({preventDefault() {}, currentTarget: {
+        dataset: {type: "Creature", index: "0"}, parentNode: {}
+    }});
+    assert.equal(actor.system.advantages.essence.temporary, 0);
+    assert.notEqual(actor.getFlag(), aReceipt);
+    assert.deepEqual([...markers], ["EssenceFirstLock", actor.getFlag()]);
+    assert.equal(env.chatMessages.length, 1);
+});

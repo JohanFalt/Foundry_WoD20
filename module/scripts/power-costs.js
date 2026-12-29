@@ -20,6 +20,16 @@ const resources = {
     }
 };
 
+export function creatureSystemChanges(before, after) {
+    const {advantages, ...system} = foundry.utils.diffObject(before, after);
+    // Essence is written with its receipt and effects by writePowerBalance.
+    const {essence, ...otherAdvantages} = advantages ?? {};
+    const {temporary, ...essenceSettings} = essence ?? {};
+    if (Object.keys(essenceSettings).length) otherAdvantages.essence = essenceSettings;
+    if (Object.keys(otherAdvantages).length) system.advantages = otherAdvantages;
+    return {system};
+}
+
 export function isSpiritCharm(item) {
     return item?.type === "Power" && item.system?.type === "wod.types.charm";
 }
@@ -89,21 +99,27 @@ export async function writePowerBalance(document, resource, remaining, changes =
                 temporary: remaining
             }, CONFIG.worldofdarkness.rollSettings);
         }
-        const operations = [
-            // Render after the final effect creation so legacy actor sheets have finished resetting.
-            {action: "update", documentName: onActor ? "Actor" : "Item", parent: document.parent, render: false, updates: [patch]},
-            {action: "create", documentName: "ActiveEffect", parent: document, keepId: true, data: markers}
-        ];
+        const updateLast = actor.isToken === true;
+        const update = {
+            action: "update", documentName: onActor ? "Actor" : "Item", parent: document.parent,
+            render: updateLast, updates: [patch]
+        };
+        const create = {
+            action: "create", documentName: "ActiveEffect", parent: document, keepId: true, render: !updateLast, data: markers
+        };
+        // Creating effects also writes the token's parent data. Persist its balance after those writes.
+        const operations = updateLast ? [create, update] : [update, create];
         if (previous) operations.unshift({
             action: "delete", documentName: "ActiveEffect", parent: document, render: false, ids: [previous]
         });
 
         const results = await foundry.documents.modifyBatch(operations);
         if (Array.isArray(results) && results.length === operations.length && results.every(Array.isArray)) {
-            const [updated] = results.at(-2);
-            const created = results.at(-1);
+            const balanceResults = results[operations.indexOf(update)];
+            const [updated] = balanceResults;
+            const created = results[operations.indexOf(create)];
             const isMarker = (doc, id) => doc?.documentName === "ActiveEffect" && doc.parent === document && doc.id === id;
-            if (results.at(-2).length === 1 && updated?.uuid === document.uuid &&
+            if (balanceResults.length === 1 && updated?.uuid === document.uuid &&
                 balance(updated._source, resource, onActor) === remaining &&
                 updated.getFlag(SCOPE, flag) === receipt && document.getFlag(SCOPE, flag) === receipt &&
                 created.length === markers.length && markers.every(entry => created.some(doc =>

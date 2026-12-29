@@ -4,6 +4,7 @@ import CreateHelper from "../../scripts/create-helpers.js";
 import Functions from "../../functions.js";
 import PCActorAPI from "../api-handler.js";
 import { affectsRatingTotals } from "../../scripts/bonus-rating.js";
+import { creatureSystemChanges } from "../../scripts/power-costs.js";
 
 /**
  * Extend the base Actor entity by defining a custom roll data structure which is ideal for the Simple system.
@@ -803,6 +804,7 @@ export class WoDActor extends Actor {
                 }
                 
                 updateData = foundry.utils.duplicate(actor);
+                const before = actor.type === "Creature" ? foundry.utils.duplicate(updateData.system) : null;
 
                 if ((actor.type != CONFIG.worldofdarkness.sheettype.vampire) && (actor.type != "PC")) {
                     for (const i in updateData.system?.abilities) {
@@ -896,7 +898,7 @@ export class WoDActor extends Actor {
                 updateData.system.movement = await CombatHelper.CalculateMovement(updateData);
 
                 updateData.system.settings.isupdated = true;
-                await actor.update(updateData);
+                await actor.update(before ? creatureSystemChanges(before, updateData.system) : updateData);
             }
             catch (err) {
                 ui.notifications.error(`Cannot update Actor ${actor?.name}. Please check console for details.`);
@@ -926,9 +928,10 @@ export class WoDActor extends Actor {
         (async () => {
             try {
                 let actorData = foundry.utils.duplicate(this);
+                const before = this.type === "Creature" ? foundry.utils.duplicate(actorData.system) : null;
                 actorData = await calculateTotals(actorData);
                 actorData.system.settings.isupdated = true;
-                await this.update(actorData);
+                await this.update(before ? creatureSystemChanges(before, actorData.system) : actorData);
             } catch (err) {
                 ui.notifications.error(`Cannot update Actor ${this?.name} after item change. Please check console for details.`);
                 console.error(err);

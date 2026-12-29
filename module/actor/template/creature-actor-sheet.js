@@ -150,20 +150,7 @@ export default class CreatureActorSheet extends MortalActorSheet {
 		if (source == "setpowermaxsetting") {
 			event.preventDefault();
 
-			const element = event.currentTarget;
-			const actorData = foundry.utils.duplicate(this.actor);
-
-			let value = 0;
-			try {
-				value = parseInt(element.value);
-			} catch (error) {
-				value = 0;
-			}
-
-			//actorData.system.attributes[attribute].bonus = value;
-
-			actorData.system.settings.isupdated = false;
-			await this.actor.update(actorData);
+			await this.actor.update({"system.settings.isupdated": false});
 			this.render();
 			return;
 		}
