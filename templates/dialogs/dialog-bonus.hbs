@@ -105,7 +105,7 @@
 						{{localize "wod.labels.bonus.soakdiffbonushint"}}
 					{{/if}}
 					{{#if (eq object.bonus.type "health_buff")}}
-						{{localize "wod.labels.bonus.soakbonushint"}}
+						{{localize "wod.labels.bonus.healthbonushint"}}
 					{{/if}}
 					{{#if (eq object.bonus.type "initiative_buff")}}
 						{{localize "wod.labels.bonus.initbonushint"}}
@@ -216,6 +216,7 @@
 					{{else if (eq object.bonus.type "health_buff")}}
 						<div class="infobox headline splatFont">{{localize 'wod.dialog.bonus.healthleveltype'}}</div>
 						<div class="infobox  centerText">
+							<button class="button fullSplatColor pointer dialog-attribute-button actionbutton {{#if (eq object.bonus.settingtype 'all')}}active{{/if}}" data-source="settingtype" data-value="all">{{localize "wod.health.all"}}</button>
 							<button class="button fullSplatColor pointer dialog-attribute-button actionbutton {{#if (eq object.bonus.settingtype 'bruised')}}active{{/if}}" data-source="settingtype" data-value="bruised">{{localize "wod.health.bruised"}}</button>
 							<button class="button fullSplatColor pointer dialog-attribute-button actionbutton {{#if (eq object.bonus.settingtype 'hurt')}}active{{/if}}" data-source="settingtype" data-value="hurt">{{localize "wod.health.hurt"}}</button>
 							<button class="button fullSplatColor pointer dialog-attribute-button actionbutton {{#if (eq object.bonus.settingtype 'injured')}}active{{/if}}" data-source="settingtype" data-value="injured">{{localize "wod.health.injured"}}</button>

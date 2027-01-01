@@ -5,6 +5,7 @@ import { DiceRollContainer } from "../scripts/roll-dice.js";
 
 import { virtueLabel } from "../scripts/select/virtue-labels.js";
 import CombatHelper from "../scripts/combat-helpers.js";
+import { combatActionRow } from "../scripts/combat/roll-action.js";
 import BonusHelper from "../scripts/bonus-helpers.js";
 import { resolvePCRenownTrait } from "../scripts/renown-helpers.js";
 import { isMissingTrait, missingTraitLabel } from "../scripts/advantage-traits.js";
@@ -455,6 +456,12 @@ export class DialogPower extends FormApplication {
         data.object.advantageBonus = advantageDiceBonus(this.actor, ...usedAdvantages);
         this._handleNightmareDice(data);
         await this._applyAbilityBuffs(data);
+
+        // A power that deals damage is rolled as damage, which never is an action.
+        if (!(this.object instanceof Charm && Object.hasOwn(CONFIG.worldofdarkness.damageTypes, this.object.rollresult))) {
+            data.combatAction = combatActionRow(this.actor, this.object.combatAction);
+            if (data.combatAction) this.object.combatAction = data.combatAction.selected;
+        }
 
         return data;
     }
@@ -1063,6 +1070,7 @@ export class DialogPower extends FormApplication {
         
         this.object.useSpeciality = formData["specialty"];          // om ändrad???
         this.object.useWillpower = formData["useWillpower"];
+        this.object.combatAction = formData["combataction"] ?? this.object.combatAction;
 
         this.object.bonus = parseInt(formData["bonus"]) || 0;
 
@@ -1307,6 +1315,7 @@ export class DialogPower extends FormApplication {
             powerRoll.damageCode = `(${game.i18n.localize(CONFIG.worldofdarkness.damageTypes[damageType])})`;
         }
         powerRoll.powerType = this.object.type;
+        powerRoll.combatAction = this.object.combatAction;
         powerRoll.numDices = numDices;
         powerRoll.bonus = bonus;
         powerRoll.numSpecialDices = numSpecialDices;

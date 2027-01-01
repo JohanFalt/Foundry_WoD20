@@ -29,6 +29,9 @@ import IconHelper from "./module/ui/icons.js";
 import MigrationWizard from "./module/ui/migration-wizard-helper.js";
 
 import { registerHooks } from "./module/hooks.js";
+import WoDCombat from "./module/combat/wod-combat.js";
+import { registerCombatHooks } from "./module/combat/combat-hooks.js";
+import WoDCombatTracker from "./module/ui/combat-tracker.js";
 
 const SheetTypes = [
 	"PC",
@@ -186,6 +189,17 @@ Hooks.once("init", async function() {
 		CONFIG.worldofdarkness.defaultAutoAmmo = false;
 	}
 
+	try {
+		CONFIG.worldofdarkness.combatMode = game.settings.get('worldofdarkness', 'combatMode');
+		CONFIG.worldofdarkness.combatRules = game.settings.get('worldofdarkness', 'combatRules');
+		CONFIG.worldofdarkness.combatInitiative = game.settings.get('worldofdarkness', 'combatInitiative');
+	}
+	catch (e) {
+		CONFIG.worldofdarkness.combatMode = "wod";
+		CONFIG.worldofdarkness.combatRules = "20th";
+		CONFIG.worldofdarkness.combatInitiative = "turn";
+	}
+
 	CONFIG.worldofdarkness.observersSeeFullActor = game.settings.get('worldofdarkness', 'observersFullActorViewPermission');
 	CONFIG.worldofdarkness.limitedSeeFullActor = game.settings.get('worldofdarkness', 'limitedFullActorViewPermission');
 
@@ -205,6 +219,12 @@ Hooks.once("init", async function() {
 	// Register application classes
 	CONFIG.Actor.documentClass = WoDActor;
 	CONFIG.Item.documentClass = WoDItem;
+
+	if (CONFIG.worldofdarkness.combatMode === "wod") {
+		CONFIG.Combat.documentClass = WoDCombat;
+		CONFIG.ui.combat = WoDCombatTracker;
+		registerCombatHooks();
+	}
 
 	console.log("WoD | Classes Registered");
 
@@ -632,6 +652,31 @@ Hooks.once("ready", async function () {
 				</ul>
 				<p>Extra actions from Celerity are handled by hand: spend the blood points and leave the dots you use out of your Dexterity rolls that turn.</p>`
 			], 'readmessage02');
+		}
+
+		if (!game.settings.get('worldofdarkness', 'readmessage03')) {
+			MigrationWizard.show([
+				// Page 1: Beta
+				`<h2>New combat tracker (beta)</h2>
+				<p>The system now has its own World of Darkness combat tracker, and it is <strong>on by default</strong>. It is a <strong>beta version</strong>: things may change or not work as expected until the finished version is released.</p>
+				<p>The tracker keeps count of initiative and actions. The Storyteller still decides what is allowed, and costs such as blood or Rage are spent by hand.</p>`,
+
+				// Page 2: How it works
+				`<h2>How it works</h2>
+				<ul style="margin-left: 20px; margin-top: 10px;">
+					<li>Start the combat as usual and roll initiative, then press <strong>Start acting</strong></li>
+					<li>Open your row in the tracker to set multiple or extra actions and press <strong>Declare</strong></li>
+					<li>Choose <strong>Combat action</strong> in a roll window to use one of your actions</li>
+					<li>Use <strong>Done</strong> to end an action without a roll, or <strong>Delay</strong> to act later</li>
+					<li>The next turn starts when the Storyteller presses <strong>Next turn</strong></li>
+				</ul>`,
+
+				// Page 3: Settings and feedback
+				`<h2>Settings and feedback</h2>
+				<p>Under <strong>Configure Settings</strong>, <strong>Combat settings</strong>, you can choose the rules (20th Anniversary or Dark Ages) and how initiative is rolled. Both apply to combats started after the change.</p>
+				<p>To turn the tracker off, set <strong>Combat tracker</strong> to <strong>Foundry combat tracker</strong> in the same window and reload.</p>
+				<p>Please report what works and what doesn't <a href="https://github.com/JohanFalt/Foundry_WoD20/issues" target="_blank">on GitHub</a>.</p>`
+			], 'readmessage03');
 		}
 
 		if ((installedVersion !== systemVersion || installedVersion === null || test)) {

@@ -4,6 +4,7 @@ import CombatHelper from "../scripts/combat-helpers.js";
 import BonusHelper from "../scripts/bonus-helpers.js";
 import { DiceRoller } from "../scripts/roll-dice.js";
 import { DiceRollContainer } from "../scripts/roll-dice.js";
+import { applyActionToRoll, combatActionRow } from "../scripts/combat/roll-action.js";
 
 /**
  * Strict parse of the attack roll bonus field: only plain ASCII digits within 0..max are accepted.
@@ -155,7 +156,7 @@ export class DialogWeaponV2 extends HandlebarsApplicationMixin(ApplicationV2) {
             title: "",
             resizable: true
         },
-        classes: ["wod20", "wod-dialog", "weapon-dialog", "weapon-dialog-v2"],
+        classes: ["wod20", "wod-dialog", "weapon-dialog", "weapon-dialog-v2", "compact-roll-dialog"],
         position: {
             width: 400,
             height: "auto"
@@ -254,7 +255,8 @@ export class DialogWeaponV2 extends HandlebarsApplicationMixin(ApplicationV2) {
 
     static PARTS = {
         body: {
-            template: "systems/worldofdarkness/templates/dialogs/dialog-weaponv2.hbs"
+            template: "systems/worldofdarkness/templates/dialogs/dialog-weaponv2.hbs",
+            scrollable: [".dialog-roll-body"]
         }
     };
 
@@ -284,7 +286,7 @@ export class DialogWeaponV2 extends HandlebarsApplicationMixin(ApplicationV2) {
 
         // Keep ticks and typed values in the view model and refresh the dice/difficulty preview.
         if (this.weaponState === "attack") {
-            this.element?.querySelectorAll?.('[data-localbonus], [name="bonus"], [name="specialty"], [name="useWillpower"]')
+            this.element?.querySelectorAll?.('[data-localbonus], [name="bonus"], [name="specialty"], [name="useWillpower"], [name="combataction"]')
                 .forEach((field) => field.addEventListener("change", () => this._onAttackFieldChange()));
         }
     }
@@ -351,6 +353,8 @@ export class DialogWeaponV2 extends HandlebarsApplicationMixin(ApplicationV2) {
             if (box) bonus.checked = !!box.checked;
         });
         this.object.useWillpower = !!form.querySelector('[name="useWillpower"]')?.checked;
+        const combatAction = form.querySelector('[name="combataction"]');
+        if (combatAction) this.object.combatAction = combatAction.value;
         
         try {
             this.object.bonus = parseInt(form.querySelector('[name="bonus"]')?.value) || 0;
@@ -395,8 +399,6 @@ export class DialogWeaponV2 extends HandlebarsApplicationMixin(ApplicationV2) {
             data.actorData.type = this.actor.system.settings.game;
             data.object.sheettype = (data.actorData.type || "").toLowerCase() + "Dialog";
             const abilities = Object.values(this.actor.system.abilities ?? {});
-
-            console.log(abilities);
 
             data.config.meleeAbilities = abilities
                 .filter(
@@ -577,6 +579,8 @@ export class DialogWeaponV2 extends HandlebarsApplicationMixin(ApplicationV2) {
         this.object = data.object;
 
         if (this.weaponState === "attack") {
+            data.combatAction = combatActionRow(this.actor, this.object.combatAction);
+            if (data.combatAction) this.object.combatAction = data.combatAction.selected;
             data.preview = await this._attackPreview();
         }
 
@@ -591,10 +595,12 @@ export class DialogWeaponV2 extends HandlebarsApplicationMixin(ApplicationV2) {
      */
     async _attackPreview() {
         const pool = await this._attackPool();
+        const roll = { numDices: pool.numDices, difficulty: pool.difficulty, woundpenalty: pool.woundPenalty };
+        applyActionToRoll(this.actor, this.object.combatAction, roll);
         return {
-            dice: Math.max(0, pool.numDices + pool.woundPenalty),
-            difficulty: Math.max(pool.difficulty, CONFIG.worldofdarkness.lowestDifficulty ?? 2),
-            woundPenalty: pool.woundPenalty,
+            dice: Math.max(0, roll.numDices + roll.woundpenalty),
+            difficulty: Math.max(roll.difficulty, CONFIG.worldofdarkness.lowestDifficulty ?? 2),
+            woundPenalty: roll.woundpenalty,
             willpowerDice: (this.object.useWillpower && CONFIG.worldofdarkness.willpowerBonusDice) ? 3 : 0,
             willpowerSuccess: !!this.object.useWillpower && !CONFIG.worldofdarkness.willpowerBonusDice
         };
@@ -646,6 +652,7 @@ export class DialogWeaponV2 extends HandlebarsApplicationMixin(ApplicationV2) {
         weaponRoll.attribute = o.dice1;
         weaponRoll.ability = o.dice2;
         weaponRoll.origin = "attack";
+        weaponRoll.combatAction = o.combatAction;
         weaponRoll.action = `${o.name} (${game.i18n.localize("wod.dialog.weapon.attack")})`;
         const template = [`${o.attributeName} (${o.attributeValue})`];
 

@@ -198,7 +198,18 @@
 			"combatsettings": "Combat settings",
 			"combatsettingshint": "The world settings regards to combat",
 			"autoammo": "Automatic ammo system",
-			"autoammohint": "If enabled, the system will automatically handle ammunition spending and keep track of available rounds."
+			"autoammohint": "If enabled, the system will automatically handle ammunition spending and keep track of available rounds.",
+			"combatmode": "Трекер бою",
+			"combatmodehint": "Який трекер бою використовує світ. Зміна потребує перезавантаження.",
+			"combatmodecore": "Трекер бою Foundry",
+			"combatmodewod": "Бій World of Darkness",
+			"combatrules": "Правила кількох дій",
+			"combatruleshint": "Застосовується до боїв, розпочатих після зміни. 20th Anniversary ділить пул кубиків між діями, Dark Ages (V20) дає штраф кожній наступній дії.",
+			"combatinitiative": "Ініціатива",
+			"combatinitiativehint": "Застосовується до боїв World of Darkness, розпочатих після зміни.",
+			"combatinitiativeturn": "Кидається щоходу",
+			"combatinitiativescene": "Кидається раз за бій",
+			"combatinitiativestatic": "Без кубиків"
 		},
 		"types": {
 			"mortal": "Mortal",
@@ -1199,7 +1210,61 @@
 				"fullauto": "Full Auto",
 				"spray": "Spray"
 			},
-			"initiative": "Initiative"
+			"initiative": "Initiative",
+			"tracker": {
+				"rules": {
+					"20th": "20th Anniversary",
+					"da20": "Dark Ages (V20)"
+				},
+				"turn": "Хід {turn}",
+				"turnover": "Хід завершено",
+				"nextturn": "Наступний хід",
+				"previousturn": "Попередній хід",
+				"stepback": "Повернутися на одну дію",
+				"beginacting": "Почати дії",
+				"done": "Готово",
+				"delay": "Відкласти",
+				"actnow": "Діяти зараз",
+				"delayed": "Відкладено",
+				"missinginitiative": "Не всі кинули ініціативу.",
+				"declareactions": "Оголосити дії",
+				"declare": "Оголосити",
+				"actions": "Кілька дій",
+				"extra": "Додаткові дії",
+				"pool": "Найменший пул",
+				"remaining": "Залишилося кубиків: {number}",
+				"celerity": "Стрімкість",
+				"penalty": "{number}: -{dice} кубиків, +{difficulty} складність",
+				"fewer": "Менше",
+				"more": "Більше",
+				"phase": {
+					"initiative": "Ініціатива",
+					"act": "Дія",
+					"extra": "Додатково"
+				},
+				"action": {
+					"main": "Дія {number}",
+					"extra": "Додаткова дія {number}"
+				},
+				"state": {
+					"done": "використано",
+					"left": "не використано"
+				},
+				"roll": {
+					"label": "Бойова дія",
+					"none": "Не бойова дія",
+					"actiondice": "Дія {number} з {total} (кубиків: {dice})",
+					"actionpenalty": "Дія {number} з {total} (-{dice} кубиків, +{difficulty} складність)",
+					"lineextra": "Додаткова дія {number}",
+					"linedice": "Бойова дія {number} з {total}: кубиків {dice}",
+					"linepenalty": "Бойова дія {number} з {total}: -{dice} кубиків, +{difficulty} складність",
+					"toodifficult": "Складність цієї дії 10 або більше."
+				},
+				"warning": {
+					"overspent": "Розподілено більше кубиків, ніж є в пулі.",
+					"nodice": "Кожній дії потрібен щонайменше один кубик."
+				}
+			}
 		},
 		"shapes": {
 			"shapes": "Shapes",
@@ -1626,6 +1691,7 @@
 				"abilitydiff": "Складність здібності",
 				"abilitydiffhint": "Цей бонус змінює складність будь-якого використання цієї здібності при кидку.",
 				"soakbonus": "Бонус поглинання",
+				"healthbonushint": "Додає додаткові клітинки до обраного рівня здоров'я або до кожного рівня, поки бонус активний.",
 				"soakbonushint": "Цей бонус змінює значення кількості кубиків, що кидаються при будь-яких кидках поглинання.",
 				"soakdiffbonus": "Бонус складності поглинання",
 				"soakdiffbonushint": "Цей бонус змінює складність успішного поглинання при кидках поглинання.",

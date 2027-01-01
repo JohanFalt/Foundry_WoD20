@@ -2929,8 +2929,19 @@ export  const updates = async () => {
     }
 
     if (_compareVersion(installedVersion, '7.7.3')) {
+        newfunctions += '<li>A World of Darkness combat tracker (beta) is on by default and can be turned off under Combat settings by choosing the Foundry combat tracker. It has multiple and extra actions, delaying, turn order by initiative and a choice of rules (20th Anniversary or Dark Ages) and initiative method.</li>';
+        newfunctions += '<li>In a World of Darkness combat a roll can be made as one of the actions declared in the tracker, which sets the dice, ticks the action off and names it after the roll.</li>';
+        newfunctions += '<li>The weapon roll dialog now has the same compact layout as the other roll dialogs.</li>';
         newfunctions += '<li>[PC Actor] A bonus can raise or lower how many temporary points an Advantage such as Blood Pool or Willpower can hold while it is active; Quintessence, Paradox and Corpus are not affected. <a href="https://github.com/JohanFalt/Foundry_WoD20/issues/1447">[#1447]</a>, <a href="https://github.com/JohanFalt/Foundry_WoD20/pull/1554">[#1554]</a></li>';
+        newfunctions += '<li>[PC Actor] The Health level bonus on a power such as a Discipline now has Follows the rating, for example +1 Bruised per dot, and can be set to All to add to every health level. <a href="https://github.com/JohanFalt/Foundry_WoD20/issues/1563">[#1563]</a></li>';
         newfunctions += '<li>[PC Actor MtA] Items and bonuses can raise a Sphere while active, and Spheres and the Arete roll are now limited by Arete and permanent Willpower even without a bonus, so existing mages may see lower values. <a href="https://github.com/JohanFalt/Foundry_WoD20/pull/1556">[#1556]</a></li>';
+
+        newfunctions += '<li>[bug] A character in Frenzy no longer has the wound penalty on initiative.</li>';
+        newfunctions += '<li>[bug] Rolling initiative from the sheet of an unlinked token no longer sets it on another copy of the same character.</li>';
+        newfunctions += '<li>[PC Actor bug] The wound penalty now lowers the initiative of a wounded character.</li>';
+    }
+
+    if (_compareVersion(installedVersion, '7.8.0')) {
     }
 
     game.settings.set('worldofdarkness', 'worldVersion', migrationVersion);

@@ -1,3 +1,7 @@
+import { RULE_SETS } from "./scripts/combat/rule-sets.js";
+
+const combatSettingKeys = ["autoAmmo", "combatMode", "combatRules", "combatInitiative"];
+
 const damagePenaltySettings = {
 	usePenaltyDamageMelee: "wod.settings.usepenaltydamagemelee",
 	usePenaltyDamageRanged: "wod.settings.usepenaltydamageranged"
@@ -318,6 +322,45 @@ export const systemSettings = function() {
 		config: false,
 		default: false,
 		type: Boolean
+	});
+
+    game.settings.register("worldofdarkness", "combatMode", {
+		name: game.i18n.localize('wod.settings.combatmode'),
+		hint: game.i18n.localize('wod.settings.combatmodehint'),
+		scope: "world",
+		config: false,
+		default: "wod",
+		type: String,
+		choices: {
+			"core": "wod.settings.combatmodecore",
+			"wod": "wod.settings.combatmodewod"
+		}
+	});
+
+    game.settings.register("worldofdarkness", "combatRules", {
+		name: game.i18n.localize('wod.settings.combatrules'),
+		hint: game.i18n.localize('wod.settings.combatruleshint'),
+		scope: "world",
+		config: false,
+		default: "20th",
+		type: String,
+		choices: Object.fromEntries(Object.values(RULE_SETS).map(set => [set.id, set.label])),
+		onChange: value => CONFIG.worldofdarkness.combatRules = value
+	});
+
+    game.settings.register("worldofdarkness", "combatInitiative", {
+		name: game.i18n.localize('wod.settings.combatinitiative'),
+		hint: game.i18n.localize('wod.settings.combatinitiativehint'),
+		scope: "world",
+		config: false,
+		default: "turn",
+		type: String,
+		choices: {
+			"turn": "wod.settings.combatinitiativeturn",
+			"scene": "wod.settings.combatinitiativescene",
+			"static": "wod.settings.combatinitiativestatic"
+		},
+		onChange: value => CONFIG.worldofdarkness.combatInitiative = value
 	});
 
     // END COMBAT SETTINGS
@@ -764,6 +807,15 @@ export const systemSettings = function() {
 		type: Boolean,
 	});
 
+    game.settings.register("worldofdarkness", "readmessage03", {
+		name: "Read message03",
+		hint: "",
+		scope: "world",
+		config: false,
+		default: false,
+		type: Boolean,
+	});
+
     /* Groups of settings */
     game.settings.registerMenu("worldofdarkness", "ruleSettings", {
         name: game.i18n.localize('wod.settings.rulesettings'),
@@ -1137,7 +1189,7 @@ export class Combat extends FormApplication {
         if (hasPermission) {
             for (let s of game.settings.settings.values()) {
                 // Exclude settings the user cannot change
-                if (s.key == "autoAmmo") {
+                if (combatSettingKeys.includes(s.key)) {
                     // Update setting data
                     const setting = foundry.utils.duplicate(s);
 
@@ -1183,13 +1235,21 @@ export class Combat extends FormApplication {
   
     /** @override */
     async _updateObject(event, formData) {
+        let needsReload = false;
+
         for (let [k, v] of Object.entries(foundry.utils.flattenObject(formData))) {
             let s = game.settings.settings.get(k);
             let current = game.settings.get("worldofdarkness", s.key);
 
             if (v !== current) {
                 await game.settings.set("worldofdarkness", s.key, v);
+                // The combat classes are chosen when the world loads.
+                if (s.key === "combatMode") needsReload = true;
             }
+        }
+
+        if (needsReload) {
+            await foundry.applications.settings.SettingsConfig.reloadConfirm({ world: true });
         }
     }
 }

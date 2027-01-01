@@ -1,0 +1,8 @@
+{{#if combatAction}}
+    <div class="combat-action">
+        <label class="dialog-inline-option">
+            <span>{{localize "wod.combat.tracker.roll.label"}}</span>
+            <select name="combataction">{{selectOptions combatAction.choices selected=combatAction.selected}}</select>
+        </label>
+    </div>
+{{/if}}

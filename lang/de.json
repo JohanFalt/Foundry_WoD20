@@ -198,7 +198,18 @@
 			"combatsettings": "Combat settings",
 			"combatsettingshint": "The world settings regards to combat",
 			"autoammo": "Automatic ammo system",
-			"autoammohint": "If enabled, the system will automatically handle ammunition spending and keep track of available rounds."
+			"autoammohint": "If enabled, the system will automatically handle ammunition spending and keep track of available rounds.",
+			"combatmode": "Kampftracker",
+			"combatmodehint": "Welchen Kampftracker die Welt verwendet. Eine Änderung erfordert ein Neuladen.",
+			"combatmodecore": "Foundry-Kampftracker",
+			"combatmodewod": "World-of-Darkness-Kampf",
+			"combatrules": "Regeln für Mehrfachaktionen",
+			"combatruleshint": "Gilt für Kämpfe, die nach der Änderung beginnen. 20th Anniversary teilt den Würfelpool auf die Aktionen auf, Dark Ages (V20) gibt jeder weiteren Aktion einen Abzug.",
+			"combatinitiative": "Initiative",
+			"combatinitiativehint": "Gilt für Kämpfe mit dem World-of-Darkness-Kampf, die nach der Änderung beginnen.",
+			"combatinitiativeturn": "Jede Runde gewürfelt",
+			"combatinitiativescene": "Einmal pro Kampf gewürfelt",
+			"combatinitiativestatic": "Ohne Würfel"
 		},
 		"types": {
 			"mortal": "Sterbliche",
@@ -1199,7 +1210,61 @@
 				"fullauto": "Full Auto",
 				"spray": "Spray"
 			},
-			"initiative": "Initiative"
+			"initiative": "Initiative",
+			"tracker": {
+				"rules": {
+					"20th": "20th Anniversary",
+					"da20": "Dark Ages (V20)"
+				},
+				"turn": "Runde {turn}",
+				"turnover": "Die Runde ist vorbei",
+				"nextturn": "Nächste Runde",
+				"previousturn": "Vorherige Runde",
+				"stepback": "Eine Aktion zurück",
+				"beginacting": "Handeln beginnen",
+				"done": "Fertig",
+				"delay": "Verzögern",
+				"actnow": "Jetzt handeln",
+				"delayed": "Verzögert",
+				"missinginitiative": "Noch haben nicht alle Initiative gewürfelt.",
+				"declareactions": "Aktionen ansagen",
+				"declare": "Ansagen",
+				"actions": "Mehrfachaktionen",
+				"extra": "Zusatzaktionen",
+				"pool": "Kleinster Würfelpool",
+				"remaining": "Übrige Würfel: {number}",
+				"celerity": "Geschwindigkeit",
+				"penalty": "{number}: -{dice} Würfel, +{difficulty} Schwierigkeit",
+				"fewer": "Weniger",
+				"more": "Mehr",
+				"phase": {
+					"initiative": "Initiative",
+					"act": "Aktion",
+					"extra": "Zusatz"
+				},
+				"action": {
+					"main": "Aktion {number}",
+					"extra": "Zusatzaktion {number}"
+				},
+				"state": {
+					"done": "verbraucht",
+					"left": "nicht verbraucht"
+				},
+				"roll": {
+					"label": "Kampfaktion",
+					"none": "Keine Kampfaktion",
+					"actiondice": "Aktion {number} von {total} ({dice} Würfel)",
+					"actionpenalty": "Aktion {number} von {total} (-{dice} Würfel, +{difficulty} Schwierigkeit)",
+					"lineextra": "Zusatzaktion {number}",
+					"linedice": "Kampfaktion {number} von {total}: {dice} Würfel",
+					"linepenalty": "Kampfaktion {number} von {total}: -{dice} Würfel, +{difficulty} Schwierigkeit",
+					"toodifficult": "Die Schwierigkeit dieser Aktion ist 10 oder höher."
+				},
+				"warning": {
+					"overspent": "Es sind mehr Würfel verteilt, als der Pool enthält.",
+					"nodice": "Jede Aktion braucht mindestens einen Würfel."
+				}
+			}
 		},
 		"shapes": {
 			"shapes": "Formen",
@@ -1626,6 +1691,7 @@
 				"abilitydiff": "Fähigkeits Schwierigkeit",
 				"abilitydiffhint": "Dieser Bonus verändert den Schwierigkeitsgrad eines Wurfes, wenn du diese Fähigkeit einsetzt.",
 				"soakbonus": "Absorbationsbonus",
+				"healthbonushint": "Fügt der gewählten Gesundheitsstufe oder jeder Stufe zusätzliche Kästchen hinzu, solange der Bonus aktiv ist.",
 				"soakbonushint": "Dieser Bonus verändert den Wert der gewürfelten Augenzahl, wenn du einen Absorbations-Wurf machst.",
 				"soakdiffbonus": "Schwierigkeitsbonus für das Absorbieren",
 				"soakdiffbonushint": "Dieser Bonus verändert die Schwierigkeit, mit Absorbationsswürfen erfolgreich zu sein.",

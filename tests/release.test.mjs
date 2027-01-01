@@ -162,8 +162,9 @@ test("every localization key used in templates and scripts exists in en.json", (
     }
 
     // A key that ends with "." is built at runtime ("wod.labels.add." + name), so it cannot be checked here.
+    // COMBAT.* and COMBATANT.* are Foundry's own keys, used by the combat tracker templates.
     const missing = new Map([...used.entries()]
-        .filter(([key]) => !key.endsWith(".") && !english.has(key)));
+        .filter(([key]) => !key.endsWith(".") && !/^COMBAT(ANT)?\./.test(key) && !english.has(key)));
 
     const unexpected = [...missing.entries()]
         .filter(([key]) => !KNOWN_MISSING_KEYS.has(key))

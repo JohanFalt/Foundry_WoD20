@@ -198,7 +198,18 @@
 			"combatsettings": "Combat settings",
 			"combatsettingshint": "The world settings regards to combat",
 			"autoammo": "Automatic ammo system",
-			"autoammohint": "If enabled, the system will automatically handle ammunition spending and keep track of available rounds."
+			"autoammohint": "If enabled, the system will automatically handle ammunition spending and keep track of available rounds.",
+			"combatmode": "Suivi de combat",
+			"combatmodehint": "Le suivi de combat utilisé par le monde. Le modifier nécessite un rechargement.",
+			"combatmodecore": "Suivi de combat de Foundry",
+			"combatmodewod": "Combat World of Darkness",
+			"combatrules": "Règles des actions multiples",
+			"combatruleshint": "S’applique aux combats commencés après la modification. 20th Anniversary répartit la réserve de dés entre les actions, Dark Ages (V20) inflige un malus à chaque action supplémentaire.",
+			"combatinitiative": "Initiative",
+			"combatinitiativehint": "S’applique aux combats World of Darkness commencés après la modification.",
+			"combatinitiativeturn": "Lancée à chaque tour",
+			"combatinitiativescene": "Lancée une fois par combat",
+			"combatinitiativestatic": "Sans dés"
 		},
 		"types": {
 			"mortal": "Mortel",
@@ -1199,7 +1210,61 @@
 				"fullauto": "Full Auto",
 				"spray": "Arroser"
 			},
-			"initiative": "Initiative"
+			"initiative": "Initiative",
+			"tracker": {
+				"rules": {
+					"20th": "20th Anniversary",
+					"da20": "Dark Ages (V20)"
+				},
+				"turn": "Tour {turn}",
+				"turnover": "Le tour est terminé",
+				"nextturn": "Tour suivant",
+				"previousturn": "Tour précédent",
+				"stepback": "Revenir d’une action",
+				"beginacting": "Commencer les actions",
+				"done": "Terminé",
+				"delay": "Retarder",
+				"actnow": "Agir maintenant",
+				"delayed": "Retardé",
+				"missinginitiative": "Tout le monde n’a pas encore lancé l’initiative.",
+				"declareactions": "Déclarer les actions",
+				"declare": "Déclarer",
+				"actions": "Actions multiples",
+				"extra": "Actions supplémentaires",
+				"pool": "Plus petite réserve",
+				"remaining": "Dés restants : {number}",
+				"celerity": "Célérité",
+				"penalty": "{number} : -{dice} dés, +{difficulty} difficulté",
+				"fewer": "Moins",
+				"more": "Plus",
+				"phase": {
+					"initiative": "Initiative",
+					"act": "Action",
+					"extra": "Supplément"
+				},
+				"action": {
+					"main": "Action {number}",
+					"extra": "Action supplémentaire {number}"
+				},
+				"state": {
+					"done": "utilisée",
+					"left": "non utilisée"
+				},
+				"roll": {
+					"label": "Action de combat",
+					"none": "Pas une action de combat",
+					"actiondice": "Action {number} sur {total} ({dice} dés)",
+					"actionpenalty": "Action {number} sur {total} (-{dice} dés, +{difficulty} difficulté)",
+					"lineextra": "Action supplémentaire {number}",
+					"linedice": "Action de combat {number} sur {total} : {dice} dés",
+					"linepenalty": "Action de combat {number} sur {total} : -{dice} dés, +{difficulty} difficulté",
+					"toodifficult": "La difficulté de cette action est de 10 ou plus."
+				},
+				"warning": {
+					"overspent": "Vous avez réparti plus de dés que la réserve n’en contient.",
+					"nodice": "Chaque action a besoin d’au moins un dé."
+				}
+			}
 		},
 		"shapes": {
 			"shapes": "Formes",
@@ -1626,6 +1691,7 @@
 				"abilitydiff": "Difficulté de compétence",
 				"abilitydiffhint": "Ce bonus modifie la difficulté de l'utilisation de cette capacité lorsque vous effectuez un jet.",
 				"soakbonus": "Bonus d'absorption",
+				"healthbonushint": "Ajoute des cases supplémentaires au niveau de santé choisi, ou à tous les niveaux, tant que le bonus est actif.",
 				"soakbonushint": "Ce bonus modifie la valeur du nombre de dés obtenus lors des jets d'absorption.",
 				"soakdiffbonus": "Soak difficulty bonus",
 				"soakdiffbonushint": "This bonus changes the difficulty to succeed with soak rolls.",

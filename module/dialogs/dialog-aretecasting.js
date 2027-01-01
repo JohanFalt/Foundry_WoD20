@@ -2,6 +2,7 @@ import { visibleSpheres, effectiveSphereRating, areteDice } from "../scripts/sph
 import { advantageDiceBonus } from "../scripts/advantage-dice-bonus.js";
 import { DiceRoller } from "../scripts/roll-dice.js";
 import { DiceRollContainer } from "../scripts/roll-dice.js";
+import { combatActionRow } from "../scripts/combat/roll-action.js";
 
 /**
     * Handles the information needed to use magic.
@@ -217,6 +218,9 @@ export class DialogAreteCasting extends FormApplication {
             data.spheres = visibleSpheres(this.actor);
         }
 
+        data.combatAction = combatActionRow(this.actor, this.object.combatAction);
+        if (data.combatAction) this.object.combatAction = data.combatAction.selected;
+
         return data;
     }
 
@@ -295,6 +299,9 @@ export class DialogAreteCasting extends FormApplication {
             this.close();
             return;
         }
+
+        // Kept before anything can return early, so the choice survives the next render
+        this.object.combatAction = formData["combataction"] ?? this.object.combatAction;
 
         let found = false;
 
@@ -555,6 +562,7 @@ export class DialogAreteCasting extends FormApplication {
             const powerRoll = new DiceRollContainer(this.actor);
             powerRoll.action = action;
             powerRoll.origin = "magic";
+            powerRoll.combatAction = this.object.combatAction;
             powerRoll.numDices = numDices;
             powerRoll.bonus = advantageBonus;
             powerRoll.woundpenalty = 0;

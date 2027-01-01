@@ -59,6 +59,25 @@ test("an Advantage dice bonus can follow the rating", () => {
     assert.equal(advantageDiceBonus(actor, willpower), 3);
 });
 
+test("a health level bonus follows the dots, on the chosen level only", async () => {
+    const item = discipline(3, [follow("health_buff", "bruised")]);
+    const actor = createPcActor({ items: [item] });
+
+    assert.equal(await BonusHelper.GetHealthlevelsBuff(actor, "bruised"), 3);
+    assert.equal(await BonusHelper.GetHealthlevelsBuff(actor, "hurt"), 0);
+    item.system.value = 5;
+    assert.equal(await BonusHelper.GetHealthlevelsBuff(actor, "bruised"), 5);
+});
+
+test("a health level bonus on All gives every level the dots of the Discipline", async () => {
+    const levels = Object.keys(CONFIG.worldofdarkness.woundLevels);
+    const onPower = power("celerity", [follow("health_buff", "all")]);
+    const actor = createPcActor({ items: [discipline(3), onPower] });
+
+    assert.equal(levels.length, 7);
+    for (const level of levels) assert.equal(await BonusHelper.GetHealthlevelsBuff(actor, level), 3, level);
+});
+
 test("main powers and the powers under them can follow a rating", () => {
     assert.equal(canFollowRating(discipline(1)), true);
     assert.equal(canFollowRating(power("celerity", [])), true);

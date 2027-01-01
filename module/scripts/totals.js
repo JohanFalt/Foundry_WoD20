@@ -262,19 +262,7 @@ export async function calculateTotals(updateData) {
 		// intitiative totals
 		updateData.system.initiative.base = parseInt(updateData.system.attributes.dexterity.total) + parseInt(updateData.system.attributes.wits.total);
 
-		let woundpenalty = parseInt(updateData.system.health.damage.woundpenalty);
-
-		if (updateData.system.conditions.isignoringpain) {
-			woundpenalty = 0;
-		}
-
-		updateData.system.initiative.total = parseInt(updateData.system.initiative.base) + parseInt(updateData.system.initiative.bonus) + woundpenalty;
-
-		//bonus initiative
-		if (await BonusHelper.CheckInitiativeBuff(updateData)) {
-			const bonus = await BonusHelper.GetInitiativeBuff(updateData);
-			updateData.system.initiative.total += parseInt(bonus);
-		}
+		updateData.system.initiative.total = await calculateInitiativeTotal(updateData);
 	}
 	else {
 		updateData.system.initiative.base = parseInt(updateData.system.advantages.willpower.permanent);
@@ -286,6 +274,32 @@ export async function calculateTotals(updateData) {
 	}	
 
     return updateData;
+}
+
+/**
+ * Initiative rating from the stored base, the initiative bonus, the wound penalty
+ * and initiative buffs. Not for spirits, who have no wound penalty.
+ *
+ * The actor also runs this on itself when its data is prepared, because the wound
+ * penalty of a PC is derived there and is not in the stored data.
+ *
+ * @param {object} actorData - Actor document or a plain copy of it
+ * @returns {Promise<number>}
+ */
+export async function calculateInitiativeTotal(actorData) {
+	const { initiative, health, conditions } = actorData.system;
+
+	// Frenzy ignores wound penalties too (CombatHelper.ignoresPain, not imported to avoid a cycle)
+	const ignoresPain = conditions?.isignoringpain || conditions?.isfrenzy;
+	const woundpenalty = ignoresPain ? 0 : parseInt(health.damage.woundpenalty) || 0;
+
+	let total = parseInt(initiative.base) + parseInt(initiative.bonus) + woundpenalty;
+
+	if (await BonusHelper.CheckInitiativeBuff(actorData)) {
+		total += parseInt(await BonusHelper.GetInitiativeBuff(actorData));
+	}
+
+	return total;
 }
 
 function getForm(actorData) {

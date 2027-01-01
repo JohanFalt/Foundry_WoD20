@@ -198,7 +198,18 @@
 			"combatsettings": "Combat settings",
 			"combatsettingshint": "The world settings regards to combat",
 			"autoammo": "Automatic ammo system",
-			"autoammohint": "If enabled, the system will automatically handle ammunition spending and keep track of available rounds."
+			"autoammohint": "If enabled, the system will automatically handle ammunition spending and keep track of available rounds.",
+			"combatmode": "Rastreador de combate",
+			"combatmodehint": "Qual rastreador de combate o mundo usa. Alterar isso requer recarregar.",
+			"combatmodecore": "Rastreador de combate do Foundry",
+			"combatmodewod": "Combate de World of Darkness",
+			"combatrules": "Regras de ações múltiplas",
+			"combatruleshint": "Vale para os combates iniciados após a alteração. 20th Anniversary divide a parada de dados entre as ações, Dark Ages (V20) dá uma penalidade a cada ação adicional.",
+			"combatinitiative": "Iniciativa",
+			"combatinitiativehint": "Vale para os combates de World of Darkness iniciados após a alteração.",
+			"combatinitiativeturn": "Rolada a cada turno",
+			"combatinitiativescene": "Rolada uma vez por combate",
+			"combatinitiativestatic": "Sem dados"
 		},
 		"types": {
 			"mortal": "Mortal",
@@ -1199,7 +1210,61 @@
 				"fullauto": "Automático",
 				"spray": "Dispersão"
 			},
-			"initiative": "Iniciativa"
+			"initiative": "Iniciativa",
+			"tracker": {
+				"rules": {
+					"20th": "20th Anniversary",
+					"da20": "Dark Ages (V20)"
+				},
+				"turn": "Turno {turn}",
+				"turnover": "O turno acabou",
+				"nextturn": "Próximo turno",
+				"previousturn": "Turno anterior",
+				"stepback": "Voltar uma ação",
+				"beginacting": "Começar a agir",
+				"done": "Feito",
+				"delay": "Adiar",
+				"actnow": "Agir agora",
+				"delayed": "Adiado",
+				"missinginitiative": "Nem todos rolaram iniciativa.",
+				"declareactions": "Declarar ações",
+				"declare": "Declarar",
+				"actions": "Ações múltiplas",
+				"extra": "Ações extras",
+				"pool": "Menor parada",
+				"remaining": "Dados restantes: {number}",
+				"celerity": "Rapidez",
+				"penalty": "{number}: -{dice} dados, +{difficulty} dificuldade",
+				"fewer": "Menos",
+				"more": "Mais",
+				"phase": {
+					"initiative": "Iniciativa",
+					"act": "Ação",
+					"extra": "Extra"
+				},
+				"action": {
+					"main": "Ação {number}",
+					"extra": "Ação extra {number}"
+				},
+				"state": {
+					"done": "usada",
+					"left": "não usada"
+				},
+				"roll": {
+					"label": "Ação de combate",
+					"none": "Não é uma ação de combate",
+					"actiondice": "Ação {number} de {total} ({dice} dados)",
+					"actionpenalty": "Ação {number} de {total} (-{dice} dados, +{difficulty} dificuldade)",
+					"lineextra": "Ação extra {number}",
+					"linedice": "Ação de combate {number} de {total}: {dice} dados",
+					"linepenalty": "Ação de combate {number} de {total}: -{dice} dados, +{difficulty} dificuldade",
+					"toodifficult": "A dificuldade desta ação é 10 ou mais."
+				},
+				"warning": {
+					"overspent": "Foram divididos mais dados do que a parada contém.",
+					"nodice": "Cada ação precisa de pelo menos um dado."
+				}
+			}
 		},
 		"shapes": {
 			"shapes": "Formas",
@@ -1626,6 +1691,7 @@
 				"abilitydiff": "Dificuldade de Habilidade",
 				"abilitydiffhint": "Este bônus altera a dificuldade de qualquer uso desta habilidade quando você faz uma rolagem.",
 				"soakbonus": "Bônus de Absorção",
+				"healthbonushint": "Adiciona quadrados extras ao nível de Vitalidade escolhido, ou a todos os níveis, enquanto o bônus estiver ativo.",
 				"soakbonushint": "Este bônus altera o valor do número de dados rolados ao fazer qualquer rolagem de absorção.",
 				"soakdiffbonus": "Bônus de Dificuldade de Absorção",
 				"soakdiffbonushint": "Este bônus altera a dificuldade para obter sucesso em jogadas de absorção.",

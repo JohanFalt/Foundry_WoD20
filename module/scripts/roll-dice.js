@@ -1,5 +1,7 @@
 import BonusHelper from "./bonus-helpers.js";
 import CombatHelper from "./combat-helpers.js";
+import CombatFlow from "./combat/combat-flow.js";
+import { useCombatAction } from "./combat/roll-action.js";
 import { effectiveTemporary } from "./advantage-capacity.js";
 
 /**
@@ -135,6 +137,7 @@ export class DiceRollContainer {
 		this.incomingDamage = 0;
 		this.maxApplicableDamage = null;
 		this.halveBashing = false;
+		this.combatAction = null;	// action id from the combat tracker
     }
 }
 
@@ -334,6 +337,8 @@ export async function DiceRoller(diceRoll, { recordSpell = false, spellMessage =
 	const replay = spellMessage?.getFlag("worldofdarkness", "spellReroll");
 	const rules = replay?.rules ?? CONFIG.worldofdarkness;
 	const actor = diceRoll.actor;
+	// Before anything reads the pool, so that Willpower dice are added on top of it
+	const combatActionRolled = replay ? null : useCombatAction(diceRoll);
 	let difficulty = diceRoll.difficulty;
 	let specialityText = diceRoll.specialityText;
 	const systemText = diceRoll.systemText;
@@ -717,6 +722,7 @@ export async function DiceRoller(diceRoll, { recordSpell = false, spellMessage =
     }
     const message = ChatMessage.create(chatData);
     if (recordSpell || spellMessage) await message;
+	if (combatActionRolled) await combatActionRolled();
 
     return success;
 }
@@ -737,7 +743,7 @@ export async function InitiativeRoll(diceRoll) {
 	let init = 0;
 	let initAttribute;
 
-	let token = await canvas.tokens.placeables.find(t => t.document.actor._id === actor._id);
+	const token = CombatHelper.FindInitiativeToken(actor);
 
 	if(token) foundToken = true;
 
@@ -770,12 +776,26 @@ export async function InitiativeRoll(diceRoll) {
 
 		// Only add to combat when no combatant exists yet (avoids duplicates).
 		if (!combatant) {
-			await token.document.toggleCombatant();
+			await token.toggleCombatant();
 			combatant = CombatHelper.GetCombatant(token, actor);
 		}
 
 		if (combatant) {
-			await combatant.update({ initiative: init });
+			if (CONFIG.worldofdarkness.combatMode === "wod") {
+				// The tracker also needs the values the tie-break is made from.
+				const isStatic = CombatFlow.initiativeMode(game.combat) === "static";
+				const die = isStatic ? 0 : init - parseInt(actor.system.initiative.total);
+				const { _id, ...changes } = CombatFlow.initiativeUpdate(combatant, die);
+
+				if (isStatic) {
+					rollInfo = `${actor.system.initiative.total}`;
+					allDiceResult = [];
+				}
+				await combatant.update(changes);
+			}
+			else {
+				await combatant.update({ initiative: init });
+			}
 			rolledInitiative = true;
 		}
 	}	

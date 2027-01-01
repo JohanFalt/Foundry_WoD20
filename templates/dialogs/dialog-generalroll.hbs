@@ -20,6 +20,7 @@
                     <button id="numdices" class="button fullSplatColor pointer dialog-numdices-button {{#if (eq ../object.attributeValue this)}}active{{/if}}" value="{{this}}" data-index="{{this}}">{{this}}</button>
                 {{/numFromLoop}}
             </div>
+            {{> "systems/worldofdarkness/templates/dialogs/combat-action.hbs"}}
         </div>
 
         <div class="dialog-area">
@@ -31,6 +32,7 @@
             </div>
             {{> onesPenaltyOption}}
         </div>
+
 
         <div class="dialog-area">
             <div class="headline splatFont">{{localize "wod.labels.difficulty"}}</div>
@@ -68,6 +70,7 @@
                         {{object.abilityName}} ({{object.abilityValue}})
                     {{/if}}
                 </div>
+                {{> "systems/worldofdarkness/templates/dialogs/combat-action.hbs"}}
 
                 <div class="dialog-inline-options">
                     {{#if object.hasSpeciality}}
@@ -177,6 +180,7 @@
                         {{object.abilityName}} ({{object.abilityValue}})
                     {{/if}}
                 </div>
+                {{> "systems/worldofdarkness/templates/dialogs/combat-action.hbs"}}
 
                 <div class="dialog-inline-options">
                     {{#if object.hasSpeciality}}
@@ -256,6 +260,7 @@
                         ({{localize "wod.labels.bonus.advantagedicebonus"}}: {{object.advantageBonus}})
                     {{/if}}
                 </div>
+                {{> "systems/worldofdarkness/templates/dialogs/combat-action.hbs"}}
 
                 {{#if nightmarePreview}}
                     <div class="infobox centerText dialog-pool-line">

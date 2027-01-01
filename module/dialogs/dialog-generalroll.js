@@ -2,6 +2,7 @@ import { advantageDiceBonus } from "../scripts/advantage-dice-bonus.js";
 import { DiceRoller } from "../scripts/roll-dice.js";
 import { DiceRollContainer } from "../scripts/roll-dice.js";
 import CombatHelper from "../scripts/combat-helpers.js";
+import { combatActionRow } from "../scripts/combat/roll-action.js";
 import BonusHelper from "../scripts/bonus-helpers.js";
 import Functions from "../functions.js";
 import { countNightmareDice, getNightmare, getNightmarePreview } from "../scripts/nightmare-helpers.js";
@@ -426,6 +427,13 @@ export class DialogGeneralRoll extends FormApplication {
             data.nightmarePreview = getNightmarePreview(this.actor, pool, count);
         }
 
+        if (!this.isFreeRole) {
+            // Willpower, virtue and free dice rolls are seldom the declared action, so it is chosen by hand.
+            const preselect = (data.object.type === "attribute") || (data.object.type === "ability");
+            data.combatAction = combatActionRow(this.actor, this.object.combatAction, { preselect });
+            if (data.combatAction) this.object.combatAction = data.combatAction.selected;
+        }
+
         return data;
     }
 
@@ -471,6 +479,7 @@ export class DialogGeneralRoll extends FormApplication {
         
         this.object.useSpeciality = formData["specialty"];
         this.object.useWillpower = formData["useWillpower"];
+        this.object.combatAction = formData["combataction"] ?? this.object.combatAction;
         this.object.ignoreOnesPenalty = formData.ignoreOnesPenalty === true;
 
         if (this.object.useSpeciality && CONFIG.worldofdarkness.usespecialityReduceDiff && !this.object.usedReducedDiff) {
@@ -753,6 +762,7 @@ export class DialogGeneralRoll extends FormApplication {
         generalRoll.dicetext = template;
         generalRoll.bonus = bonus;
         generalRoll.origin = "general";
+        generalRoll.combatAction = this.object.combatAction;
         generalRoll.numDices = numDices;
         generalRoll.woundpenalty = parseInt(woundPenaltyVal);
         // Nightmare dice replace dice when Glamour is rolled (C20 p. 274)

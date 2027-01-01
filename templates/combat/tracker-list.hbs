@@ -1,0 +1,143 @@
+{{!-- Foundry's templates/sidebar/tabs/combat/tracker.hbs with action dots and the declaration panel. --}}
+<ol class="combat-tracker plain">
+    {{#each turns}}
+    <li class="combatant {{ css }}" data-combatant-id="{{ id }}" data-action="activateCombatant">
+
+        <img class="token-image" src="{{ img }}" alt="{{ name }}" loading="lazy">
+
+        <div class="token-name">
+            <strong class="name">{{ name }}</strong>
+
+            {{#if wod}}
+            <div class="wod-dots">
+                {{#each wod.dots}}
+                <button type="button" class="wod-dot {{#if extra}}extra{{/if}} {{#if done}}done{{/if}} {{#if current}}current{{/if}}"
+                        data-action="wodToggleAction" data-action-id="{{ id }}" data-tooltip aria-label="{{ label }}"
+                        aria-pressed="{{#if done}}true{{else}}false{{/if}}" {{#unless ../wod.canControl}}disabled{{/unless}}></button>
+                {{/each}}
+                {{#if wod.delayed}}
+                    {{#if wod.canControl}}
+                <button type="button" class="wod-actnow" data-action="wodActNow">
+                    <i class="fa-solid fa-play" inert></i> {{ localize "wod.combat.tracker.actnow" }}
+                </button>
+                    {{else}}
+                <i class="fa-solid fa-pause" data-tooltip aria-label="{{ localize "wod.combat.tracker.delayed" }}"></i>
+                    {{/if}}
+                {{/if}}
+                {{#if wod.canControl}}
+                <button type="button" class="inline-control wod-expand icon fa-solid {{#if wod.expanded}}fa-chevron-up{{else}}fa-chevron-down{{/if}}"
+                        data-action="wodToggleRow" data-tooltip aria-label="{{ localize "wod.combat.tracker.declareactions" }}"
+                        aria-expanded="{{#if wod.expanded}}true{{else}}false{{/if}}"></button>
+                {{/if}}
+            </div>
+            {{/if}}
+
+            <div class="combatant-controls">
+                {{#if @root.user.isGM}}
+                <button type="button" class="inline-control combatant-control icon fa-solid fa-eye-slash {{#if hidden}}active{{/if}}"
+                        data-action="toggleHidden" data-tooltip aria-label="{{ localize (ifThen hidden "COMBATANT.Show" "COMBATANT.Hide") }}"></button>
+                <button type="button" class="inline-control combatant-control icon fa-solid fa-skull {{#if isDefeated}}active{{/if}}"
+                        data-action="toggleDefeated" data-tooltip
+                        aria-label="{{ localize (ifThen isDefeated "COMBATANT.UnmarkDefeated" "COMBATANT.MarkDefeated") }}"></button>
+                {{/if}}
+                {{#if canPing}}
+                <button type="button" class="inline-control combatant-control icon fa-solid fa-bullseye-arrow"
+                        data-action="pingCombatant" data-tooltip
+                        aria-label="{{ localize "COMBATANT.Ping" }}"></button>
+                {{/if}}
+                {{#unless @root.user.isGM}}
+                <button type="button" class="inline-control combatant-control icon fa-solid fa-arrows-to-eye"
+                        data-action="panToCombatant" data-tooltip
+                        aria-label="{{ localize "COMBATANT.PanTo" }}"></button>
+                {{/unless}}
+                <div class="token-effects" data-tooltip-html="{{ effects.tooltip }}">
+                    {{#each effects.icons}}
+                    <img class="token-effect" src="{{ img }}" alt="{{ name }}">
+                    {{/each}}
+                </div>
+            </div>
+        </div>
+
+        {{#if resource includeZero=true}}
+        <div class="token-resource">
+            <span class="resource">{{ resource }}</span>
+        </div>
+        {{/if}}
+
+        <div class="token-initiative">
+            {{#if initiative includeZero=true}}
+            <input type="text" class="initiative-input" inputmode="numeric" pattern="^[+=\-]?\d*" value="{{initiative}}"
+                   aria-label="{{localize "COMBATANT.FIELDS.initiative.label"}}"
+                   {{#unless @root.user.isGM}}readonly{{/unless}}>
+            {{else if isOwner}}
+            <button type="button" class="combatant-control roll" data-action="rollInitiative" data-tooltip
+                    aria-label="{{ localize "COMBAT.InitiativeRoll" }}"
+                    style="--initiative-icon: url('{{ @root.initiativeIcon.icon }}'); --initiative-icon-hover: url('{{ @root.initiativeIcon.hover }}');"></button>
+            {{/if}}
+        </div>
+
+        {{#if wod.panel}}
+        {{#with wod.panel}}
+        <div class="wod-panel" data-action="wodNoop">
+            <div class="wod-field">
+                <span>{{ localize "wod.combat.tracker.actions" }}</span>
+                <button type="button" data-action="wodDraftStep" data-field="main" data-delta="-1" aria-label="{{ localize "wod.combat.tracker.fewer" }}">&minus;</button>
+                <output>{{ count }}</output>
+                <button type="button" data-action="wodDraftStep" data-field="main" data-delta="1" aria-label="{{ localize "wod.combat.tracker.more" }}">+</button>
+            </div>
+
+            {{#if poolChoices}}
+            <label class="wod-field">
+                <span>{{ localize "wod.combat.tracker.pool" }}</span>
+                <select data-wod="pool">
+                    <option value="">&ndash;</option>
+                    {{ selectOptions poolChoices selected=pool }}
+                </select>
+            </label>
+            {{/if}}
+
+            {{#each dice}}
+            <div class="wod-field wod-sub">
+                <span>{{ name }}</span>
+                <button type="button" data-action="wodDraftStep" data-field="dice" data-index="{{ index }}" data-delta="-1" aria-label="{{ localize "wod.combat.tracker.fewer" }}">&minus;</button>
+                <output>{{ this.dice }}</output>
+                <button type="button" data-action="wodDraftStep" data-field="dice" data-index="{{ index }}" data-delta="1" aria-label="{{ localize "wod.combat.tracker.more" }}">+</button>
+            </div>
+            {{/each}}
+
+            {{#if dice}}
+            <p>{{ localize "wod.combat.tracker.remaining" number=remaining }}</p>
+            {{/if}}
+            {{#each warnings}}
+            <p class="wod-warning">{{ localize this }}</p>
+            {{/each}}
+
+            {{#each penalties}}
+            <p>{{ this }}</p>
+            {{/each}}
+
+            {{#if penalty}}
+            <div class="wod-field">
+                <span>{{ localize "wod.combat.tracker.celerity" }}</span>
+                <button type="button" data-action="wodDraftStep" data-field="celerity" data-delta="-1" aria-label="{{ localize "wod.combat.tracker.fewer" }}">&minus;</button>
+                <output>{{ celerity }}</output>
+                <button type="button" data-action="wodDraftStep" data-field="celerity" data-delta="1" aria-label="{{ localize "wod.combat.tracker.more" }}">+</button>
+            </div>
+            {{/if}}
+
+            <div class="wod-field">
+                <span>{{ localize "wod.combat.tracker.extra" }}</span>
+                <button type="button" data-action="wodDraftStep" data-field="extra" data-delta="-1" aria-label="{{ localize "wod.combat.tracker.fewer" }}">&minus;</button>
+                <output>{{ extra }}</output>
+                <button type="button" data-action="wodDraftStep" data-field="extra" data-delta="1" aria-label="{{ localize "wod.combat.tracker.more" }}">+</button>
+            </div>
+
+            {{#if changed}}
+            <button type="button" class="wod-declare" data-action="wodDeclare">{{ localize "wod.combat.tracker.declare" }}</button>
+            {{/if}}
+        </div>
+        {{/with}}
+        {{/if}}
+    </li>
+    {{/each}}
+</ol>

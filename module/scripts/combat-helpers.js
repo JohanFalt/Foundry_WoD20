@@ -14,6 +14,25 @@ export default class CombatHelper {
 		return;
 	}
 
+	/**
+	 * The token an initiative roll belongs to. Unlinked copies share their actor id,
+	 * so the actor's own token comes first, then a controlled one, then any on the scene.
+	 *
+	 * @param {Actor} actor
+	 * @returns {TokenDocument|null}
+	 */
+	static FindInitiativeToken(actor) {
+		if (actor.token) {
+			return actor.token;
+		}
+
+		const actorId = actor.id ?? actor._id;
+		const isSameActor = token => !!token.actor && (token.actor.id ?? token.actor._id) === actorId;
+		const token = canvas.tokens?.controlled?.find(isSameActor) ?? canvas.tokens?.placeables?.find(isSameActor);
+
+		return token?.document ?? null;
+	}
+
     static ignoresPain(actor) {
 		let ignoresPain = false;
 
@@ -182,6 +201,11 @@ export default class CombatHelper {
 			const match = game.combat.combatants.find(c => c.tokenId === tokenId);
 			if (match) {
 				return match;
+			}
+
+			// Another copy of an unlinked token is not this combatant.
+			if ((token.document ?? token).actorLink === false) {
+				return null;
 			}
 		}
 

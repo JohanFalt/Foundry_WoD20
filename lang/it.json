@@ -198,7 +198,18 @@
 			"combatsettings": "Combat settings",
 			"combatsettingshint": "The world settings regards to combat",
 			"autoammo": "Automatic ammo system",
-			"autoammohint": "If enabled, the system will automatically handle ammunition spending and keep track of available rounds."
+			"autoammohint": "If enabled, the system will automatically handle ammunition spending and keep track of available rounds.",
+			"combatmode": "Tracciatore di combattimento",
+			"combatmodehint": "Quale tracciatore di combattimento usa il mondo. Per cambiarlo è necessario ricaricare.",
+			"combatmodecore": "Tracciatore di combattimento di Foundry",
+			"combatmodewod": "Combattimento World of Darkness",
+			"combatrules": "Regole per le azioni multiple",
+			"combatruleshint": "Vale per i combattimenti iniziati dopo la modifica. 20th Anniversary divide la riserva di dadi tra le azioni, Dark Ages (V20) assegna una penalità a ogni azione ulteriore.",
+			"combatinitiative": "Iniziativa",
+			"combatinitiativehint": "Vale per i combattimenti World of Darkness iniziati dopo la modifica.",
+			"combatinitiativeturn": "Tirata a ogni turno",
+			"combatinitiativescene": "Tirata una volta per combattimento",
+			"combatinitiativestatic": "Senza dadi"
 		},
 		"types": {
 			"mortal": "Mortale",
@@ -1199,7 +1210,61 @@
 				"fullauto": "Automatica",
 				"spray": "Area"
 			},
-			"initiative": "Iniziativa"
+			"initiative": "Iniziativa",
+			"tracker": {
+				"rules": {
+					"20th": "20th Anniversary",
+					"da20": "Dark Ages (V20)"
+				},
+				"turn": "Turno {turn}",
+				"turnover": "Il turno è finito",
+				"nextturn": "Turno successivo",
+				"previousturn": "Turno precedente",
+				"stepback": "Torna indietro di un’azione",
+				"beginacting": "Inizia ad agire",
+				"done": "Fatto",
+				"delay": "Ritarda",
+				"actnow": "Agisci ora",
+				"delayed": "Ritardato",
+				"missinginitiative": "Non tutti hanno tirato l’iniziativa.",
+				"declareactions": "Dichiara le azioni",
+				"declare": "Dichiara",
+				"actions": "Azioni multiple",
+				"extra": "Azioni extra",
+				"pool": "Riserva più piccola",
+				"remaining": "Dadi rimanenti: {number}",
+				"celerity": "Velocità",
+				"penalty": "{number}: -{dice} dadi, +{difficulty} difficoltà",
+				"fewer": "Meno",
+				"more": "Più",
+				"phase": {
+					"initiative": "Iniziativa",
+					"act": "Azione",
+					"extra": "Extra"
+				},
+				"action": {
+					"main": "Azione {number}",
+					"extra": "Azione extra {number}"
+				},
+				"state": {
+					"done": "usata",
+					"left": "non usata"
+				},
+				"roll": {
+					"label": "Azione di combattimento",
+					"none": "Non è un'azione di combattimento",
+					"actiondice": "Azione {number} di {total} ({dice} dadi)",
+					"actionpenalty": "Azione {number} di {total} (-{dice} dadi, +{difficulty} difficoltà)",
+					"lineextra": "Azione extra {number}",
+					"linedice": "Azione di combattimento {number} di {total}: {dice} dadi",
+					"linepenalty": "Azione di combattimento {number} di {total}: -{dice} dadi, +{difficulty} difficoltà",
+					"toodifficult": "La difficoltà di questa azione è 10 o più."
+				},
+				"warning": {
+					"overspent": "Sono stati divisi più dadi di quanti ne contenga la riserva.",
+					"nodice": "Ogni azione richiede almeno un dado."
+				}
+			}
 		},
 		"shapes": {
 			"shapes": "Forme",
@@ -1626,6 +1691,7 @@
 				"abilitydiff": "Difficoltà Abilità",
 				"abilitydiffhint": "Questo bonus cambia la difficoltà di ogni uso di questa Abilità quando viene tirato.",
 				"soakbonus": "Bonus Assorbimento",
+				"healthbonushint": "Aggiunge caselle extra al livello di Salute scelto, o a tutti i livelli, finché il bonus è attivo.",
 				"soakbonushint": "Questo bonus cambia il numero di dadi tirati per assorbire.",
 				"soakdiffbonus": "Soak difficulty bonus",
 				"soakdiffbonushint": "This bonus changes the difficulty to succeed with soak rolls.",

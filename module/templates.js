@@ -191,6 +191,10 @@ export const preloadHandlebarsTemplates = async function () {
 		"systems/worldofdarkness/templates/sheets/parts/power_description.html",
 		"systems/worldofdarkness/templates/sheets/parts/item_bonus.html",
 		"systems/worldofdarkness/templates/sheets/parts/bonus_rows.html"
+		,"systems/worldofdarkness/templates/combat/tracker-header.hbs",
+		"systems/worldofdarkness/templates/combat/tracker-list.hbs",
+		"systems/worldofdarkness/templates/combat/tracker-footer.hbs",
+		"systems/worldofdarkness/templates/dialogs/combat-action.hbs"
 	];
 
 	/* Load the template parts */

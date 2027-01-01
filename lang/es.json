@@ -198,7 +198,18 @@
 			"combatsettings": "Combat settings",
 			"combatsettingshint": "The world settings regards to combat",
 			"autoammo": "Automatic ammo system",
-			"autoammohint": "If enabled, the system will automatically handle ammunition spending and keep track of available rounds."
+			"autoammohint": "If enabled, the system will automatically handle ammunition spending and keep track of available rounds.",
+			"combatmode": "Rastreador de combate",
+			"combatmodehint": "Qué rastreador de combate usa el mundo. Cambiarlo requiere recargar.",
+			"combatmodecore": "Rastreador de combate de Foundry",
+			"combatmodewod": "Combate de World of Darkness",
+			"combatrules": "Reglas de acciones múltiples",
+			"combatruleshint": "Se aplica a los combates que empiecen después del cambio. 20th Anniversary reparte la reserva de dados entre las acciones; Dark Ages (V20) da una penalización a cada acción adicional.",
+			"combatinitiative": "Iniciativa",
+			"combatinitiativehint": "Se aplica a los combates de World of Darkness que empiecen después del cambio.",
+			"combatinitiativeturn": "Se tira cada turno",
+			"combatinitiativescene": "Se tira una vez por combate",
+			"combatinitiativestatic": "Sin dados"
 		},
 		"types": {
 			"mortal": "Mortal",
@@ -1199,7 +1210,61 @@
 				"fullauto": "Fuego automático",
 				"spray": "Fuego de supresión"
 			},
-			"initiative": "Iniciativa"
+			"initiative": "Iniciativa",
+			"tracker": {
+				"rules": {
+					"20th": "20th Anniversary",
+					"da20": "Dark Ages (V20)"
+				},
+				"turn": "Turno {turn}",
+				"turnover": "El turno ha terminado",
+				"nextturn": "Siguiente turno",
+				"previousturn": "Turno anterior",
+				"stepback": "Retroceder una acción",
+				"beginacting": "Empezar a actuar",
+				"done": "Hecho",
+				"delay": "Retrasar",
+				"actnow": "Actuar ahora",
+				"delayed": "Retrasado",
+				"missinginitiative": "No todos han tirado iniciativa.",
+				"declareactions": "Declarar acciones",
+				"declare": "Declarar",
+				"actions": "Acciones múltiples",
+				"extra": "Acciones adicionales",
+				"pool": "Reserva más pequeña",
+				"remaining": "Dados restantes: {number}",
+				"celerity": "Celeridad",
+				"penalty": "{number}: -{dice} dados, +{difficulty} dificultad",
+				"fewer": "Menos",
+				"more": "Más",
+				"phase": {
+					"initiative": "Iniciativa",
+					"act": "Acción",
+					"extra": "Adicional"
+				},
+				"action": {
+					"main": "Acción {number}",
+					"extra": "Acción adicional {number}"
+				},
+				"state": {
+					"done": "usada",
+					"left": "sin usar"
+				},
+				"roll": {
+					"label": "Acción de combate",
+					"none": "No es una acción de combate",
+					"actiondice": "Acción {number} de {total} ({dice} dados)",
+					"actionpenalty": "Acción {number} de {total} (-{dice} dados, +{difficulty} dificultad)",
+					"lineextra": "Acción adicional {number}",
+					"linedice": "Acción de combate {number} de {total}: {dice} dados",
+					"linepenalty": "Acción de combate {number} de {total}: -{dice} dados, +{difficulty} dificultad",
+					"toodifficult": "La dificultad de esta acción es 10 o más."
+				},
+				"warning": {
+					"overspent": "Se han repartido más dados de los que tiene la reserva.",
+					"nodice": "Cada acción necesita al menos un dado."
+				}
+			}
 		},
 		"shapes": {
 			"shapes": "Formas",
@@ -1626,6 +1691,7 @@
 				"abilitydiff": "Dificultad de la Habilidad",
 				"abilitydiffhint": "Este modificador cambia la dificultad de cualquier tirada que use la Habilidad.",
 				"soakbonus": "Bonus de absorción",
+				"healthbonushint": "Añade casillas adicionales al nivel de Salud elegido, o a todos los niveles, mientras la bonificación está activa.",
 				"soakbonushint": "Este modificador cambia la cantidad de dados de la reserva para cualquiera tirada de absorción.",
 				"soakdiffbonus": "Modif. a la dificultad de absorción",
 				"soakdiffbonushint": "Este modificador cambia la dificultad para tener éxito con las tiradas de absorción.",

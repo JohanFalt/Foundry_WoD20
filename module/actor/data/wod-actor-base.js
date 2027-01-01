@@ -1,4 +1,4 @@
-import { calculateTotals } from "../../scripts/totals.js";
+import { calculateTotals, calculateInitiativeTotal } from "../../scripts/totals.js";
 import CombatHelper from "../../scripts/combat-helpers.js";
 import CreateHelper from "../../scripts/create-helpers.js";
 import Functions from "../../functions.js";
@@ -163,6 +163,11 @@ export class WoDActor extends Actor {
 
                 // Derived calculations: Movement (needs total dexterity and all active items)
                 systemData.movement = await CombatHelper.CalculateMovement(actorData);
+            }
+
+            // Derived calculations: Initiative (needs the wound penalty from above)
+            if (systemData.initiative && (systemData.settings.variant != "spirit")) {
+                systemData.initiative.total = await calculateInitiativeTotal(actorData);
             }
         }
         catch (err) {

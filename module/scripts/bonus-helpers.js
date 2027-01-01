@@ -1577,7 +1577,7 @@ export default class BonusHelper {
         let bonus = 0;
 
         for (const i of actor.items) {
-			if ((i.type == "Bonus") && (i.system.isactive) && (i.system.type == "health_buff") && (i.system.settingtype == healthlevel)) {
+			if ((i.type == "Bonus") && (i.system.isactive) && (i.system.type == "health_buff") && ([healthlevel, "all"].includes(i.system.settingtype))) {
 				bonus += parseInt(i.system.value);
 			}
 
@@ -1587,7 +1587,7 @@ export default class BonusHelper {
 
             if (i.system.bonuslist.length > 0) {
 				for (let x = 0; x <= i.system.bonuslist.length - 1; x++) {
-                    if ((i.system.bonuslist[x].type == "health_buff") && (i.system.bonuslist[x].settingtype == healthlevel) && (isEntryActive(i.system.bonuslist[x], i))) {
+                    if ((i.system.bonuslist[x].type == "health_buff") && ([healthlevel, "all"].includes(i.system.bonuslist[x].settingtype)) && (isEntryActive(i.system.bonuslist[x], i))) {
                         bonus += parseInt(bonusValue(actor, i, i.system.bonuslist[x]));
                     }
 				}

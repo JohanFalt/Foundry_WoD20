@@ -1,14 +1,13 @@
-<div class="{{cssClass}} {{object.sheettype}}" autocomplete="off">
+<div class="{{cssClass}} {{object.sheettype}} compact-roll" autocomplete="off">
+
+    <div class="dialog-roll-body">
 
     {{#if (eq object.weaponType "Damage")}}
 
-        <div class="dialog-area">
-            <div class="headlineGroup splatFont">{{localize "wod.dialog.weapon.rolldamage"}} {{object.name}}</div>
-        </div>
+        <div class="dialog-area dialog-compact">
+            <div class="headline splatFont dialog-roll-title">{{localize "wod.dialog.weapon.rolldamage"}} {{object.name}}</div>
 
-        <div class="dialog-area">
-            <div class="infobox headline splatFont">{{localize "wod.dialog.dicepool"}}</div>
-            <div class="infobox">
+            <div class="infobox dialog-pool-line">
                 {{#if (ne object.attributeName "")}}
                     {{object.attributeName}} ({{object.attributeValue}})
                 {{/if}}
@@ -29,49 +28,39 @@
 
                 {{object.damageCode}}
             </div>
-        </div>
 
-        <div class="dialog-area">
-            {{#if (gt object.maxExtraSuccesses 0)}}
-                <div class="infobox headline splatFont">
-                    <label>
-                        {{localize "wod.dialog.weapon.attackrollbonus"}}
-                        <input class="editable dialog-valueBox" type="text" inputmode="numeric" name="extraSuccesses"
-                               value="{{object.extraSuccesses}}" />
+            <div class="dialog-inline-options">
+                {{#if (gt object.maxExtraSuccesses 0)}}
+                    <label class="dialog-inline-option dialog-inline-bonus">
+                        <span>{{localize "wod.dialog.weapon.attackrollbonus"}}</span>
+                        <input class="editable dialog-valueBox" type="text" inputmode="numeric" name="extraSuccesses" value="{{object.extraSuccesses}}" />
                     </label>
-                </div>
-            {{else}}
-                <div class="infobox headline splatFont">{{localize "wod.dialog.weapon.attackrollbonus"}} {{object.extraSuccesses}}</div>
-            {{/if}}
-            <div>
-                <div class="infobox headline splatFont">{{localize "wod.dialog.weapon.dodgemodifier"}}</div>
-                <div class="infobox dialog-valueBox">
-                    <input class="editable" type="text" name="dodgebonus" value="{{object.dodgebonus}}" autofocus />
-                </div>
-            </div>
-            <div>
-                <div class="infobox headline splatFont">{{localize "wod.dialog.weapon.generalmodifier"}}</div>
-                <div class="infobox dialog-valueBox">
-                    <input class="editable" type="text" name="bonus" value="{{object.bonus}}" />
-                </div>
+                {{else}}
+                    <span class="dialog-inline-option">{{localize "wod.dialog.weapon.attackrollbonus"}} {{object.extraSuccesses}}</span>
+                {{/if}}
+                <label class="dialog-inline-option dialog-inline-bonus">
+                    <span>{{localize "wod.dialog.weapon.dodgemodifier"}}</span>
+                    <input class="editable dialog-valueBox" type="text" name="dodgebonus" value="{{object.dodgebonus}}" autofocus />
+                </label>
+                <label class="dialog-inline-option dialog-inline-bonus">
+                    <span>{{localize "wod.dialog.weapon.generalmodifier"}}</span>
+                    <input class="editable dialog-valueBox" type="text" name="bonus" value="{{object.bonus}}" />
+                </label>
             </div>
         </div>
 
         {{#if (eq object.modename 'spray')}}
-            <div class="dialog-area">
+            <div class="dialog-area dialog-compact">
                 <div class="headline splatFont">{{localize "wod.dialog.weapon.selectedtargets"}}: {{object.numberoftargets}}</div>
             </div>
         {{/if}}
 
     {{else}}
 
-        <div class="dialog-area">
-            <div class="headlineGroup splatFont">{{localize "wod.dialog.weapon.rollattack"}} {{object.name}}</div>
-        </div>
+        <div class="dialog-area dialog-compact">
+            <div class="headline splatFont dialog-roll-title">{{localize "wod.dialog.weapon.rollattack"}} {{object.name}}</div>
 
-        <div class="dialog-area">
-            <div class="infobox headline splatFont">{{localize "wod.dialog.dicepool"}}</div>
-            <div class="infobox">
+            <div class="infobox dialog-pool-line">
                 {{object.attributeName}} ({{object.attributeValue}})
 
                 {{#if (ne object.abilityName "")}}
@@ -80,24 +69,31 @@
 
                 <span data-pool-bonus {{#unless (gt object.bonus 0)}}hidden{{/unless}}>+ <span data-pool-bonus-value>{{object.bonus}}</span></span>
             </div>
+            {{> "systems/worldofdarkness/templates/dialogs/combat-action.hbs"}}
 
-            {{#if object.hasSpeciality}}
-                <div class="infobox headline splatFont">{{localize "wod.labels.specialty"}}</div>
-                <div class="clearareaBox infobox dialog-checkbox">
-                    <div class="pullLeft"><input name="specialty" type="checkbox" {{isChecked object.useSpeciality}} /></div>
-                    <div class="pullLeft">{{#if (ne object.specialityText "")}}{{object.specialityText}}{{else}}{{localize "wod.dialog.nonelisted"}}{{/if}}</div>
-                </div>
-            {{/if}}
+            <div class="dialog-inline-options">
+                {{#if object.hasSpeciality}}
+                    <label class="dialog-inline-option">
+                        <input name="specialty" type="checkbox" {{isChecked object.useSpeciality}} />
+                        <span>{{localize "wod.labels.specialty"}}: {{#if (ne object.specialityText "")}}{{object.specialityText}}{{else}}{{localize "wod.dialog.nonelisted"}}{{/if}}</span>
+                    </label>
+                {{/if}}
 
-            <div class="clearareaBox infobox dialog-checkbox">
-                <div class="pullLeft"><input name="useWillpower" type="checkbox" {{isChecked object.useWillpower}} /></div>
-                <div class="pullLeft"><label for="useWillpower" class="dialog-casting-type-label">{{localize "wod.labels.usewillpower"}}</label></div>
+                <label class="dialog-inline-option">
+                    <input name="useWillpower" type="checkbox" {{isChecked object.useWillpower}} />
+                    <span>{{localize "wod.labels.usewillpower"}}</span>
+                </label>
+
+                <label class="dialog-inline-option dialog-inline-bonus">
+                    <span>{{localize "wod.labels.bonus.headline"}}</span>
+                    <input class="editable dialog-valueBox" type="text" name="bonus" value="{{object.bonus}}" autofocus />
+                </label>
             </div>
         </div>
 
         {{#if object.localBonuses.length}}
-            <div class="dialog-area">
-                <div class="infobox headline splatFont">{{localize "wod.dialog.weapon.weaponbonuses"}}</div>
+            <div class="dialog-area dialog-compact">
+                <div class="headline splatFont">{{localize "wod.dialog.weapon.weaponbonuses"}}</div>
                 <div class="information-area">{{localize "wod.dialog.weapon.weaponbonuseshint"}}</div>
                 {{#each object.localBonuses as |bonus index|}}
                     <label class="clearareaBox infobox dialog-checkbox pointer" style="display: flex; align-items: flex-start; gap: 6px; white-space: normal; overflow-wrap: anywhere;">
@@ -109,7 +105,7 @@
         {{/if}}
 
         {{#if (eq object.dice2 "custom")}}
-            <div class="dialog-area">
+            <div class="dialog-area dialog-compact">
                 {{#if (eq object.weaponType "Melee Weapon")}}
                     <div class="infobox centerText">
                         {{#if (eq config.meleeAbilities.length 0)}}
@@ -144,17 +140,10 @@
             </div>
         {{/if}}
 
-        <div class="dialog-area">
-            <div class="headline splatFont">{{localize "wod.labels.bonus.headline"}}</div>
-            <div class="infobox dialog-valueBox">
-                <input class="editable" type="text" name="bonus" value="{{object.bonus}}" autofocus />
-            </div>
-        </div>
-
     {{/if}}
 
     {{#if (eqAny true object.hasburst object.hasfullauto object.hasspray)}}
-        <div class="dialog-area headline splatFont">
+        <div class="dialog-area dialog-compact headline splatFont">
             <div class="headline splatFont">{{localize "wod.dialog.weapon.firemodes"}}</div>
 
             <div class="infobox centerText dialog-area dialog-mode-buttons">
@@ -182,39 +171,39 @@
         </div>
     {{/if}}
 
-    <div class="dialog-area">
-        <div class="headline splatFont">{{localize "wod.labels.difficulty"}}</div>
-        <div class="infobox centerText dialog-difficulty-buttons">
-
-            {{#numFromLoop config.lowestDifficulty 10}}
-                <button type="button" id="difficulty" class="button fullSplatColor pointer dialog-difficulty-button {{#if (eq ../object.difficulty this)}}active{{/if}}" data-action="setDifficulty" value="{{this}}" data-index="{{this}}">{{this}}</button>
-            {{/numFromLoop}}
+    {{#if (ne object.system "")}}
+        <div class="dialog-area dialog-compact">
+            <div class="headline splatFont">{{localize "wod.labels.description"}}</div>
+            <div class="infobox">
+                <div class="textarea">{{{object.system}}}</div>
+            </div>
         </div>
+    {{/if}}
     </div>
 
-    {{#if (ne object.system "")}}
-        <div class="dialog-area">
-            <div class="clearareaBox">
-                <label class="headline splatFont" for="data.system">{{localize "wod.labels.description"}}</label>
+    <div class="dialog-roll-footer">
+
+        <div class="dialog-area dialog-compact">
+            <div class="headline splatFont">{{localize "wod.labels.difficulty"}}</div>
+            <div class="infobox centerText dialog-difficulty-buttons">
+                {{#numFromLoop config.lowestDifficulty 10}}
+                    <button type="button" id="difficulty" class="button fullSplatColor pointer dialog-difficulty-button {{#if (eq ../object.difficulty this)}}active{{/if}}" data-action="setDifficulty" value="{{this}}" data-index="{{this}}">{{this}}</button>
+                {{/numFromLoop}}
             </div>
-            <div class="headlineNormal textarea">{{{object.system}}}</div>
-        </div>
 
-    {{/if}}
+            {{#if preview}}
+                <div class="clearareaBox infobox centerText" data-preview="attack" style="white-space: normal;">
+                    {{localize "wod.dialog.weapon.preview"}}: <span data-preview-dice>{{preview.dice}}</span> {{localize "wod.dialog.weapon.weaponbonusdice"}}, {{localize "wod.labels.difficulty"}} <span data-preview-difficulty>{{preview.difficulty}}</span><span data-preview-wounds {{#if (eq preview.woundPenalty 0)}}hidden{{/if}}> ({{localize "wod.dialog.weapon.previewwounds"}} <span data-preview-woundpenalty>{{preview.woundPenalty}}</span>)</span>
+                    <div data-preview-willpowerdice {{#unless (gt preview.willpowerDice 0)}}hidden{{/unless}}>{{localize "wod.dialog.weapon.previewwillpowerdice"}}</div>
+                    <div data-preview-willpowersuccess {{#unless preview.willpowerSuccess}}hidden{{/unless}}>{{localize "wod.dialog.weapon.previewwillpowersuccess"}}</div>
+                </div>
+            {{/if}}
 
-    {{#if preview}}
-        <div class="dialog-area">
-            <div class="clearareaBox infobox centerText" data-preview="attack" style="white-space: normal;">
-                {{localize "wod.dialog.weapon.preview"}}: <span data-preview-dice>{{preview.dice}}</span> {{localize "wod.dialog.weapon.weaponbonusdice"}}, {{localize "wod.labels.difficulty"}} <span data-preview-difficulty>{{preview.difficulty}}</span><span data-preview-wounds {{#if (eq preview.woundPenalty 0)}}hidden{{/if}}> ({{localize "wod.dialog.weapon.previewwounds"}} <span data-preview-woundpenalty>{{preview.woundPenalty}}</span>)</span>
-                <div data-preview-willpowerdice {{#unless (gt preview.willpowerDice 0)}}hidden{{/unless}}>{{localize "wod.dialog.weapon.previewwillpowerdice"}}</div>
-                <div data-preview-willpowersuccess {{#unless preview.willpowerSuccess}}hidden{{/unless}}>{{localize "wod.dialog.weapon.previewwillpowersuccess"}}</div>
+            <div class="centerText dialog-action-buttons">
+                <button type="button" id="actionButton" class="button fullSplatColor pointer actionbutton dialog-two-button" data-action="roll">{{localize "wod.dice.roll"}}</button>
+                <button type="button" id="closeButton" class="button fullSplatColor pointer closebutton dialog-two-button" data-action="close">{{localize "wod.dialog.close"}}</button>
             </div>
         </div>
-    {{/if}}
-
-    <div class="centerText dialog-action-buttons">
-        <button type="button" id="actionButton" class="button fullSplatColor pointer actionbutton dialog-two-button" data-action="roll">{{localize "wod.dice.roll"}}</button>
-        <button type="button" id="closeButton" class="button fullSplatColor pointer closebutton dialog-two-button" data-action="close">{{localize "wod.dialog.close"}}</button>
     </div>
 
 </div>

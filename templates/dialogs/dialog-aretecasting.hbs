@@ -136,6 +136,12 @@
         </div>       
     </div>
 
+    {{#if combatAction}}
+        <div class="dialog-area">
+            {{> "systems/worldofdarkness/templates/dialogs/combat-action.hbs"}}
+        </div>
+    {{/if}}
+
     <div class="dialog-area">
         <div class="headline splatFont">{{localize "wod.labels.difficulty"}}</div>
         <div class="information-area">{{localize "wod.dialog.aretecasting.difficultylimit"}}</div>

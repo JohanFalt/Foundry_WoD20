@@ -158,6 +158,20 @@ test("ignoring pain removes the wound penalty from initiative", async () => {
     assert.equal(result.system.initiative.total, 6);
 });
 
+test("frenzy removes the wound penalty from initiative", async () => {
+    const actor = createPcActor({
+        system: {
+            attributes: { dexterity: { value: 3 }, wits: { value: 2 } },
+            health: { damage: { woundpenalty: -2 } },
+            conditions: { isfrenzy: true }
+        }
+    });
+
+    const result = await totalsFor(actor);
+
+    assert.equal(result.system.initiative.total, 5);
+});
+
 test("an initiative buff adds to the initiative total", async () => {
     const actor = withItems(
         [createBonus({ type: "initiative_buff", value: 2 })],

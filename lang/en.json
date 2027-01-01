@@ -199,7 +199,18 @@
 			"virtueslimit": "Virtues follow Generation max trait limit",
 			"virtueslimithint": "If enabled, the maximum value of virtues will be limited to the maximum trait value allowed by the character's generation.",
 			"autoammo": "Automatic ammo system",
-			"autoammohint": "If enabled, the system will automatically handle ammunition spending and keep track of available rounds."
+			"autoammohint": "If enabled, the system will automatically handle ammunition spending and keep track of available rounds.",
+			"combatmode": "Combat tracker",
+			"combatmodehint": "Which combat tracker the world uses. Changing this requires a reload.",
+			"combatmodecore": "Foundry combat tracker",
+			"combatmodewod": "World of Darkness combat",
+			"combatrules": "Rules for multiple actions",
+			"combatruleshint": "Used by combats that start after the change. 20th Anniversary divides the dice pool between the actions, Dark Ages (V20) gives each further action a penalty.",
+			"combatinitiative": "Initiative",
+			"combatinitiativehint": "Used by combats that start after the change in World of Darkness combat.",
+			"combatinitiativeturn": "Rolled every turn",
+			"combatinitiativescene": "Rolled once per combat",
+			"combatinitiativestatic": "Without dice"
 		},
 		"types": {
 			"mortal": "Mortal",
@@ -1143,6 +1154,60 @@
 			"demonchi": "Demon chi"
 		},
 		"combat": {
+			"tracker": {
+				"rules": {
+					"20th": "20th Anniversary",
+					"da20": "Dark Ages (V20)"
+				},
+				"turn": "Turn {turn}",
+				"turnover": "The turn is over",
+				"nextturn": "Next turn",
+				"previousturn": "Previous turn",
+				"stepback": "Go back one action",
+				"beginacting": "Start acting",
+				"done": "Done",
+				"delay": "Delay",
+				"actnow": "Act now",
+				"delayed": "Delayed",
+				"missinginitiative": "Not everyone has rolled initiative.",
+				"declareactions": "Declare actions",
+				"declare": "Declare",
+				"actions": "Multiple actions",
+				"extra": "Extra actions",
+				"pool": "Smallest pool",
+				"remaining": "Dice left: {number}",
+				"celerity": "Celerity",
+				"penalty": "{number}: -{dice} dice, +{difficulty} difficulty",
+				"fewer": "Fewer",
+				"more": "More",
+				"phase": {
+					"initiative": "Initiative",
+					"act": "Act",
+					"extra": "Extra"
+				},
+				"action": {
+					"main": "Action {number}",
+					"extra": "Extra action {number}"
+				},
+				"state": {
+					"done": "used",
+					"left": "not used"
+				},
+				"roll": {
+					"label": "Combat action",
+					"none": "Not a combat action",
+					"actiondice": "Action {number} of {total} ({dice} dice)",
+					"actionpenalty": "Action {number} of {total} (-{dice} dice, +{difficulty} difficulty)",
+					"lineextra": "Extra action {number}",
+					"linedice": "Combat action {number} of {total}: {dice} dice",
+					"linepenalty": "Combat action {number} of {total}: -{dice} dice, +{difficulty} difficulty",
+					"toodifficult": "The difficulty of this action is 10 or more."
+				},
+				"warning": {
+					"overspent": "More dice divided than the pool holds.",
+					"nodice": "Every action needs at least one die."
+				}
+			},
 			"conditions": {
 				"frenzy": "Frenzy",
 				"ignorepain": "Ignore pain",
@@ -1663,6 +1728,7 @@
 				"abilitydiff": "Ability difficulty",
 				"abilitydiffhint": "This bonus changes the difficulty of any use of this ability when you make a roll.",
 				"soakbonus": "Soak bonus",
+				"healthbonushint": "Adds extra boxes to the chosen health level, or to every level, while the bonus is active.",
 				"soakbonushint": "This bonus changes the value of the number dice rolled when making any soak rolls.",
 				"soakdiffbonus": "Soak difficulty bonus",
 				"soakdiffbonushint": "This bonus changes the difficulty to succeed with soak rolls.",

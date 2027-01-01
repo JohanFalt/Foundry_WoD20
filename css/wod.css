@@ -354,7 +354,7 @@
   overflow: hidden;
 }
 
-.wod-dialog.compact-roll-dialog form.compact-roll {
+.wod-dialog.compact-roll-dialog .compact-roll {
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
@@ -442,6 +442,24 @@
 
 .wod-dialog.compact-roll-dialog .dialog-action-buttons {
   margin-top: 6px;
+}
+
+/* The weapon dialog keeps its own max-height */
+.wod-dialog.weapon-dialog.compact-roll-dialog:not(.minimized) {
+  max-height: 800px;
+}
+
+.wod-dialog.compact-roll-dialog .combat-action .dialog-inline-option {
+  display: flex;
+  gap: 10px;
+}
+
+.wod-dialog.compact-roll-dialog .combat-action select {
+  flex: 1 1 auto;
+}
+
+.wod-dialog.compact-roll-dialog .combat-action {
+  margin-bottom: 6px;
 }
 
 /* Short descriptions should not take up room in the Roll power dialog */
@@ -3498,4 +3516,160 @@ input.sheet-infoWidth {
     padding: 0.25rem 0.5rem;
     border-left: 4px solid var(--color-level-warning, #ee9b3a);
     background: rgba(238, 155, 58, 0.15);
+}
+
+/* World of Darkness combat tracker */
+
+.wod-combat .wod-state {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 4px 8px;
+    text-align: center;
+}
+
+/* Foundry's label colour is for dark forms and cannot be read on the sidebar. */
+.wod-combat label {
+    color: var(--color-text-primary);
+}
+
+.wod-combat .wod-state p {
+    margin: 0;
+}
+
+.wod-combat .wod-phases {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin: 0;
+}
+
+.wod-combat .wod-phases li {
+    opacity: 0.5;
+}
+
+.wod-combat .wod-phases li.active {
+    opacity: 1;
+    font-weight: bold;
+    text-decoration: underline;
+}
+
+.wod-combat .wod-turnover {
+    font-weight: bold;
+}
+
+.wod-combat .combat-tracker li.combatant {
+    flex-wrap: wrap;
+}
+
+.wod-combat .wod-dots {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+}
+
+.wod-combat button.wod-dot {
+    width: 14px;
+    height: 14px;
+    min-height: 14px;
+    flex: 0 0 14px;
+    padding: 0;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+/* Extra actions are diamonds. */
+.wod-combat button.wod-dot.extra {
+    width: 12px;
+    height: 12px;
+    min-height: 12px;
+    flex-basis: 12px;
+    border-radius: 2px;
+    transform: rotate(45deg);
+}
+
+/* A used action is hollow. */
+.wod-combat button.wod-dot.done {
+    background: transparent;
+    opacity: 0.6;
+}
+
+.wod-combat button.wod-dot.current {
+    outline: 2px solid var(--color-warm-2, #ff6400);
+    outline-offset: 2px;
+}
+
+.wod-combat button.wod-actnow {
+    width: auto;
+    min-height: 20px;
+    height: 20px;
+    font-size: var(--font-size-12, 12px);
+}
+
+.wod-combat .wod-panel {
+    flex: 0 0 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px;
+    border-top: 1px solid var(--color-border, #555);
+    cursor: default;
+}
+
+.wod-combat .wod-panel p {
+    margin: 0;
+}
+
+.wod-combat .wod-field {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.wod-combat .wod-field > span {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.wod-combat .wod-field button {
+    width: 24px;
+    height: 24px;
+    min-height: 24px;
+    flex: 0 0 24px;
+    padding: 0;
+}
+
+.wod-combat .wod-field output {
+    width: 24px;
+    text-align: center;
+}
+
+.wod-combat .wod-field select {
+    width: 64px;
+}
+
+.wod-combat .wod-sub {
+    padding-left: 12px;
+}
+
+.wod-combat .wod-warning {
+    color: var(--color-level-warning, #ee9b3a);
+    font-weight: bold;
+}
+
+.wod-combat .wod-controls {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+}
+
+.wod-combat .wod-slot-controls,
+.wod-combat .wod-gm-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
 }

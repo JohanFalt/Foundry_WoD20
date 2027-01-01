@@ -3,6 +3,7 @@ import BonusHelper from "../scripts/bonus-helpers.js";
 
 import { DiceRoller } from "../scripts/roll-dice.js";
 import { DiceRollContainer } from "../scripts/roll-dice.js";
+import { combatActionRow } from "../scripts/combat/roll-action.js";
 
 export class MeleeWeapon {
     constructor(item) {
@@ -329,6 +330,11 @@ export class DialogWeapon extends FormApplication {
             this.object.abilityValue += parseInt(bonus);
         }
 
+        if (this.object.weaponType !== "Damage") {
+            data.combatAction = combatActionRow(this.actor, this.object.combatAction);
+            if (data.combatAction) this.object.combatAction = data.combatAction.selected;
+        }
+
         return data;
     }
 
@@ -370,6 +376,7 @@ export class DialogWeapon extends FormApplication {
         
         this.object.useSpeciality = formData["specialty"];
         this.object.useWillpower = formData["useWillpower"];
+        this.object.combatAction = formData["combataction"] ?? this.object.combatAction;
 
         if (this.object.useSpeciality && CONFIG.worldofdarkness.usespecialityReduceDiff && !this.object.usedReducedDiff) {
             this.object.difficulty -= parseInt(CONFIG.worldofdarkness.specialityReduceDiff);
@@ -586,6 +593,7 @@ export class DialogWeapon extends FormApplication {
         }
         else {
             weaponRoll.origin = "attack";
+            weaponRoll.combatAction = this.object.combatAction;
             weaponRoll.action = `${this.object.name} (${game.i18n.localize("wod.dialog.weapon.attack")})`;
             template.push(`${this.object.attributeName} (${this.object.attributeValue})`);
 

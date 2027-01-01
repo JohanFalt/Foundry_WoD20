@@ -21,6 +21,7 @@ export const FOLLOW_RATING_BONUS_TYPES = [
 	"ability_buff",
 	"advantage_dice_buff",
 	"soak_buff",
+	"health_buff",
 	"initiative_buff",
 	"attack_buff",
 	"frenzy_buff"

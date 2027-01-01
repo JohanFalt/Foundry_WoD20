@@ -1,0 +1,58 @@
+{{!-- Foundry's templates/sidebar/tabs/combat/footer.hbs with World of Darkness controls. --}}
+<nav class="combat-controls wod-controls" data-tooltip-direction="UP">
+    {{#if hasCombat}}
+
+    {{#if wod.canEnd}}
+    <div class="wod-slot-controls">
+        <button type="button" class="combat-control combat-control-lg" data-action="wodEndSlot">
+            <i class="fa-solid fa-check" inert></i>
+            <span>{{ localize "wod.combat.tracker.done" }}</span>
+        </button>
+        {{#if wod.canDelay}}
+        <button type="button" class="combat-control combat-control-lg" data-action="wodDelay">
+            <i class="fa-solid fa-pause" inert></i>
+            <span>{{ localize "wod.combat.tracker.delay" }}</span>
+        </button>
+        {{/if}}
+    </div>
+    {{/if}}
+
+    {{#if user.isGM}}
+    {{#if wod.turnOver}}
+    <button type="button" class="combat-control combat-control-lg wod-nextturn" data-action="nextTurn">
+        <i class="fa-solid fa-forward" inert></i>
+        <span>{{ localize "wod.combat.tracker.nextturn" }}</span>
+    </button>
+    {{/if}}
+    {{#if wod.initiativePhase}}
+    <button type="button" class="combat-control combat-control-lg wod-nextturn" data-action="nextTurn">
+        <i class="fa-solid fa-play" inert></i>
+        <span>{{ localize "wod.combat.tracker.beginacting" }}</span>
+    </button>
+    {{/if}}
+
+    <div class="wod-gm-controls">
+        {{#if combat.round}}
+        <button type="button" class="inline-control combat-control icon fa-solid fa-backward-step"
+                data-action="previousRound" data-tooltip aria-label="{{ localize "wod.combat.tracker.previousturn" }}"></button>
+        <button type="button" class="inline-control combat-control icon fa-solid fa-arrow-left" data-action="previousTurn"
+                data-tooltip aria-label="{{ localize "wod.combat.tracker.stepback" }}"></button>
+        <button type="button" class="combat-control combat-control-lg" data-action="endCombat">
+            <i class="fa-solid fa-xmark" inert></i>
+            <span>{{ localize "COMBAT.End" }}</span>
+        </button>
+        <button type="button" class="inline-control combat-control icon fa-solid fa-arrow-right" data-action="nextTurn"
+                data-tooltip aria-label="{{ localize "wod.combat.tracker.done" }}"></button>
+        <button type="button" class="inline-control combat-control icon fa-solid fa-forward-step" data-action="nextRound"
+                data-tooltip aria-label="{{ localize "wod.combat.tracker.nextturn" }}"></button>
+        {{else}}
+        <button type="button" class="combat-control combat-control-lg" data-action="startCombat">
+            <i class="fa-solid fa-swords" inert></i>
+            <span>{{ localize "COMBAT.Begin" }}</span>
+        </button>
+        {{/if}}
+    </div>
+    {{/if}}
+
+    {{/if}}
+</nav>
